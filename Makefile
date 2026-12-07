@@ -1,4 +1,4 @@
-# Agent Python Project developer entrypoints.
+# kn-ontology developer entrypoints.
 SHELL := /bin/bash
 PROJECT_ROOT := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
 VENV := $(PROJECT_ROOT)/.venv
@@ -13,8 +13,9 @@ export MYPY_CACHE_DIR := $(DATA_ROOT)/cache/mypy
 
 .DEFAULT_GOAL := help
 
-.PHONY: help bootstrap venv lock run doctor format format-check lint typecheck test coverage \
-	complexity-gate shell-lint-gate lint-md lint-doc-links lint-spec-plan plan-status \
+.PHONY: help bootstrap venv lock run evaluate-linear-knowledge-ordering doctor \
+	format format-check lint typecheck test coverage \
+	complexity-gate shell-lint-gate lint-md lint-doc-links lint-spec-plan plan-status generate-contracts check-contracts \
 	ci-checks ci ci-github build quality code-quality quality-report
 
 help: ## List available targets
@@ -22,17 +23,19 @@ help: ## List available targets
 
 bootstrap: ## Create/update .venv from uv.lock with development tools
 	@command -v uv >/dev/null 2>&1 || { echo "ERROR: uv is required"; exit 1; }
-	@source "$(PROJECT_ROOT)/scripts/shared/common.sh"; apy_load_env; \
+	@source "$(PROJECT_ROOT)/scripts/shared/common.sh"; kno_load_env; \
 		uv sync --locked --extra dev --python "$(PYTHON_VERSION)"
 
 venv: bootstrap ## Alias for bootstrap
 
 lock: ## Refresh uv.lock after dependency changes
-	@source "$(PROJECT_ROOT)/scripts/shared/common.sh"; apy_load_env; uv lock
+	@source "$(PROJECT_ROOT)/scripts/shared/common.sh"; kno_load_env; uv lock
 
-run: ## Run the starter project identity command
-	@test -x "$(VENV)/bin/agent-py" || { echo "ERROR: run 'make bootstrap' first"; exit 1; }
-	@"$(VENV)/bin/agent-py" info
+run: ## Build an ontology from the installed synthetic fixture
+	@"$(PY)" -c 'from kn_ontology.testing import planted_source; from kn_ontology.ontology.assemble import assemble_ontology; source, claims = planted_source(); print(assemble_ontology(source, claims).concepts[0].label)'
+
+evaluate-linear-knowledge-ordering: ## Compare reading orders on synthetic artifacts
+	@"$(PY)" -m kn_ontology.devtools.linear_ordering.evaluation
 
 doctor: ## Verify required tools, files, and the installed package
 	@command -v git >/dev/null
@@ -40,7 +43,7 @@ doctor: ## Verify required tools, files, and the installed package
 	@command -v make >/dev/null
 	@test -f pyproject.toml -a -f uv.lock -a -f AGENTS.md
 	@test -x "$(PY)" || { echo "ERROR: run 'make bootstrap' first"; exit 1; }
-	@"$(PY)" -c 'import agent_py; print(agent_py.project_info().distribution)'
+	@"$(PY)" -c 'import kn_ontology; print(kn_ontology.project_info().distribution)'
 
 format: ## Format production code and tests with Ruff
 	@"$(VENV)/bin/ruff" format src tests
@@ -59,7 +62,7 @@ test: ## Run deterministic unit tests
 	@"$(PY)" -m pytest $(PYTEST_CACHE)
 
 coverage: ## Run tests and enforce the coverage floor
-	@"$(PY)" -m pytest $(PYTEST_CACHE) --cov=agent_py --cov-report=term-missing
+	@"$(PY)" -m pytest $(PYTEST_CACHE) --cov=kn_ontology --cov-report=term-missing
 
 complexity-gate: ## Fail on Radon D-or-worse or cognitive complexity above 15
 	@output="$$($(VENV)/bin/radon cc src tests -s -n D)"; \
@@ -80,23 +83,29 @@ lint-md: ## Lint repository Markdown and then validate relative links
 	@$(MAKE) --no-print-directory lint-doc-links
 
 lint-doc-links: ## Check that relative Markdown links and anchors resolve
-	@"$(PY)" -m agent_py.quality.doc_links --root "$(PROJECT_ROOT)"
+	@"$(PY)" -m kn_ontology.devtools.doc_links --root "$(PROJECT_ROOT)"
 
 lint-spec-plan: ## Check capability registry, plan tasks, and the closed-research register
-	@"$(PY)" -m agent_py.quality.plan_integrity --root "$(PROJECT_ROOT)"
-	@"$(PY)" -m agent_py.quality.research_register --root "$(PROJECT_ROOT)"
+	@"$(PY)" -m kn_ontology.devtools.plan_integrity --root "$(PROJECT_ROOT)"
+	@"$(PY)" -m kn_ontology.devtools.research_register --root "$(PROJECT_ROOT)"
 
 plan-status: ## Count tasks by lane/status and show declared priority
-	@"$(PY)" -m agent_py.quality.plan_summary --root "$(PROJECT_ROOT)"
+	@"$(PY)" -m kn_ontology.devtools.plan_summary --root "$(PROJECT_ROOT)"
 
-ci-checks: format-check lint typecheck complexity-gate shell-lint-gate lint-doc-links lint-spec-plan
+generate-contracts: ## Generate the five versioned JSON Schema exports
+	@"$(PY)" -m kn_ontology.devtools.contracts generate
+
+check-contracts: ## Check that the committed schemas match the catalog
+	@"$(PY)" -m kn_ontology.devtools.contracts check
+
+ci-checks: format-check lint typecheck complexity-gate shell-lint-gate lint-doc-links lint-spec-plan check-contracts
 
 ci: ci-checks test ## Run the required local and GitHub CI gate
 
 ci-github: ci ## Explicit GitHub Actions entrypoint
 
 build: ## Build source and wheel distributions
-	@source "$(PROJECT_ROOT)/scripts/shared/common.sh"; apy_load_env; uv build
+	@source "$(PROJECT_ROOT)/scripts/shared/common.sh"; kno_load_env; uv build
 
 quality: ci-checks coverage lint-md build ## Run the full local quality suite
 

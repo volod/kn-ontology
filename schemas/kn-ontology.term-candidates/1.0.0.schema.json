@@ -1,0 +1,235 @@
+{
+  "$defs": {
+    "EvidenceSpan": {
+      "additionalProperties": false,
+      "description": "Evidence in a source document, with up to one locator of each kind.",
+      "properties": {
+        "char_end": {
+          "minimum": 0,
+          "title": "Char End",
+          "type": "integer"
+        },
+        "char_start": {
+          "minimum": 0,
+          "title": "Char Start",
+          "type": "integer"
+        },
+        "doc_id": {
+          "minLength": 1,
+          "title": "Doc Id",
+          "type": "string"
+        },
+        "locators": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "note": "#/$defs/NoteLocator",
+                "page": "#/$defs/PageLocator"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/PageLocator"
+              },
+              {
+                "$ref": "#/$defs/NoteLocator"
+              }
+            ]
+          },
+          "maxItems": 2,
+          "title": "Locators",
+          "type": "array"
+        },
+        "method": {
+          "minLength": 1,
+          "title": "Method",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "term",
+            "definition",
+            "alias",
+            "statement",
+            "cross-reference",
+            "index-entry"
+          ],
+          "title": "Role",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "method",
+        "doc_id",
+        "char_start",
+        "char_end"
+      ],
+      "title": "EvidenceSpan",
+      "type": "object"
+    },
+    "NoteLocator": {
+      "additionalProperties": false,
+      "description": "The vault file and the anchor a reader can open.",
+      "properties": {
+        "anchor": {
+          "minLength": 1,
+          "title": "Anchor",
+          "type": "string"
+        },
+        "file": {
+          "minLength": 1,
+          "title": "File",
+          "type": "string"
+        },
+        "kind": {
+          "const": "note",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "file",
+        "anchor"
+      ],
+      "title": "NoteLocator",
+      "type": "object"
+    },
+    "PageLocator": {
+      "additionalProperties": false,
+      "description": "A one-based page number and the producer's block ID on that page.",
+      "properties": {
+        "block_id": {
+          "minLength": 1,
+          "title": "Block Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "page",
+          "title": "Kind",
+          "type": "string"
+        },
+        "page": {
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "page",
+        "block_id"
+      ],
+      "title": "PageLocator",
+      "type": "object"
+    },
+    "TermCandidate": {
+      "additionalProperties": false,
+      "description": "One printed occurrence proposed by the method on its evidence span.",
+      "properties": {
+        "evidence": {
+          "$ref": "#/$defs/EvidenceSpan"
+        },
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "support": {
+          "items": {
+            "$ref": "#/$defs/EvidenceSpan"
+          },
+          "title": "Support",
+          "type": "array"
+        },
+        "term_type": {
+          "enum": [
+            "concept",
+            "parameter",
+            "unit",
+            "symbol",
+            "acronym",
+            "organization",
+            "mission",
+            "spacecraft",
+            "system",
+            "standard"
+          ],
+          "title": "Term Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "term_type",
+        "evidence"
+      ],
+      "title": "TermCandidate",
+      "type": "object"
+    }
+  },
+  "$id": "urn:kn-ontology:artifact-contract:kn-ontology.term-candidates:1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`ontology/term-candidates.json`, including the enabled subset of the closed type set.",
+  "properties": {
+    "candidates": {
+      "items": {
+        "$ref": "#/$defs/TermCandidate"
+      },
+      "title": "Candidates",
+      "type": "array"
+    },
+    "enabled_types": {
+      "items": {
+        "enum": [
+          "concept",
+          "parameter",
+          "unit",
+          "symbol",
+          "acronym",
+          "organization",
+          "mission",
+          "spacecraft",
+          "system",
+          "standard"
+        ],
+        "type": "string"
+      },
+      "title": "Enabled Types",
+      "type": "array"
+    },
+    "kind": {
+      "const": "book-term-candidates",
+      "default": "book-term-candidates",
+      "title": "Kind",
+      "type": "string"
+    },
+    "schema_id": {
+      "const": "kn-ontology.term-candidates",
+      "default": "kn-ontology.term-candidates",
+      "title": "Schema Id",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "source_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Source Sha256",
+      "type": "string"
+    }
+  },
+  "required": [
+    "source_sha256",
+    "enabled_types",
+    "candidates"
+  ],
+  "title": "BookTermCandidates",
+  "type": "object"
+}

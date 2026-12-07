@@ -3,25 +3,30 @@ requires = ["setuptools>=80"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "agent-python-project"
+name = "kn-ontology"
 version = "0.1.0"
-description = "A copy-ready Python project with agent governance and executable quality checks"
+description = "Typed Python library for building evidence-grounded ontologies and knowledge graphs from source text, with SKOS taxonomy alignment and cross-source concept linking."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
 authors = [{ name = "Project Contributors" }]
-keywords = ["agentic-development", "project-template", "python"]
+keywords = ["ontology", "taxonomy", "knowledge-graph", "skos", "obsidian"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
 ]
-dependencies = []
+dependencies = [
+  "pydantic>=2.6",
+  "pyyaml>=6.0",
+  "rdflib>=7.6,<8",
+]
 
 [project.optional-dependencies]
 dev = [
   "complexipy==6.0.0",
+  "jsonschema>=4.23",
   "mypy>=1.15,<2",
   "pymarkdownlnt>=0.9.32,<1",
   "pytest>=8,<10",
@@ -31,16 +36,15 @@ dev = [
   "shellcheck-py==0.11.0.1",
 ]
 
-[project.scripts]
-agent-py = "agent_py.cli:main"
-agent-py-plan = "agent_py.quality.plan_summary:main"
-
 [project.urls]
-Documentation = "https://example.com/agent-python-project/docs"
-Repository = "https://example.com/agent-python-project"
+Documentation = "https://github.com/volod/kn-ontology/tree/main/docs"
+Repository = "https://github.com/volod/kn-ontology"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+kn_ontology = ["py.typed"]
 
 [tool.ruff]
 line-length = 100
@@ -51,7 +55,7 @@ select = ["E4", "E7", "E9", "F", "I", "B", "UP", "SIM", "RUF"]
 
 [tool.mypy]
 python_version = "3.12"
-files = ["src/agent_py"]
+files = ["src/kn_ontology"]
 check_untyped_defs = true
 disallow_any_generics = true
 disallow_untyped_defs = true
@@ -62,13 +66,17 @@ warn_unreachable = true
 pretty = true
 show_error_codes = true
 
+[[tool.mypy.overrides]]
+module = ["yaml.*"]
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
 
 [tool.coverage.run]
 branch = true
-source = ["agent_py"]
+source = ["kn_ontology"]
 
 [tool.coverage.report]
 fail_under = 90

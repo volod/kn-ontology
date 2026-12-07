@@ -1,0 +1,350 @@
+{
+  "$defs": {
+    "EvidenceSpan": {
+      "additionalProperties": false,
+      "description": "Evidence in a source document, with up to one locator of each kind.",
+      "properties": {
+        "char_end": {
+          "minimum": 0,
+          "title": "Char End",
+          "type": "integer"
+        },
+        "char_start": {
+          "minimum": 0,
+          "title": "Char Start",
+          "type": "integer"
+        },
+        "doc_id": {
+          "minLength": 1,
+          "title": "Doc Id",
+          "type": "string"
+        },
+        "locators": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "note": "#/$defs/NoteLocator",
+                "page": "#/$defs/PageLocator"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/PageLocator"
+              },
+              {
+                "$ref": "#/$defs/NoteLocator"
+              }
+            ]
+          },
+          "maxItems": 2,
+          "title": "Locators",
+          "type": "array"
+        },
+        "method": {
+          "minLength": 1,
+          "title": "Method",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "term",
+            "definition",
+            "alias",
+            "statement",
+            "cross-reference",
+            "index-entry"
+          ],
+          "title": "Role",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "method",
+        "doc_id",
+        "char_start",
+        "char_end"
+      ],
+      "title": "EvidenceSpan",
+      "type": "object"
+    },
+    "NoteLocator": {
+      "additionalProperties": false,
+      "description": "The vault file and the anchor a reader can open.",
+      "properties": {
+        "anchor": {
+          "minLength": 1,
+          "title": "Anchor",
+          "type": "string"
+        },
+        "file": {
+          "minLength": 1,
+          "title": "File",
+          "type": "string"
+        },
+        "kind": {
+          "const": "note",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "file",
+        "anchor"
+      ],
+      "title": "NoteLocator",
+      "type": "object"
+    },
+    "PageLocator": {
+      "additionalProperties": false,
+      "description": "A one-based page number and the producer's block ID on that page.",
+      "properties": {
+        "block_id": {
+          "minLength": 1,
+          "title": "Block Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "page",
+          "title": "Kind",
+          "type": "string"
+        },
+        "page": {
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "page",
+        "block_id"
+      ],
+      "title": "PageLocator",
+      "type": "object"
+    },
+    "ReferenceScheme": {
+      "additionalProperties": false,
+      "description": "Operator-supplied publication identity and the digest of the input file.",
+      "properties": {
+        "edition": {
+          "minLength": 1,
+          "title": "Edition",
+          "type": "string"
+        },
+        "publisher": {
+          "minLength": 1,
+          "title": "Publisher",
+          "type": "string"
+        },
+        "scheme_id": {
+          "minLength": 1,
+          "title": "Scheme Id",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "verification": {
+          "enum": [
+            "verified",
+            "unverified"
+          ],
+          "title": "Verification",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scheme_id",
+        "publisher",
+        "edition",
+        "sha256",
+        "verification"
+      ],
+      "title": "ReferenceScheme",
+      "type": "object"
+    },
+    "TaxonomyMapping": {
+      "additionalProperties": false,
+      "description": "One directional SKOS mapping from the book concept to the reference concept.",
+      "properties": {
+        "book_context": {
+          "default": "",
+          "title": "Book Context",
+          "type": "string"
+        },
+        "book_label": {
+          "minLength": 1,
+          "title": "Book Label",
+          "type": "string"
+        },
+        "book_match": {
+          "minLength": 1,
+          "title": "Book Match",
+          "type": "string"
+        },
+        "concept_id": {
+          "pattern": "^c-[0-9a-f]{16}$",
+          "title": "Concept Id",
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/EvidenceSpan"
+          },
+          "minItems": 1,
+          "title": "Evidence",
+          "type": "array"
+        },
+        "kind": {
+          "enum": [
+            "exactMatch",
+            "closeMatch",
+            "broadMatch",
+            "narrowMatch",
+            "relatedMatch"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "mapping_id": {
+          "pattern": "^m-[0-9a-f]{64}$",
+          "title": "Mapping Id",
+          "type": "string"
+        },
+        "method": {
+          "minLength": 1,
+          "title": "Method",
+          "type": "string"
+        },
+        "reference_context": {
+          "default": "",
+          "title": "Reference Context",
+          "type": "string"
+        },
+        "reference_id": {
+          "minLength": 1,
+          "title": "Reference Id",
+          "type": "string"
+        },
+        "reference_label": {
+          "minLength": 1,
+          "title": "Reference Label",
+          "type": "string"
+        },
+        "reference_match": {
+          "minLength": 1,
+          "title": "Reference Match",
+          "type": "string"
+        },
+        "scheme_id": {
+          "minLength": 1,
+          "title": "Scheme Id",
+          "type": "string"
+        },
+        "score": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Score",
+          "type": "number"
+        },
+        "state": {
+          "default": "proposed",
+          "enum": [
+            "proposed",
+            "accepted",
+            "rejected"
+          ],
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "mapping_id",
+        "concept_id",
+        "book_label",
+        "scheme_id",
+        "reference_id",
+        "reference_label",
+        "kind",
+        "method",
+        "score",
+        "book_match",
+        "reference_match",
+        "evidence"
+      ],
+      "title": "TaxonomyMapping",
+      "type": "object"
+    }
+  },
+  "$id": "urn:kn-ontology:artifact-contract:kn-ontology.taxonomy-mappings:1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The complete current alignment, including the review state of each mapping.",
+  "properties": {
+    "kind": {
+      "const": "book-taxonomy-mappings",
+      "default": "book-taxonomy-mappings",
+      "title": "Kind",
+      "type": "string"
+    },
+    "licence": {
+      "anyOf": [
+        {
+          "enum": [
+            "redistributable",
+            "local-only"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Licence"
+    },
+    "mappings": {
+      "items": {
+        "$ref": "#/$defs/TaxonomyMapping"
+      },
+      "title": "Mappings",
+      "type": "array"
+    },
+    "schema_id": {
+      "const": "kn-ontology.taxonomy-mappings",
+      "default": "kn-ontology.taxonomy-mappings",
+      "title": "Schema Id",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "schemes": {
+      "items": {
+        "$ref": "#/$defs/ReferenceScheme"
+      },
+      "title": "Schemes",
+      "type": "array"
+    },
+    "source_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Source Sha256",
+      "type": "string"
+    }
+  },
+  "required": [
+    "source_sha256",
+    "schemes",
+    "mappings"
+  ],
+  "title": "BookTaxonomyMappings",
+  "type": "object"
+}

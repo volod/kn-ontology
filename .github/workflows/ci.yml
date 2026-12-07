@@ -27,7 +27,7 @@ jobs:
           enable-cache: true
 
       - name: Install locked environment
-        run: uv sync --locked --extra dev --python ${{ matrix.python-version }}
+        run: make bootstrap PYTHON_VERSION=${{ matrix.python-version }}
 
       - name: Run required checks
         run: make ci-github PYTHON_VERSION=${{ matrix.python-version }}

@@ -1,59 +1,23 @@
-# Agent Python Project Specification
+# kn-ontology Specification
 
 ## Purpose
 
-The project provides a small, production-shaped Python base that a team can copy and immediately
-develop with human and coding-agent contributors. It makes product intent, forward work, current
-behavior, and quality gates explicit enough that a fresh contributor can select and complete work
-without reconstructing unwritten process.
-
-The specification is living. A product need discovered during implementation expands this document
-through [Extending This Specification](#extending-this-specification). It is not a fixed scope
-fence, but behavior that has no specification, boundary, or evaluation is outside the product until
-those are declared.
-
-## Design principles
-
-The trust chain is:
-
-```text
-domain problem -> bounded capability -> evaluation -> forward task
-               -> code and tests -> current-state documentation
-```
-
-The product specification answers what and why. The plan answers what remains. Current-state pages
-answer what exists. CI checks the joins so completion is a state transition, not a status note.
-
-## Scope
-
-The starter repository includes:
-
-- a Python 3.12+ `src` layout with an importable package and CLI;
-- locked `uv` dependency management and Make entrypoints;
-- deterministic tests, formatting, linting, typing, coverage, complexity, shell, and docs checks;
-- GitHub Actions using the same CI entrypoint as local development;
-- shared instructions for Codex, Claude Code, Cursor, and Gemini;
-- a living capability registry and forward-plan/current-state lifecycle.
-
-The starter does not choose a business domain, application framework, persistence layer, deployment
-platform, or release policy. Those are product decisions and must enter through a specified
-capability when needed. The example identity command proves packaging and execution only; it is not
-an application architecture recommendation.
+A producer should be able to share the concepts, claims, and relationships its text supports
+while letting a reader open the exact evidence. kn-ontology provides typed Python interfaces
+for building those records, aligning them to SKOS schemes, and linking them across sources.
 
 ## Architecture
 
-```text
-Make and GitHub Actions
-        |
-        +-> package and CLI under src/agent_py/
-        +-> mirrored tests under tests/
-        +-> quality checks under src/agent_py/quality/
-        `-> design -> plan -> current documentation lifecycle
-```
+A producer supplies an `EvidenceSource` with an identity, language, Markdown text, document
+roles, fragments, and unresolved spans. It can supply externally read glossary and index
+claims. The library reads relationships and aliases in body text and decides what the
+evidence supports. Optional page and note locators describe how to open the evidence.
+Producers also supply page links, vault conventions, and the review store when they use
+those features. The library validates and publishes records through its own contract catalog.
 
-Production behavior belongs below `src/agent_py/`. CLI parsing stays at the boundary and domain
-logic moves to focused modules. Runtime artifacts resolve from `DATA_DIR` and never enter source
-packages.
+The library supports Python 3.12 or newer. Its direct runtime dependencies are pydantic,
+rdflib, and PyYAML. Document ingestion, recognition, OWL reasoning, taxonomy editing, server
+operation, and general data-contract tooling sit outside its scope.
 
 ## Reproducible environment
 
@@ -71,16 +35,305 @@ silently changing the environment contract.
 
 ## Project identity
 
-The package exposes typed distribution, import-package, and version metadata. The `agent-py info`
-command provides a minimal installed-path smoke test and a stable seam for replacing the starter
-identity with the real product's first interface.
+Use `kn-ontology` as the distribution name and `kn_ontology` as the typed import package.
+A consumer pins a Git ref and uses the Python API. Make exposes local diagnostics and repository
+checks.
 
-Boundary: the command reports identity only. It does not define configuration, service health,
-deployment readiness, or product-domain behavior.
+Evaluation. The installed wheel reports its distribution and version and builds an ontology
+from the packaged synthetic evidence source in a clean environment. Missing types, undeclared
+dependencies, or an import that needs a producer fail the installation gate.
 
-Evaluation: package import and CLI tests verify the same identity, while the build target produces
-both source and wheel distributions. A negative result retains the minimal identity seam and records
-why the proposed product interface is not yet ready.
+## Evidence-grounded ontology and candidates
+
+Accept a concept, alias, or relationship when its cited source spans support it. Keep ambiguous,
+tainted, or ungrounded claims available for review. Stable concept IDs derive from source
+identity and concept keys. Candidate extraction provides typed term and entity suggestions with
+resolved evidence. The ontology, candidate, taxonomy mapping, knowledge graph, and corpus graph
+records have versioned JSON Schema contracts. Every span has a document ID, half-open character
+range, role, and method. Page and note locators are optional and each kind occurs at most once.
+
+Evaluation. Build the planted Markdown source and check concept labels, aliases, relationships,
+unresolved proposals, and cited substrings. Schema validation must refuse invalid offsets and
+unsupported locators. The first extraction must retain the five baseline schema files byte
+for byte.
+
+## Scheme interchange and verification
+
+Load a reference scheme from the supported SKOS Turtle or CSV profile through a checksum-pinned
+manifest. Carry scheme verification state through loading using the named SKOS
+verification predicate. Export the native scheme in deterministic Turtle.
+
+Evaluation. Load a planted CSV scheme and a planted Turtle scheme. A checksum mismatch or
+conflicting verification state must fail. Compare repeated native exports and parse the result.
+
+## Mapping proposals and review
+
+Propose typed SKOS mapping kinds with method, score, and evidence. Apply acceptance or rejection
+only from an explicitly recorded verdict through the producer's review store.
+
+Evaluation. A pinned scheme yields expected mapping candidates, including changed evidence
+identifying a new proposal. Reopening a saved review produces its verdict, and a duplicate
+verdict must fail.
+
+## Knowledge graph
+
+The contract represents typed nodes and distinguishes asserted, structural, mention, and mapped
+edges. The source term graph carries supported relationships and accepted mappings, preserving
+their evidence. Producers can supply navigation edges through the graph contract.
+
+Evaluation. Inspect the planted graph for evidence-backed edges, deterministic ordering, and
+mapping admission. Incompatible edge kinds and endpoints must fail contract validation.
+
+## Cross-source grouping
+
+Group concepts through an accepted mapping to the same pinned reference or a recorded
+cross-source decision. Preserve each member's source identity, note path, and evidence.
+
+Evaluation. Two planted sources with the same label remain separate until acceptance or explicit
+review establishes a shared group. Reordering the inputs must preserve the result.
+
+## Markdown and Obsidian views
+
+Render concept and review notes using the producer's vault conventions and evidence links.
+Support the `core`, `tag-ontology`, `open-ontologies`, and `ontomark` profiles with mechanical
+validation. Preserve existing content text, file names, and anchors.
+
+Evaluation. Render each profile over planted text and validate the result. A damaged metadata
+field or anchor must produce a finding.
+
+## Lexicon cross-check
+
+Report advisory near-misses and consistency flags from the source's own lexicon. Use any
+confusion classes supplied by the producer. Preserve source text and evidence offsets.
+
+Evaluation. Flag a planted near-miss with its evidence and report an acronym or symbol
+inconsistency when the source supplies conflicting readings. Exact readings stay intact.
+
+## Knowledge ordering for linear artifacts
+
+Evaluate a reading order that respects accepted `broader` and `part-of` relations and identifies
+links to the first eligible mention in each order. The synthetic evaluation preserves source text
+and offsets and reports cycles, contradictory order, and ambiguous mentions. A public ordering
+API or versioned output contract requires a separate specification decision.
+
+Evaluation. Compare a relation-aware ordering with source order on fixtures with known
+constraints and first mentions. A valid negative result is that constraints or ambiguous
+mentions prevent a reproducible improvement without changing the source text or inventing links.
+
+## Release stages
+
+Stage 1 publishes the existing standalone library by a pinned Git ref. The release gate uses
+the existing Python API, runtime dependencies, and five versioned record families. Follow the
+[initial release task](../impl/plan.md#publish-initial-release) for publication and the clean
+install smoke test.
+
+Stage 2 adds an evidence and semantics layer that producers can embed in their own workflows.
+Stage 2A proves reuse of the initial release with text and book consumers. Stage 2B adds the shared
+interfaces for immutable snapshots, qualified statements, maps, and coverage. Stage 2C proves them
+with the video and fleet pilots and the larger Ramble Session and Nadra workflows. Work can overlap
+once its declared inputs are available. See the [repository analysis and design references](stage-2-research.md).
+
+The existing text, SKOS, and review APIs are the compatibility baseline. Stage 2 outputs use
+additive public interfaces and separately versioned artifacts where records cross a process or
+repository boundary. Contract exports and migrations follow the existing catalog workflow.
+kn-ontology owns validation, provenance, and reproducible projections. Producers own extraction,
+source storage, review policy, authorization, search and model runtimes, UI, and operational
+actions. Consumers can bring their own storage without changing the meaning of exported records.
+
+## Text producer interoperability
+
+Operators need to reuse the same source-backed ontology in a book pipeline, a domain aggregator,
+and a retrieval benchmark. Establish a compatibility fixture using the released library's public
+ports and committed schemas. The book-ocr adapter owns OCR, page mapping, and package assembly.
+KN Event Horizon consumes that package through its existing import and replay boundary and keeps
+its evidence IDs, rights, and review semantics. loc-lm-bench consumes accepted ontology and graph
+artifacts with the original chunk/span identities and keeps ownership of its graph, gold set,
+scorers, and ontology answer gate. Consumers pin the source they use through their existing
+dependency or artifact path.
+
+Evaluation. Compare a pinned book fixture before and after adoption, replay the same package in
+KN Event Horizon, and validate a planned loc-lm-bench reader with a held-out citation fixture.
+Check stable IDs, source and schema digests, locators, and exclusion of unresolved or unreviewed
+claims from accepted or scored paths. Record the exact artifact and consumer revision. Byte drift
+on a compatible input, an unresolvable locator, or an incompatible reader keeps that consumer on
+its baseline pending a targeted fix.
+
+## Snapshot provenance and evidence anchors
+
+A maintainer needs to rerun an import, inspect what changed, or open evidence from an older view.
+A snapshot records namespaced logical source IDs, immutable revisions, input completeness, artifact
+digests, and the versions or digests of extractors, profiles, and review decisions that affected it.
+Existing content-derived concept IDs remain revision-specific. Continuity across revisions uses
+producer-supplied identity or recorded decisions. A changed source creates a new revision. An absent
+source retires from a view only after explicit withdrawal or a declared complete comparable snapshot.
+Snapshots and their deltas distinguish additions, updates, and withdrawals, preserve historical
+evidence, and report partial inputs. The previous snapshot stays readable after an interrupted build.
+
+Text anchors retain half-open character spans and optional page or note locators. A versioned
+reference can also select a transcript or media segment with an explicit timebase and half-open
+interval, or a record with a stable producer key and optional field in a pinned structured artifact.
+The reference identifies the source revision and selector kind. A producer resolves it and checks
+the target digest, bounds, and any required audience policy. Invalid, stale, unresolved, and
+inaccessible references return distinct outcomes to the resolving producer. Shared output uses only
+the evidence the caller admits. A transcript assertion retains its exact text span even when a time
+selector also opens the recording.
+
+Evaluation. Reorder and replay inputs, update one source while retaining the old anchor, and test
+withdrawal, partial input, an interrupted publication, and tampered evidence. Identical inputs must
+reproduce the same artifact. Valid references resolve to the planted passage, interval, or record
+field. Where a target lacks a stable ID, timebase, revision, or permitted access, retain the finding
+in the diagnostic output and withhold it from published evidence.
+
+## Domain profiles and qualified statements
+
+Domain authors need to share the meaning and constraints of data without sharing a storage schema.
+A versioned profile declares namespaced object and relation types, endpoint types, allowed literal
+types, units, qualifier fields, and the facets available to a view. Start with a small set of
+declarative checks such as allowed values, required qualifiers, and explicitly scoped cardinality.
+Profiles reuse pinned SKOS terms where they apply. Preserve the distinction between a concept, a
+mention or label, and a producer object with its own identity. Cross-source equivalence requires an
+accepted mapping of the appropriate kind or explicit review. A shared label alone supplies a lead.
+
+A statement links a subject and a typed object or literal to its evidence and producer provenance.
+Support a review state and explicit supersession with provenance for decisions. Qualifiers can
+scope a statement to a project, session, scenario, or effective-time interval. Source/event time,
+recording time, and the time a statement is effective retain their separate meanings. Incompatible
+values become conflict findings only when the profile declares them exclusive and their scopes and
+effective intervals overlap. Source text, competing claims, and rejected proposals remain traceable
+in their authorized review context.
+
+Evaluation. Validate two producer profiles using the same API. Test incorrect endpoint types,
+units, undeclared qualifiers, repeated labels, disjoint time scopes, and competing values. Only
+explicit review promotes proposals. An unmappable value or unsafe cross-source match stays in a
+reviewable diagnostic. Extend the shared profile surface when a second use demonstrates the need.
+
+## Corpus indexing and knowledge maps
+
+A reader needs to find a passage in a mixed book and text collection and browse concepts across it.
+Build a deterministic passage catalog from ordered producer-supplied text with stable document and
+section references, aliases, language, source completeness, and exact source anchors. Index approved
+input with a reproducible lexical baseline and support filtering by language, source, and profile
+facets. Query results expose why each hit matched and open the cited passage. The producer supplies
+access-scoped input ahead of indexing, graph projection, ranking, and aggregation. Passage records
+are partitionable by source revision so unchanged sources can be reused across imports. A projection
+built from reused passages must match a clean rebuild over the same admitted inputs.
+
+Publish complementary knowledge maps from the same snapshot. A topic and prerequisite map shows
+accepted concept relationships. A source and evidence map shows books, sections, passages, and their
+contributions. A cross-source map exposes reviewed alignments with the original member evidence.
+Use stable per-view links, bounded traversal and stable ordering, and export deterministic JSON and
+Markdown renderings. In a review view, proposals and conflicts display their state and provenance.
+Producers choose any richer search backend, embedding model, and interactive presentation.
+
+Evaluation. Freeze a mixed-language corpus with known aliases, distractors, multiple map facets,
+and withheld sources. Check expected top lexical hits and evidence anchors, bounded and ordered
+neighborhoods, stable output on replay, and absence of excluded sources in edges, counts,
+and snippets. Evaluate optional graph expansion against the consumer's baseline at the same passage
+budget. Retain the baseline when it has comparable or better held-out evidence coverage or when
+gains exceed the declared cost budget.
+
+## Knowledge coverage and gaps
+
+A curator needs to know which concept or question needs investigation and why. Compare a named
+snapshot with a versioned coverage profile. A profile contains a pinned scheme or explicit
+expected concepts, relations, or domain questions with applicability conditions and evidence
+requirements. Each question declares a checkable criterion and a human-readable reason. Report
+covered, missing in this corpus, weakly supported, conflicting, unresolved identity, unreadable
+or missing input, and out of scope as distinguishable outcomes. A missing item in a complete scoped
+index is a candidate for follow-up. Unknown inputs and corpus silence give no verdict on whether
+the underlying fact exists. Graph isolation alone is an exploration hint.
+
+Rank findings using declared relevance and evidence rules. Include the expectation, scope,
+snapshot, rule and rationale, nearby references when available, and a suggested next review or
+source acquisition step. A reviewer can verify, dismiss, or defer a finding. One adjudication keeps
+its basis if a later snapshot changes the result. A finding uses only the current view's admitted
+evidence and completeness declaration. Restricted source details stay in the producer's diagnostics.
+
+Evaluation. Detect planted closed-scope gaps and conflicts, abstain on partial and unreadable
+sources, and show a gap changing to covered after an accepted source revision. Compare flagged
+items with a curator-labeled slice using precision, recall, and review effort. If the expectation
+set or evaluation evidence is too weak for useful ranking, return an unranked diagnostic or abstain.
+
+## Ramble Session knowledge spaces
+
+Ramble Session needs to turn loosely structured ideas and tacit expertise into an ontology space
+that can be navigated from several angles. Start with producer-supplied transcript or note turns
+whose speaker, session, ordering, and optional timestamps resolve to the original material.
+Represent ideas, hypotheses, decisions, and open questions as reviewable records. Preserve dissent,
+alternative readings, and revisions across sessions. Allow a concept to appear in several views,
+including topic, project, time, and status, while retaining its identity and evidence in each.
+Model-extracted suggestions enter review through the same typed input and edit history. Ramble
+Session owns recording, transcription, extraction calls, operator workflow, and access policy.
+
+Evaluation. In two sessions about overlapping topics, filter by project and time, follow a revised
+decision back to its turns, recover a dissenting claim, and leave a homonym and an unsupported
+suggestion unresolved. A useful result shares concepts only where evidence and review support it.
+When the source cannot support a decision or link, the pilot exposes the unanswered review item.
+
+## Nadra corpus organization
+
+Nadra's first workflow organizes unstructured books and texts into a navigable body of knowledge.
+Consume book-ocr publications and producer-normalized text in a collection snapshot. A curator can
+index and search source passages, follow the topic, evidence, and cross-source maps, and inspect a
+prioritized coverage queue against a declared reference vocabulary or set of questions. Preserve
+unreadable regions and unsupported claims as review context. Nadra owns orchestration, corpus
+storage, rights and visibility, and how curators work through findings.
+
+Evaluation. Replay a fixture containing two book publications and a supplementary text. Find a
+definition and a cross-source link from a map, review a planted gap, and show that adding one
+document closes only the expected gap. Withhold a source and verify that its relations and counts
+stay outside the resulting view. Compare how many expected answers and gaps a curator can verify
+using maps plus lexical search versus lexical search alone, under the same evidence and review
+budget. Measure full versus changed-source rebuild cost on a declared corpus size. Keep the simpler
+path where the maps or ranked gaps add no measured value.
+
+## Structured and media producer pilots
+
+ss-video needs a semantic view over its reviewed scene and event outputs that opens the exact
+interval. Start with a benign archived clip and its supported observation and qualifiers. Keep
+track identity and stream time scoped to the producing artifact. A model proposal remains distinct
+from a verified observation. ss-video owns scene inference and verification, and ss-common owns
+the ODCS boundary for events published across services.
+
+fl-op needs to explain what a historical plan revision said about an order, resource, or constraint.
+Project a small inland construction or agricultural scenario into read-only, evidence-linked
+statements keyed to the canonical snapshot and plan revision. Preserve units, effective time, and
+the difference between planned and observed outcomes. fl-op owns the canonical ODCS model, solver,
+and dispatch. The artifact interface lets older supported Python environments read exported data.
+
+Evaluation. Replay one archived clip and two recorded fleet revisions through producer-side
+adapters with the same library API. Confirm exact timestamp and record resolution, refusal of
+unverified video admissions, scenario isolation, and the integrity of original producer outputs.
+A missing timebase, qualifier, or compatible input contract blocks the affected projection only.
+arxiv-int is the next portfolio candidate for the passage and lineage interface. A fixture must
+retain both archive occurrence and content/rendition identity before recommending shared artifacts.
+
+## Capability Registry
+
+Every capability appears once. A planned capability has a task, and a shipped capability links
+to its current implementation. Registry order determines scheduling priority.
+
+| # | Capability | Status | How it is evaluated | Implementation |
+| --- | --- | --- | --- | --- |
+| 1 | `reproducible-environment` | shipped | A fresh locked environment passes CI | [Development guide](../guide/development.md) |
+| 2 | `project-identity` | shipped | Distribution build, import and installed smoke | [Library interface](../impl/current/product-core.md) |
+| 3 | `documentation-integrity` | shipped | Links, plan, and closed-research integrity on repository and fixtures | [Documentation checks](../guide/development.md#documentation-checks) |
+| 4 | `evidence-grounded-ontology` | shipped | Planted concepts, aliases, relationships, candidates, and byte-identical schemas | [Evidence and contracts](../impl/current/product-core.md#evidence-and-contracts) |
+| 5 | `scheme-interchange` | shipped | Checksum-pinned CSV and SKOS input, verification and deterministic Turtle | [Schemes and graphs](../impl/current/product-core.md#schemes-and-graphs) |
+| 6 | `mapping-review` | shipped | Source evidence in proposals, persisted verdicts and duplicate refusal | [Schemes and graphs](../impl/current/product-core.md#schemes-and-graphs) |
+| 7 | `knowledge-graph` | shipped | Evidence-backed edge types and endpoint validation | [Schemes and graphs](../impl/current/product-core.md#schemes-and-graphs) |
+| 8 | `cross-source-grouping` | shipped | Accepted mappings or explicit decisions group two planted sources | [Cross-source grouping](../impl/current/product-core.md#cross-source-grouping) |
+| 9 | `markdown-obsidian-views` | shipped | Four rendered profiles and validation against unchanged source links | [Views and lexicon](../impl/current/product-core.md#views-and-lexicon) |
+| 10 | `lexicon-cross-check` | shipped | Source-backed near-miss and consistency findings | [Views and lexicon](../impl/current/product-core.md#views-and-lexicon) |
+| 11 | `linear-knowledge-ordering` | shipped | Compare ordering constraints and first mentions on synthetic fixtures | [Synthetic ordering evaluation](../impl/current/linear-knowledge-ordering.md) |
+| 12 | `text-producer-interoperability` | planned | Pinned book parity, domain replay, and benchmark citations | - |
+| 13 | `snapshot-provenance` | planned | Deterministic replay, revision history, and exact evidence resolution | - |
+| 14 | `domain-profiles` | planned | Shared validation, typed statements, scoped conflicts, and review | - |
+| 15 | `corpus-index-and-maps` | planned | Lexical citations, scoped views, and stable map exports | - |
+| 16 | `knowledge-coverage` | planned | Planted gaps, explicit unknowns, and curator-labeled evaluation | - |
+| 17 | `ramble-knowledge-spaces` | planned | Review and filter evidence-backed ideas across two sessions | - |
+| 18 | `nadra-corpus-organization` | planned | Index a mixed corpus, traverse maps, and measure gap triage | - |
+| 19 | `structured-and-media-pilots` | planned | Replay timestamped and structured artifacts from two producer domains | - |
 
 ## Documentation and planning integrity
 
@@ -116,25 +369,6 @@ closed questions that are still open tasks, missing or empty parts, and reopenin
 not open. An empty register and a complete register pass. A research task that closes negative
 meets its gate when its record holds the evidence and its register section states what would
 reopen the question.
-
-## Capability Registry
-
-Every product capability appears here exactly once. Status is `planned` when the capability is
-specified and has open plan work, or `shipped` when current-state documentation describes its
-available implementation. Capabilities that the starter template provides are described in the
-[contributor guide](../guide/README.md) instead, so a new project's current-state area starts empty
-and holds only its own product behavior. A shipped capability may still have optional extension
-work.
-
-Row order is the implementation line. Hard dependencies come first, then work that changes another
-capability's evaluation inputs, then required work before capabilities with only optional work, then
-upstream before downstream.
-
-| # | Capability | Status | How it is evaluated | Implementation |
-| --- | --- | --- | --- | --- |
-| 1 | `reproducible-environment` | shipped | A fresh locked environment reaches the complete CI gate without manual repair | [Development guide](../guide/development.md) |
-| 2 | `project-identity` | shipped | Import, CLI, and distribution-build tests agree on the starter identity | [Starter identity](../guide/development.md#starter-identity) |
-| 3 | `documentation-integrity` | shipped | Link, registry-plan, task-lane, metadata, ordering, prerequisites, forward-language, and closed-research register checks pass over fixtures and the repository tree | [Documentation checks](../guide/development.md#documentation-checks) |
 
 ## Extending This Specification
 
@@ -175,11 +409,3 @@ contract requires:
 
 The check is structural by design. Product priority changes are made by editing the registry order,
 not by adding heuristics to the checker.
-
-## Success criteria
-
-The skeleton succeeds when a team can copy it, rename it, create a locked environment, run a tested
-package, and use any supported agent without duplicating project policy. A maintainer can determine
-what the product promises, what work remains, which research questions were closed and what would
-reopen them, which task is next in each lane, what behavior exists, and how every capability is
-evaluated from repository files alone.
