@@ -12,7 +12,7 @@ This directory separates product intent, forward work, current behavior, and con
   what would reopen each.
 - [Planning workflow](guide/planning-workflow.md) explains task lanes and the capability lifecycle.
 - [Development guide](guide/development.md) covers setup, quality workflows, and the checks and
-  agent adapters that come with the template.
+  agent adapters.
 - [Project rules](../AGENTS.md) govern agent and contributor behavior.
 
 ## Document ownership

@@ -9,7 +9,7 @@ Tool-specific files contain only integration-specific routing.
 - **Scope:** Preserve unrelated work. Diagnose without changing code when the request is diagnostic.
 - **Python:** Support Python 3.12 or newer. Use `uv`, `uv.lock`, and `pyproject.toml` for dependency
   management. Use Make targets for standard workflows. Before a direct `uv` command, source
-  `scripts/shared/common.sh` and run `apy_load_env`.
+  `scripts/shared/common.sh` and run `kno_load_env`.
 - **Typing:** Keep production code fully typed. Do not add `from __future__ import annotations`.
 - **Paths:** Never hardcode machine-specific absolute paths. Resolve from the project root and
   honor `.env` and `DATA_DIR`.
@@ -18,9 +18,11 @@ Tool-specific files contain only integration-specific routing.
 
 ## Code organization
 
-- Production Python lives under `src/agent_py/`; tests mirror it under `tests/`.
-- `src/agent_py/cli.py` owns command parsing. Domain behavior belongs in focused modules, not in
-  CLI handlers or top-level shell scripts.
+- Production Python lives under `src/kn_ontology/`; tests mirror it under `tests/`.
+- Keep domain behavior in focused modules with typed producer boundaries. Repository checks live
+  under `src/kn_ontology/devtools/`. Product modules do not import them or producer packages.
+- The catalog in `contracts/catalog.py` owns the five versioned record schemas. Run
+  `make generate-contracts` for a contract change and retain the committed schema exports.
 - Prefer cohesive modules and functions with small interfaces. Reuse existing code and avoid
   parallel implementations of one rule.
 - Aim to keep tracked Python and shell files at or below about 250 lines. Split only at a clear
@@ -29,7 +31,7 @@ Tool-specific files contain only integration-specific routing.
   production code.
 - Runtime output belongs under `$DATA_DIR/<method>/<run-id>/`, never inside `src/`.
 - Shared shell behavior belongs in `scripts/shared/common.sh`. Every tracked shell function must
-  use the `apy_` prefix because sourced functions share one namespace.
+  use the `kno_` prefix because sourced functions share one namespace.
 
 ## Tests and quality
 

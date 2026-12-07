@@ -15,5 +15,7 @@ decision. A record can name a plan task by ID because plan headings disappear on
 
 | Sequence | Task | Record |
 | --- | --- | --- |
+| 0001 | `personalize-template-project` | [0001-project-identity-personalize-template-project](0001-project-identity-personalize-template-project.md) |
+| 0002 | `import-ontology-core` | [0002-evidence-grounded-ontology-import-ontology-core](0002-evidence-grounded-ontology-import-ontology-core.md) |
 
-Next unused sequence is `0001`.
+Next unused sequence is `0003`.

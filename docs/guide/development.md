@@ -1,8 +1,7 @@
 # Development Guide
 
-This guide describes the tooling, starter command, documentation checks, and agent adapters that
-every project copied from the template starts with. The project's own product behavior is indexed
-under [current implementation](../impl/current.md).
+This guide covers the kn-ontology development workflow. The
+[current implementation](../impl/current.md) describes the library interfaces.
 
 ## Setup
 
@@ -20,7 +19,7 @@ include the resulting `uv.lock` change.
 ## Quality workflows
 
 `make ci` is the required fast gate. GitHub Actions runs its explicit alias, `make ci-github`, on
-Python 3.12 and 3.13 after `uv sync --locked --extra dev`. It checks formatting, Ruff rules, mypy,
+Python 3.12 and 3.13 after `make bootstrap`. It checks formatting, Ruff rules, mypy,
 complexity, shell scripts, documentation links, specification and plan integrity, and tests.
 
 `make quality` adds branch coverage, Markdown style, and source/wheel builds. Run it before release
@@ -33,7 +32,7 @@ Make targets are the stable workflow. For one-off dependency debugging:
 
 ```bash
 source scripts/shared/common.sh
-apy_load_env
+kno_load_env
 uv <command>
 ```
 
@@ -51,16 +50,13 @@ Ruff, mypy, pytest, and complexipy caches stay below the same root. `.gitignore`
 artifacts, local environments, secrets, caches, and root build outputs without hiding same-named
 source subpackages.
 
-## Starter identity
+## Installed library
 
-The `agent_py` package provides a typed `ProjectInfo` value through `project_info()`. It reports
-the distribution name, import package, and installed version, with a source-checkout fallback when
-distribution metadata is unavailable. `src/agent_py/cli.py` owns argument parsing, and
-`agent-py info`, run by `make run`, logs the same identity as a packaging and executable-path smoke
-test. `tests/test_metadata.py` and `tests/test_cli.py` cover the API and command boundary.
+`make doctor` checks installed distribution identity. `make run` builds an ontology from the
+packaged synthetic Markdown. See the [library interface](../impl/current/product-core.md).
 
-The first plan task, `personalize-template-project`, replaces this starter identity with the new
-project's own.
+`make check-contracts` compares the committed schemas to the library catalog. Use
+`make generate-contracts` after an intentional contract change and review the resulting diff.
 
 ## Documentation checks
 
@@ -69,9 +65,9 @@ placement, lane statuses, required metadata, registry order, and forward-only la
 `plan_dependencies.py` checks open task references across both lanes for unknown IDs, cycles, and
 required work that depends on optional work.
 
-`make plan-status` and `agent-py-plan` use `plan_summary.py`. They count work and surface lane
-priority after filtering tasks whose explicit prerequisites are still open. Contributors verify
-manual prerequisites before taking a task.
+`make plan-status` uses `plan_summary.py` to count work and surface lane priority
+after filtering tasks whose explicit prerequisites are still open. Contributors verify manual
+prerequisites before taking a task.
 
 `make lint-spec-plan` also runs `research_register.py` over the
 [closed-research register](../impl/future-research.md). It reports, with the register line:
@@ -90,7 +86,7 @@ forward-language check does not read the register, which records history by desi
 number or a change in the world.
 
 `make lint-doc-links` uses `doc_links.py` to validate relative links and heading anchors before a
-Git commit is required. Fixtures in `tests/quality/` exercise the failure cases of every check,
+Git commit is required. Fixtures in `tests/devtools/` exercise the failure cases of every check,
 including invalid task graphs, cross-lane scheduling, and refused register shapes, rather than only
 asserting that the repository passes.
 
@@ -103,6 +99,6 @@ Use repository checks to enforce testable rules and keep detailed procedures in 
   working-directory path. [Codex instruction discovery](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
 - Claude Code expands the `@AGENTS.md` import in [CLAUDE.md](../../CLAUDE.md).
   Use `/memory` to inspect loaded instructions. [Claude Code memory](https://code.claude.com/docs/en/memory)
-- Cursor Agent uses the root policy directly. Projects copied from the template can add scoped
+- Cursor Agent uses the root policy directly. Contributors can add scoped
   project rules for directory-specific guidance. [Cursor rules](https://cursor.com/docs/rules)
 - [GEMINI.md](../../GEMINI.md) routes Gemini contributors to the shared policy.

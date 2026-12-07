@@ -1,59 +1,23 @@
-# Agent Python Project Specification
+# kn-ontology Specification
 
 ## Purpose
 
-The project provides a small, production-shaped Python base that a team can copy and immediately
-develop with human and coding-agent contributors. It makes product intent, forward work, current
-behavior, and quality gates explicit enough that a fresh contributor can select and complete work
-without reconstructing unwritten process.
-
-The specification is living. A product need discovered during implementation expands this document
-through [Extending This Specification](#extending-this-specification). It is not a fixed scope
-fence, but behavior that has no specification, boundary, or evaluation is outside the product until
-those are declared.
-
-## Design principles
-
-The trust chain is:
-
-```text
-domain problem -> bounded capability -> evaluation -> forward task
-               -> code and tests -> current-state documentation
-```
-
-The product specification answers what and why. The plan answers what remains. Current-state pages
-answer what exists. CI checks the joins so completion is a state transition, not a status note.
-
-## Scope
-
-The starter repository includes:
-
-- a Python 3.12+ `src` layout with an importable package and CLI;
-- locked `uv` dependency management and Make entrypoints;
-- deterministic tests, formatting, linting, typing, coverage, complexity, shell, and docs checks;
-- GitHub Actions using the same CI entrypoint as local development;
-- shared instructions for Codex, Claude Code, Cursor, and Gemini;
-- a living capability registry and forward-plan/current-state lifecycle.
-
-The starter does not choose a business domain, application framework, persistence layer, deployment
-platform, or release policy. Those are product decisions and must enter through a specified
-capability when needed. The example identity command proves packaging and execution only; it is not
-an application architecture recommendation.
+A producer should be able to share the concepts, claims, and relationships its text supports
+while letting a reader open the exact evidence. kn-ontology provides typed Python interfaces
+for building those records, aligning them to SKOS schemes, and linking them across sources.
 
 ## Architecture
 
-```text
-Make and GitHub Actions
-        |
-        +-> package and CLI under src/agent_py/
-        +-> mirrored tests under tests/
-        +-> quality checks under src/agent_py/quality/
-        `-> design -> plan -> current documentation lifecycle
-```
+A producer supplies an `EvidenceSource` with an identity, language, Markdown text, document
+roles, fragments, and unresolved spans. It can supply externally read glossary and index
+claims. The library reads relationships and aliases in body text and decides what the
+evidence supports. Optional page and note locators describe how to open the evidence.
+Producers also supply page links, vault conventions, and the review store when they use
+those features. The library validates and publishes records through its own contract catalog.
 
-Production behavior belongs below `src/agent_py/`. CLI parsing stays at the boundary and domain
-logic moves to focused modules. Runtime artifacts resolve from `DATA_DIR` and never enter source
-packages.
+The library supports Python 3.12 or newer. Its direct runtime dependencies are pydantic,
+rdflib, and PyYAML. Document ingestion, recognition, OWL reasoning, taxonomy editing, server
+operation, and general data-contract tooling sit outside its scope.
 
 ## Reproducible environment
 
@@ -71,16 +35,109 @@ silently changing the environment contract.
 
 ## Project identity
 
-The package exposes typed distribution, import-package, and version metadata. The `agent-py info`
-command provides a minimal installed-path smoke test and a stable seam for replacing the starter
-identity with the real product's first interface.
+Use `kn-ontology` as the distribution name and `kn_ontology` as the typed import package.
+A consumer pins a Git ref and uses the Python API. Make exposes local diagnostics and repository
+checks.
 
-Boundary: the command reports identity only. It does not define configuration, service health,
-deployment readiness, or product-domain behavior.
+Evaluation. The installed wheel reports its distribution and version and builds an ontology
+from the packaged synthetic evidence source in a clean environment. Missing types, undeclared
+dependencies, or an import that needs a producer fail the installation gate.
 
-Evaluation: package import and CLI tests verify the same identity, while the build target produces
-both source and wheel distributions. A negative result retains the minimal identity seam and records
-why the proposed product interface is not yet ready.
+## Evidence-grounded ontology and candidates
+
+Accept a concept, alias, or relationship when its cited source spans support it. Keep ambiguous,
+tainted, or ungrounded claims available for review. Stable concept IDs derive from source
+identity and concept keys. Candidate extraction provides typed term and entity suggestions with
+resolved evidence. The ontology, candidate, taxonomy mapping, knowledge graph, and corpus graph
+records have versioned JSON Schema contracts. Every span has a document ID, half-open character
+range, role, and method. Page and note locators are optional and each kind occurs at most once.
+
+Evaluation. Build the planted Markdown source and check concept labels, aliases, relationships,
+unresolved proposals, and cited substrings. Schema validation must refuse invalid offsets and
+unsupported locators. The first extraction must retain the five baseline schema files byte
+for byte.
+
+## Scheme interchange and verification
+
+Load a reference scheme from the supported SKOS Turtle or CSV profile through a checksum-pinned
+manifest. Carry scheme verification state through loading using the named SKOS
+verification predicate. Export the native scheme in deterministic Turtle.
+
+Evaluation. Load a planted CSV scheme and a planted Turtle scheme. A checksum mismatch or
+conflicting verification state must fail. Compare repeated native exports and parse the result.
+
+## Mapping proposals and review
+
+Propose typed SKOS mapping kinds with method, score, and evidence. Apply acceptance or rejection
+only from an explicitly recorded verdict through the producer's review store.
+
+Evaluation. A pinned scheme yields expected mapping candidates, including changed evidence
+identifying a new proposal. Reopening a saved review produces its verdict, and a duplicate
+verdict must fail.
+
+## Knowledge graph
+
+The contract represents typed nodes and distinguishes asserted, structural, mention, and mapped
+edges. The source term graph carries supported relationships and accepted mappings, preserving
+their evidence. Producers can supply navigation edges through the graph contract.
+
+Evaluation. Inspect the planted graph for evidence-backed edges, deterministic ordering, and
+mapping admission. Incompatible edge kinds and endpoints must fail contract validation.
+
+## Cross-source grouping
+
+Group concepts through an accepted mapping to the same pinned reference or a recorded
+cross-source decision. Preserve each member's source identity, note path, and evidence.
+
+Evaluation. Two planted sources with the same label remain separate until acceptance or explicit
+review establishes a shared group. Reordering the inputs must preserve the result.
+
+## Markdown and Obsidian views
+
+Render concept and review notes using the producer's vault conventions and evidence links.
+Support the `core`, `tag-ontology`, `open-ontologies`, and `ontomark` profiles with mechanical
+validation. Preserve existing content text, file names, and anchors.
+
+Evaluation. Render each profile over planted text and validate the result. A damaged metadata
+field or anchor must produce a finding.
+
+## Lexicon cross-check
+
+Report advisory near-misses and consistency flags from the source's own lexicon. Use any
+confusion classes supplied by the producer. Preserve source text and evidence offsets.
+
+Evaluation. Flag a planted near-miss with its evidence and report an acronym or symbol
+inconsistency when the source supplies conflicting readings. Exact readings stay intact.
+
+## Knowledge ordering for linear artifacts
+
+Evaluate a reading order that respects accepted `broader` and `part-of` relations and inserts
+links at the first eligible mention. Research starts with synthetic linear artifacts and leaves
+source text and offsets intact. Cycles, contradictory order, and ambiguous mentions require
+explicit handling before any API or output contract is proposed.
+
+Evaluation. Compare a relation-aware ordering with source order on fixtures with known
+constraints and first mentions. A valid negative result is that constraints or ambiguous
+mentions prevent a reproducible improvement without changing the source text or inventing links.
+
+## Capability Registry
+
+Every capability appears once. A planned capability has a task, and a shipped capability links
+to its current implementation. Registry order determines scheduling priority.
+
+| # | Capability | Status | How it is evaluated | Implementation |
+| --- | --- | --- | --- | --- |
+| 1 | `reproducible-environment` | shipped | A fresh locked environment passes CI | [Development guide](../guide/development.md) |
+| 2 | `project-identity` | shipped | Distribution build, import and installed smoke | [Library interface](../impl/current/product-core.md) |
+| 3 | `documentation-integrity` | shipped | Links, plan, and closed-research integrity on repository and fixtures | [Documentation checks](../guide/development.md#documentation-checks) |
+| 4 | `evidence-grounded-ontology` | shipped | Planted concepts, aliases, relationships, candidates, and byte-identical schemas | [Evidence and contracts](../impl/current/product-core.md#evidence-and-contracts) |
+| 5 | `scheme-interchange` | shipped | Checksum-pinned CSV and SKOS input, verification and deterministic Turtle | [Schemes and graphs](../impl/current/product-core.md#schemes-and-graphs) |
+| 6 | `mapping-review` | shipped | Source evidence in proposals, persisted verdicts and duplicate refusal | [Schemes and graphs](../impl/current/product-core.md#schemes-and-graphs) |
+| 7 | `knowledge-graph` | shipped | Evidence-backed edge types and endpoint validation | [Schemes and graphs](../impl/current/product-core.md#schemes-and-graphs) |
+| 8 | `cross-source-grouping` | shipped | Accepted mappings or explicit decisions group two planted sources | [Cross-source grouping](../impl/current/product-core.md#cross-source-grouping) |
+| 9 | `markdown-obsidian-views` | shipped | Four rendered profiles and validation against unchanged source links | [Views and lexicon](../impl/current/product-core.md#views-and-lexicon) |
+| 10 | `lexicon-cross-check` | shipped | Source-backed near-miss and consistency findings | [Views and lexicon](../impl/current/product-core.md#views-and-lexicon) |
+| 11 | `linear-knowledge-ordering` | planned | Review ordering constraints and first mentions against a source-order baseline | [Research](#knowledge-ordering-for-linear-artifacts) |
 
 ## Documentation and planning integrity
 
@@ -116,25 +173,6 @@ closed questions that are still open tasks, missing or empty parts, and reopenin
 not open. An empty register and a complete register pass. A research task that closes negative
 meets its gate when its record holds the evidence and its register section states what would
 reopen the question.
-
-## Capability Registry
-
-Every product capability appears here exactly once. Status is `planned` when the capability is
-specified and has open plan work, or `shipped` when current-state documentation describes its
-available implementation. Capabilities that the starter template provides are described in the
-[contributor guide](../guide/README.md) instead, so a new project's current-state area starts empty
-and holds only its own product behavior. A shipped capability may still have optional extension
-work.
-
-Row order is the implementation line. Hard dependencies come first, then work that changes another
-capability's evaluation inputs, then required work before capabilities with only optional work, then
-upstream before downstream.
-
-| # | Capability | Status | How it is evaluated | Implementation |
-| --- | --- | --- | --- | --- |
-| 1 | `reproducible-environment` | shipped | A fresh locked environment reaches the complete CI gate without manual repair | [Development guide](../guide/development.md) |
-| 2 | `project-identity` | shipped | Import, CLI, and distribution-build tests agree on the starter identity | [Starter identity](../guide/development.md#starter-identity) |
-| 3 | `documentation-integrity` | shipped | Link, registry-plan, task-lane, metadata, ordering, prerequisites, forward-language, and closed-research register checks pass over fixtures and the repository tree | [Documentation checks](../guide/development.md#documentation-checks) |
 
 ## Extending This Specification
 
@@ -175,11 +213,3 @@ contract requires:
 
 The check is structural by design. Product priority changes are made by editing the registry order,
 not by adding heuristics to the checker.
-
-## Success criteria
-
-The skeleton succeeds when a team can copy it, rename it, create a locked environment, run a tested
-package, and use any supported agent without duplicating project policy. A maintainer can determine
-what the product promises, what work remains, which research questions were closed and what would
-reopen them, which task is next in each lane, what behavior exists, and how every capability is
-evaluated from repository files alone.
