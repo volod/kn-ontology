@@ -19,5 +19,6 @@ decision. A record can name a plan task by ID because plan headings disappear on
 | 0002 | `import-ontology-core` | [0002-evidence-grounded-ontology-import-ontology-core](0002-evidence-grounded-ontology-import-ontology-core.md) |
 | 0003 | `standalone-release-coverage` | [0003-evidence-grounded-ontology-standalone-release-coverage](0003-evidence-grounded-ontology-standalone-release-coverage.md) |
 | 0004 | `evaluate-linear-knowledge-ordering` | [0004-linear-knowledge-ordering-evaluate-linear-knowledge-ordering](0004-linear-knowledge-ordering-evaluate-linear-knowledge-ordering.md) |
+| 0005 | `publish-initial-release` | [0005-project-identity-publish-initial-release](0005-project-identity-publish-initial-release.md) |
 
-Next unused sequence is `0005`.
+Next unused sequence is `0006`.

@@ -6,71 +6,37 @@ This plan tracks remaining work. Available behavior belongs in
 [closed-research register](future-research.md). Task fields and ordering follow the
 [planning workflow](../guide/planning-workflow.md).
 
-The [release stages](../design/spec.md#release-stages) begin with the existing publish task.
-Stage 2A covers the three text interoperability tasks. Stage 2B builds snapshots, anchors,
-profiles, maps, and coverage checks. Stage 2C validates those contracts in the two primary
-workflows and the structured and media pilots. The shared work and the text integrations can
-proceed independently once their prerequisites clear. These tasks own library interfaces,
-fixtures, and handoffs. Integration deployment belongs in the consuming repositories.
+The [initial release](records/0005-project-identity-publish-initial-release.md) is the baseline
+for Stage 2A compatibility checks. Stage 2B builds snapshots, anchors, profiles, maps, and coverage
+checks. Stage 2C validates those contracts in the two primary workflows and the structured and
+media pilots. book-ocr already pins the library directly. KN Event Horizon and loc-lm-bench inherit
+that dependency through book-ocr. Consumer rollouts and package-level acceptance live in their
+own repositories. See the [release stages](../design/spec.md#release-stages).
 
 ## Agent Implementation Tasks
 
-### Text producer interoperability -- `text-producer-interoperability`
+### Release compatibility and consumer bindings -- `release-compatibility`
 
-#### stage-2-book-ocr-release-parity
+#### stage-2-lock-release-compatibility
 
-- Serves: `text-producer-interoperability` -- [Text producer interoperability](../design/spec.md#text-producer-interoperability)
+- Serves: `release-compatibility` -- [Release compatibility and consumer bindings](../design/spec.md#release-compatibility-and-consumer-bindings)
 - Agent status: CLEAR
-- Requires: `publish-initial-release`
-- Dependencies: The published pin and the baseline fixture from the
-  [book-ocr adoption task](https://github.com/volod/book-ocr/blob/main/docs/impl/plan.md#book-ocr-kn-ontology-adoption).
-- User-visible outcome: A known book publication is reproducible using the standalone pin.
-- Scope boundary: Library compatibility and a consumer fixture handoff. The adapter switch,
-  transitive pin, and book-specific quality checks belong in book-ocr.
-- Data and artifact paths: `tests/`, `schemas/`, and `$DATA_DIR/stage-2/<run-id>/book-ocr/`.
-- Execution path: Run the book-ocr fixture through the released library and compare schema exports,
-  ontology members, and the package digest against the post-migration baseline. Record both refs.
-- Acceptance gates: The five baseline contracts remain byte-identical. Deterministic ontology
-  outputs, page/note anchors, and vault outputs match. Account for any package metadata fields that
-  explicitly report the installed version. Preserve drift evidence if parity fails.
-- Documentation target: [Library interface](current/product-core.md#evidence-and-contracts).
-
-#### stage-2-kn-event-horizon-replay
-
-- Serves: `text-producer-interoperability` -- [Text producer interoperability](../design/spec.md#text-producer-interoperability)
-- Agent status: CLEAR
-- Requires: `stage-2-book-ocr-release-parity`
-- Dependencies: A pinned KN Event Horizon revision and its synthetic package fixture. Use its
-  disposable PostgreSQL integration harness for replay.
-- User-visible outcome: A book package from the released core can be imported and replayed with
-  the same citations, evidence IDs, and review candidates.
-- Scope boundary: Existing package, manifest, and archive paths. KN Event Horizon owns reader
-  migration, database writes, and source rights decisions.
-- Data and artifact paths: `tests/` for shared checks and `$DATA_DIR/stage-2/<run-id>/kn-replay/`.
-- Execution path: Exercise staged import, source run, and replay using the consumer's
-  `tests/books/test_archive_load.py` harness. Compare outputs and try a bad digest and denied export.
-- Acceptance gates: Replay reproduces evidence IDs, page/span references, and proposal keys.
-  The reader refuses unsupported schema digests and inaccessible material stays outside exported
-  results where export exists. Record any remaining consumer gate with the failing artifact.
-- Documentation target: [Library interface](current/product-core.md#evidence-and-contracts).
-
-#### stage-2-loc-lm-bench-citations
-
-- Serves: `text-producer-interoperability` -- [Text producer interoperability](../design/spec.md#text-producer-interoperability)
-- Agent status: CLEAR
-- Requires: `stage-2-book-ocr-release-parity`
-- Dependencies: A pinned loc-lm-bench revision and a permitted held-out citation fixture.
-- User-visible outcome: A benchmark can compare results using reviewed library graph records and
-  recover the exact evidence that its gold items refer to.
-- Scope boundary: Artifact read, identity mapping, and citation validation. Keep retrieval,
-  scoring, axiom rules, and gold data in loc-lm-bench.
-- Data and artifact paths: `tests/` and `$DATA_DIR/stage-2/<run-id>/bench-citations/`.
-- Execution path: Feed a reviewed graph artifact through a consumer loader or its fixture
-  harness. Map canonical source, document, and span IDs to the original retrieval chunks.
-- Acceptance gates: Resolve every planted citation to its exact span, including a multi-hop case.
-  Exclude unreviewed claims from accepted graph and scoring paths. Diagnose stale and ambiguous
-  links without changing the gold ledger or ranking baseline.
-- Documentation target: [Library interface](current/product-core.md#schemes-and-graphs).
+- Dependencies: The verified [initial release](records/0005-project-identity-publish-initial-release.md).
+- User-visible outcome: A compatible library upgrade preserves the released book binding, and
+  applications can adopt extended ontology records explicitly.
+- Scope boundary: The public Python surface, default catalog, and record baselines owned by this
+  library. Dependency pins, package adaptation, and application acceptance belong to the
+  corresponding consumer.
+- Data and artifact paths: `tests/`, `schemas/`, `src/kn_ontology/contracts/catalog.py`, and
+  `$DATA_DIR/stage-2/<run-id>/compatibility/`.
+- Execution path: Capture released catalog metadata, schema digests, and representative outputs
+  using public APIs and producer-neutral fixtures. Make the baseline runnable in CI offline.
+  Document how consumers coordinate a single library pin and use explicitly versioned extensions.
+- Acceptance gates: A clean environment imports the released entry points. The original
+  `FAMILIES` order and default export selection, five schema bytes, concept IDs, evidence
+  locators, and deterministic fixture outputs match the release. A test detects a changed default
+  catalog or schema digest. Wire the same checks into each follow-on contract change.
+- Documentation target: [Evidence and contracts](current/product-core.md#evidence-and-contracts).
 
 ### Snapshot provenance and evidence anchors -- `snapshot-provenance`
 
@@ -78,7 +44,7 @@ fixtures, and handoffs. Integration deployment belongs in the consuming reposito
 
 - Serves: `snapshot-provenance` -- [Snapshot provenance and evidence anchors](../design/spec.md#snapshot-provenance-and-evidence-anchors)
 - Agent status: CLEAR
-- Requires: `publish-initial-release`
+- Requires: `stage-2-lock-release-compatibility`
 - Dependencies: none.
 - User-visible outcome: A producer can replay and compare immutable snapshots and open the
   evidence associated with each source revision.
@@ -90,7 +56,8 @@ fixtures, and handoffs. Integration deployment belongs in the consuming reposito
 - Acceptance gates: Replay and reordered inputs reproduce manifest bytes. One edit creates one
   source revision and leaves the old artifact readable. Explicit withdrawal and incomplete refresh
   behave differently. Test invalid digests, duplicate source keys, failure before publication,
-  and retry. `make check-contracts` verifies compatibility with the five initial schemas.
+  and retry. The new manifest is opt-in and the release compatibility gate passes alongside
+  `make check-contracts`.
 - Documentation target: Add a snapshot reference under [current-state areas](current.md#areas).
 
 #### stage-2-resolve-evidence-anchors
@@ -177,15 +144,15 @@ fixtures, and handoffs. Integration deployment belongs in the consuming reposito
 - Serves: `corpus-index-and-maps` -- [Corpus indexing and knowledge maps](../design/spec.md#corpus-indexing-and-knowledge-maps)
 - Agent status: RUN NEEDED
 - Research: yes
-- Requires: `stage-2-project-knowledge-maps`, `stage-2-loc-lm-bench-citations`
-- Dependencies: A pinned, authorized benchmark set with verified single- and multi-hop evidence.
+- Requires: `stage-2-project-knowledge-maps`
+- Dependencies: A standalone, redistributable fixture with labeled single- and multi-hop evidence.
 - User-visible outcome: Maintainers know when reviewed graph expansion helps readers get to the
   evidence within the same retrieval budget.
-- Scope boundary: Evidence retrieval comparison using loc-lm-bench. Consumer experiments own any
-  embeddings, rerankers, answer generation, or default changes.
+- Scope boundary: A standalone comparison of library passage retrieval and graph expansion.
+  Consumer benchmarks own embeddings, rerankers, answer generation, and application defaults.
 - Data and artifact paths: `$DATA_DIR/stage-2/<run-id>/retrieval-eval/` holds the frozen config,
   corpus digest, queries, metrics, and per-query citations.
-- Execution path: Use the consumer's existing comparison harness at fixed `k=10` and the same
+- Execution path: Run lexical search and reviewed graph expansion at fixed `k=10` with the same
   passage budget. Freeze the held-out split, cost ceiling, and decision rule before scoring.
 - Acceptance gates: Report recall@10, all required spans@10, citation validity, latency, and paired
   per-query results. Adoption needs a held-out evidence gain within the cost ceiling and no new
@@ -242,7 +209,7 @@ fixtures, and handoffs. Integration deployment belongs in the consuming reposito
 
 - Serves: `nadra-corpus-organization` -- [Nadra corpus organization](../design/spec.md#nadra-corpus-organization)
 - Agent status: CLEAR
-- Requires: `stage-2-book-ocr-release-parity`, `stage-2-evaluate-coverage-profiles`
+- Requires: `stage-2-evaluate-coverage-profiles`
 - Dependencies: Two synthetic or openly reusable book publications and a short text with planted
   coverage changes and curator labels, prepared as part of the task.
 - User-visible outcome: A curator can search a mixed corpus, navigate complementary knowledge
@@ -322,23 +289,4 @@ fixtures, and handoffs. Integration deployment belongs in the consuming reposito
 
 ## Human-Assisted Tasks
 
-### Project identity -- `project-identity`
-
-#### publish-initial-release
-
-Prepare the first pinned Git release so consumers can depend on the extracted library.
-
-- Serves: `project-identity` -- [Project identity](../design/spec.md#project-identity)
-- Agent status: HUMAN-GATED
-- Dependencies: The owner chooses the version, authorizes the commit and push, and publishes
-  the Git release. Use the [standalone quality gate](current/product-core.md#verification)
-  for release preparation.
-- User-visible outcome: A consumer can install `kn-ontology` by its pinned release ref.
-- Scope boundary: Verify and publish the existing standalone package on GitHub with its current
-  public API and five schema families. Stage 2 interfaces and consumer pilots follow the release.
-- Data and artifact paths: `pyproject.toml`, `uv.lock`, release ref, and a task record.
-- Execution path: Verify CI on the pushed commit. Install the exact Git ref into a clean
-  environment and build a planted ontology using the public fixture.
-- Acceptance gates: Green GitHub CI on the release commit, a published Git ref, and a successful
-  runtime-only install and fixture smoke using that ref.
-- Documentation target: [Library interface](current/product-core.md).
+No human-assisted tasks are open.

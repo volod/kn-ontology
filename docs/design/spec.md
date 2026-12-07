@@ -122,16 +122,15 @@ mentions prevent a reproducible improvement without changing the source text or 
 
 ## Release stages
 
-Stage 1 publishes the existing standalone library by a pinned Git ref. The release gate uses
-the existing Python API, runtime dependencies, and five versioned record families. Follow the
-[initial release task](../impl/plan.md#publish-initial-release) for publication and the clean
-install smoke test.
+Stage 1 is the published `v1.0.0` Git ref. It supplies the standalone Python API and five versioned
+record families. The [release record](../impl/records/0005-project-identity-publish-initial-release.md)
+identifies the tagged commit, installed distribution version, and verification evidence.
 
 Stage 2 adds an evidence and semantics layer that producers can embed in their own workflows.
-Stage 2A proves reuse of the initial release with text and book consumers. Stage 2B adds the shared
-interfaces for immutable snapshots, qualified statements, maps, and coverage. Stage 2C proves them
-with the video and fleet pilots and the larger Ramble Session and Nadra workflows. Work can overlap
-once its declared inputs are available. See the [repository analysis and design references](stage-2-research.md).
+Stage 2A automates release compatibility checks in this repository. Stage 2B adds shared interfaces
+for immutable snapshots, qualified statements, maps, and coverage. Stage 2C proves them with the
+video and fleet pilots and the larger Ramble Session and Nadra workflows. Work can overlap once its
+declared inputs are available. See the [repository analysis and design references](stage-2-research.md).
 
 The existing text, SKOS, and review APIs are the compatibility baseline. Stage 2 outputs use
 additive public interfaces and separately versioned artifacts where records cross a process or
@@ -140,23 +139,35 @@ kn-ontology owns validation, provenance, and reproducible projections. Producers
 source storage, review policy, authorization, search and model runtimes, UI, and operational
 actions. Consumers can bring their own storage without changing the meaning of exported records.
 
-## Text producer interoperability
+## Release compatibility and consumer bindings
 
-Operators need to reuse the same source-backed ontology in a book pipeline, a domain aggregator,
-and a retrieval benchmark. Establish a compatibility fixture using the released library's public
-ports and committed schemas. The book-ocr adapter owns OCR, page mapping, and package assembly.
-KN Event Horizon consumes that package through its existing import and replay boundary and keeps
-its evidence IDs, rights, and review semantics. loc-lm-bench consumes accepted ontology and graph
-artifacts with the original chunk/span identities and keeps ownership of its graph, gold set,
-scorers, and ontology answer gate. Consumers pin the source they use through their existing
-dependency or artifact path.
+book-ocr already depends directly on the released library and owns complex-document processing,
+page mapping, and knowledge package assembly. KN Event Horizon and loc-lm-bench receive the library
+through their book-ocr dependency. Other repositories can use book-ocr the same way for complex
+documents. Consumers that only read exported data can pin the supported artifact contracts.
 
-Evaluation. Compare a pinned book fixture before and after adoption, replay the same package in
-KN Event Horizon, and validate a planned loc-lm-bench reader with a held-out citation fixture.
-Check stable IDs, source and schema digests, locators, and exclusion of unresolved or unreviewed
-claims from accepted or scored paths. Record the exact artifact and consumer revision. Byte drift
-on a compatible input, an unresolvable locator, or an incompatible reader keeps that consumer on
-its baseline pending a targeted fix.
+Ship Stage 2 through the same Python distribution. Preserve the released text ports, public
+imports, and stable IDs and locators for identical input. book-ocr composes its catalog from
+`contracts.catalog.FAMILIES`. Preserve the ordered five-family binding, the default
+`schema_exports()` result, and the bytes and IDs of the released `1.0.0` schemas. Expose Stage 2
+records through an explicit extension catalog or opt-in selection. Publish the Git ref,
+distribution version, supported record versions, and migration notes for each extended release.
+
+Applications such as KN Event Horizon or Nadra can opt into richer profiles for typed objects,
+scoped relationships, time qualifiers, review, and cross-source identity. The extended model can
+take both book artifacts and other producer inputs, referencing the original evidence and retaining
+its review state. Domain profiles and review policy belong to the application. An application that
+imports the extended Python API directly uses the same resolved kn-ontology ref as book-ocr in a
+shared environment. When book-ocr pins an older exact ref, upgrade that pin before installing both
+in one environment, or exchange compatible records between separate environments.
+
+Evaluation. Use producer-neutral fixtures from the released ref to verify that the original
+public imports, catalog selection, five schema bytes, deterministic IDs, locators, and outputs
+survive an additive release. Run a fixture with both the default and extended interfaces and
+confirm that the extended records retain source evidence and review state. A legacy binding
+regression blocks the extended release until the old behavior is restored or an explicit versioned
+migration is agreed. Package-level replay, application scoring, and dependency rollouts are
+verified in the consuming repositories.
 
 ## Snapshot provenance and evidence anchors
 
@@ -228,7 +239,7 @@ Producers choose any richer search backend, embedding model, and interactive pre
 Evaluation. Freeze a mixed-language corpus with known aliases, distractors, multiple map facets,
 and withheld sources. Check expected top lexical hits and evidence anchors, bounded and ordered
 neighborhoods, stable output on replay, and absence of excluded sources in edges, counts,
-and snippets. Evaluate optional graph expansion against the consumer's baseline at the same passage
+and snippets. Evaluate optional graph expansion against the lexical baseline at the same passage
 budget. Retain the baseline when it has comparable or better held-out evidence coverage or when
 gains exceed the declared cost budget.
 
@@ -326,7 +337,7 @@ to its current implementation. Registry order determines scheduling priority.
 | 9 | `markdown-obsidian-views` | shipped | Four rendered profiles and validation against unchanged source links | [Views and lexicon](../impl/current/product-core.md#views-and-lexicon) |
 | 10 | `lexicon-cross-check` | shipped | Source-backed near-miss and consistency findings | [Views and lexicon](../impl/current/product-core.md#views-and-lexicon) |
 | 11 | `linear-knowledge-ordering` | shipped | Compare ordering constraints and first mentions on synthetic fixtures | [Synthetic ordering evaluation](../impl/current/linear-knowledge-ordering.md) |
-| 12 | `text-producer-interoperability` | planned | Pinned book parity, domain replay, and benchmark citations | - |
+| 12 | `release-compatibility` | planned | Pinned default catalog, schema bytes, and source outputs beside opt-in extensions | - |
 | 13 | `snapshot-provenance` | planned | Deterministic replay, revision history, and exact evidence resolution | - |
 | 14 | `domain-profiles` | planned | Shared validation, typed statements, scoped conflicts, and review | - |
 | 15 | `corpus-index-and-maps` | planned | Lexical citations, scoped views, and stable map exports | - |
