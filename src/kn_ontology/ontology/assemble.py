@@ -71,7 +71,8 @@ def _senses(book: Book, group: list[TermClaim]) -> None:
         draft = book.add(claim, number if len(senses) > 1 else None)
         _definition(book, draft.concept_id, claim)
     for claim in group:
-        if claim not in senses:
+        # Later aliases and relations identify their originating claim by object identity.
+        if id(claim) not in book.of_claim:
             twin = next(item for item in senses if _same(item, claim))
             book.attach(book.drafts[book.of_claim[id(twin)]], claim)
 

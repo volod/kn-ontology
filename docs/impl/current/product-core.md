@@ -13,6 +13,10 @@ half-open and can carry a page locator, a note locator, or both. Supply glossary
 for evidence-backed concepts and relationship proposals and `candidates.extract.collect_candidates`
 for typed candidate terms.
 
+When a producer repeats a glossary claim with the same definition, references to either claim
+object resolve to the same sense. Index headings that use an unambiguous glossary alias attach
+to that sense.
+
 `kn_ontology.testing` includes two in-memory Markdown sources with a shared concept, optional
 examples of locators and uncertainty, and a pinned synthetic SKOS scheme. It also exposes
 `MemoryEvidenceSource.from_documents` and `markdown_document` for consumer tests.
@@ -52,8 +56,17 @@ producer's paths and anchors.
 findings over readable source passages. The producer supplies recognition confusion classes
 when available.
 
-Verify the installed path with `make doctor` and `make run`, the five schema bytes with
-`make check-contracts`, and the complete CI gate with `make ci`.
-
 The published Turtle namespace and vault property names retain their original spellings so
 existing evidence links and downstream readers continue to work.
+
+## Verification
+
+`make doctor` checks the installed package, `make run` builds the planted ontology, and
+`make check-contracts` compares the five committed schemas to the catalog. Run `make ci` for
+the required checks and `make quality` for the release gate, which adds coverage with branch
+measurement enabled and a 90% floor, Markdown lint, and source and wheel builds.
+
+The standalone tests use synthetic Markdown, pinned local CSV and Turtle schemes, and producer
+adapters. They check unresolved and ambiguous claims, candidate offsets, graph endpoint roles,
+corpus links, lexicon findings, and reviewed taxonomy links and validation in all four vault
+profiles. [Standalone release coverage record](../records/0003-evidence-grounded-ontology-standalone-release-coverage.md)

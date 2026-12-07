@@ -38,7 +38,8 @@ direct runtime dependencies. The installed modules built the planted ontology an
 mappings without the producer or the test framework.
 
 The 90% coverage floor remains in place. `make coverage` measured 80.50% with branch measurement
-enabled. `standalone-release-coverage` owns that release preparation work.
+enabled. The [standalone coverage task record](0003-evidence-grounded-ontology-standalone-release-coverage.md)
+records the subsequent release preparation.
 
 ## Handoff
 

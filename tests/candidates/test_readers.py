@@ -78,3 +78,48 @@ def test_reference_normalization_preserves_exact_source_label() -> None:
     config = CandidateConfig(gazetteer={"caf\u00e9 lattice": "concept"})
     found = collect_candidates(source, config, Claims()).candidates
     assert [row.label for row in found] == ["Cafe\u0301   Lattice"]
+
+
+def test_proposer_is_given_resolved_text_and_cannot_supply_partial_or_generic_labels() -> None:
+    text = f"Plain prose {_MARKER} The Atlas Agency and the coastal weather."
+    source = _source(text)
+    proposed_text = []
+
+    def propose(passage: str) -> list[tuple[int, int]]:
+        proposed_text.append(passage)
+        if "Atlas" not in passage:
+            return []
+        start = passage.index("Atlas")
+        end = start + len("Atlas Agency")
+        general = passage.index("coastal weather")
+        return [
+            (-1, 2),
+            (0, len(passage) + 1),
+            (start, start),
+            (start + 1, end),
+            (start, end - 1),
+            (general, general + len("coastal weather")),
+            (start - 1, end + 1),
+        ]
+
+    rows = collect_candidates(source, CandidateConfig(), Claims(), proposer=propose).candidates
+    assert proposed_text == text.split(_MARKER)
+    (found,) = [row for row in rows if row.evidence.method == "proposer"]
+    assert found.label == "Atlas Agency" and found.term_type == "organization"
+    assert text[found.evidence.char_start : found.evidence.char_end] == found.label
+
+
+def test_printed_patterns_respect_enabled_types() -> None:
+    source = _source(
+        'Drift rate is defined as a change per hour. "Sample interval" is defined as a '
+        "delay where q is a rate. It follows ISO 98765, reads 5 kg, and cites Orion Mission."
+    )
+    rows = collect_candidates(
+        source, CandidateConfig(enabled_types=["concept", "parameter", "mission"]), Claims()
+    ).candidates
+    assert {(row.label, row.term_type, row.evidence.method) for row in rows} == {
+        ("Drift rate", "concept", "defined-as"),
+        ("Sample interval", "concept", "defined-as"),
+        ("q", "parameter", "where-definition"),
+        ("Orion Mission", "mission", "named-entity-pattern"),
+    }
