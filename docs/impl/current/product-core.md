@@ -4,6 +4,11 @@ Install the `kn-ontology` distribution and import `kn_ontology`. The wheel ships
 the record models, and synthetic fixtures. `project_info()` reports the installed identity.
 The [README](../../../README.md#install-and-try) shows a Git install and a Python example.
 
+The first published Git tag is `v1.0.0` and its installed distribution reports `0.1.0`. book-ocr
+pins that tag and imports the package. The KN Event Horizon and loc-lm-bench dependency locks
+include the same kn-ontology commit through book-ocr.
+[Initial release and clean install record](../records/0005-project-identity-publish-initial-release.md).
+
 ## Evidence and contracts
 
 Provide the `EvidenceSource` protocol in [port.py](../../../src/kn_ontology/port.py). Each
@@ -23,7 +28,8 @@ examples of locators and uncertainty, and a pinned synthetic SKOS scheme. It als
 
 `contracts.catalog.FAMILIES` describes the ontology, term candidates, taxonomy mappings,
 knowledge graph, and corpus graph. `schema_exports()` returns files by relative path with
-canonical bytes. The committed schemas cover [ontology](../../../schemas/kn-ontology.ontology/1.0.0.schema.json),
+canonical bytes. book-ocr imports `FAMILIES` when building its contract catalog. The committed
+schemas cover [ontology](../../../schemas/kn-ontology.ontology/1.0.0.schema.json),
 [term candidates](../../../schemas/kn-ontology.term-candidates/1.0.0.schema.json),
 [taxonomy mappings](../../../schemas/kn-ontology.taxonomy-mappings/1.0.0.schema.json),
 [knowledge graph](../../../schemas/kn-ontology.knowledge-graph/1.0.0.schema.json),
