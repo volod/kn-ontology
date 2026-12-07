@@ -111,10 +111,10 @@ inconsistency when the source supplies conflicting readings. Exact readings stay
 
 ## Knowledge ordering for linear artifacts
 
-Evaluate a reading order that respects accepted `broader` and `part-of` relations and inserts
-links at the first eligible mention. Research starts with synthetic linear artifacts and leaves
-source text and offsets intact. Cycles, contradictory order, and ambiguous mentions require
-explicit handling before any API or output contract is proposed.
+Evaluate a reading order that respects accepted `broader` and `part-of` relations and identifies
+links to the first eligible mention in each order. The synthetic evaluation preserves source text
+and offsets and reports cycles, contradictory order, and ambiguous mentions. A public ordering
+API or versioned output contract requires a separate specification decision.
 
 Evaluation. Compare a relation-aware ordering with source order on fixtures with known
 constraints and first mentions. A valid negative result is that constraints or ambiguous
@@ -137,7 +137,7 @@ to its current implementation. Registry order determines scheduling priority.
 | 8 | `cross-source-grouping` | shipped | Accepted mappings or explicit decisions group two planted sources | [Cross-source grouping](../impl/current/product-core.md#cross-source-grouping) |
 | 9 | `markdown-obsidian-views` | shipped | Four rendered profiles and validation against unchanged source links | [Views and lexicon](../impl/current/product-core.md#views-and-lexicon) |
 | 10 | `lexicon-cross-check` | shipped | Source-backed near-miss and consistency findings | [Views and lexicon](../impl/current/product-core.md#views-and-lexicon) |
-| 11 | `linear-knowledge-ordering` | planned | Review ordering constraints and first mentions against a source-order baseline | [Research](#knowledge-ordering-for-linear-artifacts) |
+| 11 | `linear-knowledge-ordering` | shipped | Compare ordering constraints and first mentions on synthetic fixtures | [Synthetic ordering evaluation](../impl/current/linear-knowledge-ordering.md) |
 
 ## Documentation and planning integrity
 

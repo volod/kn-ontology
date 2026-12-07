@@ -8,27 +8,7 @@ This plan tracks remaining work. Available behavior belongs in
 
 ## Agent Implementation Tasks
 
-### Knowledge ordering for linear artifacts -- `linear-knowledge-ordering`
-
-#### evaluate-linear-knowledge-ordering (optional)
-
-Evaluate whether the library can propose a reproducible reading order for a linear artifact
-using accepted relations and first mentions.
-
-- Serves: `linear-knowledge-ordering` -- [Knowledge ordering](../design/spec.md#knowledge-ordering-for-linear-artifacts)
-- Agent status: CLEAR
-- Research: yes
-- Dependencies: none.
-- User-visible outcome: Evidence for whether a proposed reading order satisfies supported
-  relation constraints and links first mentions.
-- Scope boundary: Evaluate synthetic artifacts. Preserve source text and offsets, and leave
-  public API and contract design to a later specification decision.
-- Data and artifact paths: Synthetic fixtures and a task record.
-- Execution path: Compare source order and relation-aware order on planted constraints, cycles,
-  and ambiguous first mentions.
-- Acceptance gates: Record which constraints and links each approach satisfies. Close negative
-  if neither reproducible improvement nor an explicit treatment of unresolved cases is possible.
-- Documentation target: [Knowledge ordering](../design/spec.md#knowledge-ordering-for-linear-artifacts).
+No agent tasks are open.
 
 ## Human-Assisted Tasks
 

@@ -13,7 +13,8 @@ export MYPY_CACHE_DIR := $(DATA_ROOT)/cache/mypy
 
 .DEFAULT_GOAL := help
 
-.PHONY: help bootstrap venv lock run doctor format format-check lint typecheck test coverage \
+.PHONY: help bootstrap venv lock run evaluate-linear-knowledge-ordering doctor \
+	format format-check lint typecheck test coverage \
 	complexity-gate shell-lint-gate lint-md lint-doc-links lint-spec-plan plan-status generate-contracts check-contracts \
 	ci-checks ci ci-github build quality code-quality quality-report
 
@@ -32,6 +33,9 @@ lock: ## Refresh uv.lock after dependency changes
 
 run: ## Build an ontology from the installed synthetic fixture
 	@"$(PY)" -c 'from kn_ontology.testing import planted_source; from kn_ontology.ontology.assemble import assemble_ontology; source, claims = planted_source(); print(assemble_ontology(source, claims).concepts[0].label)'
+
+evaluate-linear-knowledge-ordering: ## Compare reading orders on synthetic artifacts
+	@"$(PY)" -m kn_ontology.devtools.linear_ordering.evaluation
 
 doctor: ## Verify required tools, files, and the installed package
 	@command -v git >/dev/null
