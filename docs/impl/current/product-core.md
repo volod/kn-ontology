@@ -43,8 +43,10 @@ from `FAMILIES` keeps the same five schemas. Later record families join `EXTENSI
 with their own schema IDs or versions. A consumer opts in explicitly, for example with
 `schema_exports(FAMILIES + EXTENSION_FAMILIES)`. `published_families()` lists both groups, and
 the repository commits a schema for each. `schema_exports` refuses two families that would export
-one path, so an extension cannot replace a released schema. The first extension is the
-[source snapshot](source-snapshots.md#manifest) manifest, `kn-ontology.source-snapshot` `1.0.0`.
+one path, so an extension cannot replace a released schema. The extensions are the
+[source snapshot](source-snapshots.md#manifest) manifest, `kn-ontology.source-snapshot` `1.0.0`,
+and the [evidence anchor](evidence-anchors.md#evidence-record) record,
+`kn-ontology.evidence-anchors` `1.0.0`.
 
 book-ocr pins one exact kn-ontology ref, and KN Event Horizon and loc-lm-bench inherit it. An
 application that imports the extended Python API in the same environment must resolve that same

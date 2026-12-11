@@ -5,8 +5,8 @@ names every source revision and artifact digest, the citation recorded with each
 extractors, profiles, and review records that affected the build, and how the build differs from
 the one before it. Replaying the same input reproduces the same manifest bytes. The
 [specification](../../design/spec.md#snapshot-provenance-and-evidence-anchors) states the
-product promise. Evidence selectors and resolvers that open a passage inside a revision are not
-available yet.
+product promise. [Evidence anchors](evidence-anchors.md) open a passage, interval, or record
+inside a recorded revision.
 
 ## Manifest
 

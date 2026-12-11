@@ -390,7 +390,7 @@ to its current implementation. Registry order determines scheduling priority.
 | 11 | `linear-knowledge-ordering` | shipped | Compare ordering constraints and first mentions on synthetic fixtures | [Synthetic ordering evaluation](../impl/current/linear-knowledge-ordering.md) |
 | 12 | `release-compatibility` | shipped | Pinned default catalog, schema bytes, and source outputs beside opt-in extensions | [Release compatibility](../impl/current/product-core.md#release-compatibility) |
 | 13 | `source-citation` | shipped | A planted citation on every profile note and the SKOS scheme, a refused mismatch, and unchanged default outputs | [Source citations](../impl/current/product-core.md#source-citations) |
-| 14 | `snapshot-provenance` | planned | Deterministic replay, revision history, and exact evidence resolution | - |
+| 14 | `snapshot-provenance` | shipped | Deterministic replay, revision history, and exact evidence resolution | [Source snapshots](../impl/current/source-snapshots.md) and [evidence anchors](../impl/current/evidence-anchors.md) |
 | 15 | `domain-profiles` | planned | Shared validation, typed statements, scoped conflicts, and review | - |
 | 16 | `corpus-index-and-maps` | planned | Lexical citations, scoped views, and stable map exports | - |
 | 17 | `knowledge-coverage` | planned | Planted gaps, explicit unknowns, and curator-labeled evaluation | - |

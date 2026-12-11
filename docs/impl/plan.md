@@ -17,34 +17,13 @@ own repositories. See the [release stages](../design/spec.md#release-stages).
 
 ## Agent Implementation Tasks
 
-### Snapshot provenance and evidence anchors -- `snapshot-provenance`
-
-#### stage-2-resolve-evidence-anchors
-
-- Serves: `snapshot-provenance` -- [Snapshot provenance and evidence anchors](../design/spec.md#snapshot-provenance-and-evidence-anchors)
-- Agent status: CLEAR
-- Dependencies: The [source snapshot](current/source-snapshots.md) revisions and artifact
-  digests that a reference names, and the publisher that opens their artifacts.
-- User-visible outcome: A reader can open a source passage, recording interval, or structured field
-  through one typed evidence interface bound to the correct revision.
-- Scope boundary: Selector and resolver protocols for text, media time, and structured record keys.
-  Consumers resolve and authorize their own artifacts. Existing text span semantics carry forward.
-- Data and artifact paths: `src/kn_ontology/`, `tests/`, `schemas/`, and `$DATA_DIR/stage-2/<run-id>/anchors/`.
-- Execution path: Reuse `EvidenceSource` for text. Define an additive selector contract and use
-  in-memory adapters for transcript, frame-time, and record examples.
-- Acceptance gates: Check exact passage, timebase conversion and interval, and structured key/field
-  resolution. Test invalid ranges, stale versions, wrong digests, unknown selectors, inaccessible
-  targets, and a retained historical reference. Failures produce diagnostics instead of evidence.
-- Documentation target: Add selector and resolver docs under [current-state areas](current.md#areas).
-
 ### Domain profiles and qualified statements -- `domain-profiles`
 
 #### stage-2-define-profiles-and-statements
 
 - Serves: `domain-profiles` -- [Domain profiles and qualified statements](../design/spec.md#domain-profiles-and-qualified-statements)
 - Agent status: CLEAR
-- Requires: `stage-2-resolve-evidence-anchors`
-- Dependencies: none.
+- Dependencies: [Evidence references](current/evidence-anchors.md) for statement evidence.
 - User-visible outcome: A producer can validate typed statements, review identity or assertion
   proposals, and preserve conflicting or superseded evidence for audit.
 - Scope boundary: Declarative profile constraints, typed values and qualifiers, provenance, and
@@ -64,8 +43,8 @@ own repositories. See the [release stages](../design/spec.md#release-stages).
 
 - Serves: `corpus-index-and-maps` -- [Corpus indexing and knowledge maps](../design/spec.md#corpus-indexing-and-knowledge-maps)
 - Agent status: CLEAR
-- Requires: `stage-2-resolve-evidence-anchors`
-- Dependencies: none.
+- Dependencies: [Text evidence references](current/evidence-anchors.md#references-and-selectors)
+  that open each hit.
 - User-visible outcome: A reader can search original text and normalized aliases in one index
   and open exactly where each hit came from.
 - Scope boundary: Passage catalog, deterministic lexical baseline, and source/language filters.

@@ -40,9 +40,9 @@ def _resealed(manifest: dict[str, Any]) -> dict[str, Any]:
 
 
 def test_the_manifest_is_an_opt_in_extension_family() -> None:
-    (family,) = EXTENSION_FAMILIES
+    family = EXTENSION_FAMILIES[0]
     assert family.schema_id == SOURCE_SNAPSHOT_SCHEMA_ID and family not in FAMILIES
-    assert published_families() == (*FAMILIES, family)
+    assert published_families() == (*FAMILIES, *EXTENSION_FAMILIES)
     path = f"{SOURCE_SNAPSHOT_SCHEMA_ID}/1.0.0.schema.json"
     assert path not in schema_exports() and path in schema_exports(published_families())
 

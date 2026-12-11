@@ -18,3 +18,5 @@ change. Write behavior, modules, commands, and durable findings at the narrowest
 - [Synthetic ordering evaluation](current/linear-knowledge-ordering.md) compares reading orders.
 - [Source snapshots](current/source-snapshots.md) records replayable source revisions and their
   changes.
+- [Evidence anchors](current/evidence-anchors.md) opens a passage, media interval, or record field
+  of a source revision through one typed reference.

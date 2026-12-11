@@ -12,6 +12,11 @@ from dataclasses import dataclass
 
 from pydantic import BaseModel
 
+from kn_ontology.contracts.anchors import (
+    EVIDENCE_ANCHORS_SCHEMA_ID,
+    EVIDENCE_ANCHORS_SCHEMA_VERSION,
+    EvidenceAnchors,
+)
 from kn_ontology.contracts.corpus_graph import (
     CORPUS_GRAPH_SCHEMA_ID,
     CorpusKnowledgeGraph,
@@ -89,6 +94,12 @@ EXTENSION_FAMILIES: tuple[ContractFamily, ...] = (
         "Immutable source revisions, artifact digests, provenance, and changes of one collection.",
         SourceSnapshot,
         SOURCE_SNAPSHOT_SCHEMA_VERSION,
+    ),
+    ContractFamily(
+        EVIDENCE_ANCHORS_SCHEMA_ID,
+        "Admitted evidence that versioned text, media, and record references resolved to.",
+        EvidenceAnchors,
+        EVIDENCE_ANCHORS_SCHEMA_VERSION,
     ),
 )
 
