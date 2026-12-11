@@ -393,7 +393,7 @@ to its current implementation. Registry order determines scheduling priority.
 | 14 | `snapshot-provenance` | shipped | Deterministic replay, revision history, and exact evidence resolution | [Source snapshots](../impl/current/source-snapshots.md) and [evidence anchors](../impl/current/evidence-anchors.md) |
 | 15 | `domain-profiles` | shipped | Shared validation, typed statements, scoped conflicts, and review | [Domain profiles](../impl/current/domain-profiles.md) |
 | 16 | `corpus-index-and-maps` | shipped | Lexical citations, scoped views, stable map exports, and opt-in reviewed expansion | [Passage index](../impl/current/passage-index.md), [knowledge maps](../impl/current/knowledge-maps.md) |
-| 17 | `knowledge-coverage` | planned | Planted gaps, explicit unknowns, and curator-labeled evaluation | - |
+| 17 | `knowledge-coverage` | shipped | Planted gaps, explicit unknowns, and curator-labeled evaluation | [Coverage profiles](../impl/current/coverage-profiles.md) |
 | 18 | `ramble-knowledge-spaces` | planned | Review and filter evidence-backed ideas across two sessions | - |
 | 19 | `nadra-corpus-organization` | planned | Index a mixed corpus, traverse maps, and measure gap triage | - |
 | 20 | `structured-and-media-pilots` | planned | Replay timestamped and structured artifacts from two producer domains | - |

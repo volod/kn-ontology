@@ -71,6 +71,10 @@ packaged synthetic Markdown. See the [library interface](../impl/current/product
 [retrieval evaluation](../impl/current/knowledge-maps.md#retrieval-evaluation) and saves
 its inputs, paired citations, and metrics under `$DATA_DIR/stage-2/<run-id>/retrieval-eval/`.
 
+`make evaluate-coverage-profiles RUN_ID=<run-id>` checks the
+[coverage fixture](../impl/current/coverage-profiles.md#planted-run) and saves
+its reports and review under `$DATA_DIR/stage-2/<run-id>/coverage/`.
+
 `make check-contracts` compares the committed schemas to the library catalog. Use
 `make generate-contracts` after an intentional contract change and review the resulting diff.
 A new record family goes in `EXTENSION_FAMILIES`, never in the released `FAMILIES`.

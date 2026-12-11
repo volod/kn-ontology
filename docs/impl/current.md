@@ -26,3 +26,5 @@ change. Write behavior, modules, commands, and durable findings at the narrowest
   aliases and opens each result at its exact source span.
 - [Knowledge maps](current/knowledge-maps.md) projects concepts, sources, cross-source alignments,
   and review evidence from a scoped passage catalog.
+- [Coverage profiles](current/coverage-profiles.md) checks scoped evidence against explicit
+  expectations and retains findings and curator decisions across snapshots.

@@ -17,26 +17,6 @@ own repositories. See the [release stages](../design/spec.md#release-stages).
 
 ## Agent Implementation Tasks
 
-### Knowledge coverage and gaps -- `knowledge-coverage`
-
-#### stage-2-evaluate-coverage-profiles
-
-- Serves: `knowledge-coverage` -- [Knowledge coverage and gaps](../design/spec.md#knowledge-coverage-and-gaps)
-- Agent status: CLEAR
-- Dependencies: The [scoped map and passage interfaces](current/knowledge-maps.md).
-- User-visible outcome: A curator gets an explainable queue of missing, weak, disputed, or
-  unresolved coverage items and can retain the reason for a verdict.
-- Scope boundary: Scoped checks, comparable finding history, and deterministic triage. Producers
-  choose the pinned scheme and write the questions, applicability rules, and evidence criteria.
-- Data and artifact paths: `src/kn_ontology/`, `tests/`, `schemas/`, and `$DATA_DIR/stage-2/<run-id>/coverage/`.
-- Execution path: Plant covered and missing expectations, conflicts, unrelated questions,
-  ambiguous cross-source links, and an unreadable source. Compare two corpus snapshots.
-- Acceptance gates: Every planted finding has the expected status, scope, reason, and evidence
-  trail. Partial input and unknown identity stay distinct from a scoped absence. Findings disclose
-  only admitted evidence and the supplied completeness state. A later verified source closes the
-  expected gap while the original verdict remains auditable.
-- Documentation target: Add coverage and review docs under [current-state areas](current.md#areas).
-
 ### Ramble Session knowledge spaces -- `ramble-knowledge-spaces`
 
 #### stage-2-prototype-ramble-session-space
@@ -64,9 +44,9 @@ own repositories. See the [release stages](../design/spec.md#release-stages).
 
 - Serves: `nadra-corpus-organization` -- [Nadra corpus organization](../design/spec.md#nadra-corpus-organization)
 - Agent status: CLEAR
-- Requires: `stage-2-evaluate-coverage-profiles`
-- Dependencies: Two synthetic or openly reusable book publications and a short text with planted
-  coverage changes and curator labels, prepared as part of the task.
+- Dependencies: The [scoped coverage evaluator](current/coverage-profiles.md). Two synthetic or
+  openly reusable book publications and a short text with planted coverage changes and curator
+  labels, prepared as part of the task.
 - User-visible outcome: A curator can search a mixed corpus, navigate complementary knowledge
   maps, and triage why a concept or relationship needs follow-up.
 - Scope boundary: An end-to-end library fixture and documented Nadra handoff. Nadra owns indexing
