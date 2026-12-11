@@ -4,14 +4,14 @@ import argparse
 import logging
 from pathlib import Path
 
-from kn_ontology.contracts.catalog import schema_exports
+from kn_ontology.contracts.catalog import published_families, schema_exports
 from kn_ontology.devtools.project_root import discover_project_root
 
 LOGGER = logging.getLogger(__name__)
 
 
 def check(schema_root: Path) -> list[str]:
-    expected = schema_exports()
+    expected = schema_exports(published_families())
     actual = {
         path.relative_to(schema_root).as_posix(): path.read_bytes()
         for path in schema_root.glob("*/*.schema.json")
@@ -24,7 +24,7 @@ def check(schema_root: Path) -> list[str]:
 
 
 def generate(schema_root: Path) -> None:
-    for relative, payload in schema_exports().items():
+    for relative, payload in schema_exports(published_families()).items():
         path = schema_root / relative
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(payload)

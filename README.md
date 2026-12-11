@@ -24,6 +24,8 @@ print([concept.label for concept in record.concepts])
 Use [the library interface](docs/impl/current/product-core.md) to supply your own evidence
 documents and claims. The [contract catalog](src/kn_ontology/contracts/catalog.py) exposes the
 five versioned [JSON schemas](docs/impl/current/product-core.md#evidence-and-contracts).
+Releases keep that default catalog and its outputs compatible and add record families only as
+[explicit extensions](docs/impl/current/product-core.md#release-compatibility).
 
 ## Develop
 

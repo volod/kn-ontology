@@ -20,5 +20,12 @@ decision. A record can name a plan task by ID because plan headings disappear on
 | 0003 | `standalone-release-coverage` | [0003-evidence-grounded-ontology-standalone-release-coverage](0003-evidence-grounded-ontology-standalone-release-coverage.md) |
 | 0004 | `evaluate-linear-knowledge-ordering` | [0004-linear-knowledge-ordering-evaluate-linear-knowledge-ordering](0004-linear-knowledge-ordering-evaluate-linear-knowledge-ordering.md) |
 | 0005 | `publish-initial-release` | [0005-project-identity-publish-initial-release](0005-project-identity-publish-initial-release.md) |
+| 0006 | `stage-2-lock-release-compatibility` | [0006-release-compatibility-stage-2-lock-release-compatibility](0006-release-compatibility-stage-2-lock-release-compatibility.md) |
+| 0007 | `stage-2-carry-source-citations` | [0007-source-citation-stage-2-carry-source-citations](0007-source-citation-stage-2-carry-source-citations.md) |
+| 0008 | `stage-2-build-source-snapshots` | [0008-snapshot-provenance-stage-2-build-source-snapshots](0008-snapshot-provenance-stage-2-build-source-snapshots.md) |
+| 0009 | `stage-2-resolve-evidence-anchors` | [0009-snapshot-provenance-stage-2-resolve-evidence-anchors](0009-snapshot-provenance-stage-2-resolve-evidence-anchors.md) |
+| 0010 | `stage-2-define-profiles-and-statements` | [0010-domain-profiles-stage-2-define-profiles-and-statements](0010-domain-profiles-stage-2-define-profiles-and-statements.md) |
+| 0011 | `stage-2-index-source-passages` | [0011-corpus-index-and-maps-stage-2-index-source-passages](0011-corpus-index-and-maps-stage-2-index-source-passages.md) |
+| 0012 | `stage-2-project-knowledge-maps` | [0012-corpus-index-and-maps-stage-2-project-knowledge-maps](0012-corpus-index-and-maps-stage-2-project-knowledge-maps.md) |
 
-Next unused sequence is `0006`.
+Next unused sequence is `0013`.

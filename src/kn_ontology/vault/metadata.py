@@ -40,6 +40,11 @@ RELATION_KEYS = (
 )
 ONTOMARK_LINKS = ("subclass-of", "instance-of", "domain", "range")
 ONTOLOGY_IRI = "urn:book-ocr:ontology:"
+# Source citation properties: one source on a note, and every source on a cross-source note.
+CITATION = "citation"
+EXTENDED_NAME = "extended_name"
+CITATIONS = "citations"
+_SENTENCE_ENDS = (".", "?", "!")
 
 
 class OntologyProfile(StrEnum):
@@ -74,6 +79,28 @@ def front_matter(props: Properties) -> str:
         for key, value in props.items()
     ]
     return "\n".join(["---", *rows, "---", ""])
+
+
+def extended_name(title: str, citation: str) -> str:
+    """`<title>. In: <citation>`, the form of a reading note without a page range."""
+    label = " ".join(title.split())
+    return f"{label if label.endswith(_SENTENCE_ENDS) else label + '.'} In: {citation}"
+
+
+def cited(props: Properties, title: str, citation: str | None) -> Properties:
+    """The properties with the source citation and extended name after ``book``.
+
+    Without a citation they are returned unchanged, so a view renders as before.
+    """
+    if citation is None:
+        return props
+    rows = list(props.items())
+    at = list(props).index("book") + 1 if "book" in props else len(rows)
+    added: list[tuple[str, str | list[str]]] = [
+        (CITATION, citation),
+        (EXTENDED_NAME, extended_name(title, citation)),
+    ]
+    return dict(rows[:at] + added + rows[at:])
 
 
 def ascii_markdown(text: str) -> str:

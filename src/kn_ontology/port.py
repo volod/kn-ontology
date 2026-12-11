@@ -7,6 +7,10 @@
   slug function, the home note, and how an unresolved-reading token reads on a note.
 - A **review store** holds recorded verdicts, such as mapping decisions, and the lock that
   serializes them. The producer owns where they live.
+- A **source citation** is one line of text a reader reads as a reference to one source
+  revision, such as an author-date book citation. The producer composes it and passes it beside
+  the source slug. It is display metadata: no ID, key, evidence locator, mapping, or grouping
+  decision derives from it, and no record family carries it.
 - A **confusion class** names the recognition confusion a one-character substitution matches,
   when the producer has such classes; the lexicon cross-check is advisory without one.
 """
@@ -21,6 +25,18 @@ from kn_ontology.ontology.documents import SourceDoc
 # ``(label, observed, index)`` -> the class of substituting ``observed[index]`` for
 # ``label[index]``, or None when the substitution is no known confusion.
 ConfusionClass = Callable[[str, str, int], str | None]
+
+
+def source_citation(text: str | None) -> str | None:
+    """The producer's citation as views carry it, or None when the producer supplies none.
+
+    Refuses an empty citation, one with a line break, and one with surrounding whitespace.
+    """
+    if text is None:
+        return None
+    if not text.strip() or text != text.strip() or text.splitlines() != [text]:
+        raise ValueError("a source citation is one non-empty line without surrounding spaces")
+    return text
 
 
 class EvidenceSource(Protocol):

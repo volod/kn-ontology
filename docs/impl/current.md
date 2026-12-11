@@ -16,3 +16,13 @@ change. Write behavior, modules, commands, and durable findings at the narrowest
 
 - [Library interface](current/product-core.md) covers evidence, records, and output views.
 - [Synthetic ordering evaluation](current/linear-knowledge-ordering.md) compares reading orders.
+- [Source snapshots](current/source-snapshots.md) records replayable source revisions and their
+  changes.
+- [Evidence anchors](current/evidence-anchors.md) opens a passage, media interval, or record field
+  of a source revision through one typed reference.
+- [Domain profiles](current/domain-profiles.md) validates typed, qualified statements against a
+  versioned profile and reviews statement and identity proposals with their evidence.
+- [Passage index](current/passage-index.md) searches original text and producer-supplied
+  aliases and opens each result at its exact source span.
+- [Knowledge maps](current/knowledge-maps.md) projects concepts, sources, cross-source alignments,
+  and review evidence from a scoped passage catalog.

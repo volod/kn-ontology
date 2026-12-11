@@ -14,11 +14,16 @@ from kn_ontology.vault.metadata import (
     NATIVE_HUB,
     Properties,
     ascii_markdown,
+    cited,
     evidence_links,
     front_matter,
     wiki,
 )
 from kn_ontology.vault.notes import CONCEPTS_HUB, note_text
+
+NATIVE_TITLE = "Native taxonomy"
+REVIEW_TITLE = "Taxonomy mapping review"
+SCHEME_TITLE = "Reference taxonomy"
 
 
 @dataclass(slots=True)
@@ -58,14 +63,17 @@ class VaultTaxonomy:
     def link(self, row: TaxonomyMapping) -> str:
         return wiki(self.references[_key(row)])
 
-    def notes(self, book: str, tags: dict[str, list[str]]) -> dict[str, str]:
-        notes = {NATIVE_HUB: _native(book, self.schemes, tags)}
+    def notes(
+        self, book: str, tags: dict[str, list[str]], *, citation: str | None = None
+    ) -> dict[str, str]:
+        """Every taxonomy note; each names the source ``citation`` when the producer gives one."""
+        notes = {NATIVE_HUB: _native(book, self.schemes, tags, citation)}
         if self.alignment is None:
             return notes
         review = [
             f"[Contents]({_relative(MAPPING_REVIEW, self.vault.home_note)})",
             "",
-            "# Taxonomy mapping review",
+            f"# {REVIEW_TITLE}",
             "",
             f"[Mapping record]({_relative(MAPPING_REVIEW, MAPPINGS_RELATIVE)})",
             "",
@@ -75,15 +83,22 @@ class VaultTaxonomy:
             if row.state == "accepted":
                 rows[_key(row)].append(row)
             review.append(self._review_line(row))
-        notes[MAPPING_REVIEW] = front_matter({"bocr_kind": "mapping_review", "book": book})
+        props: Properties = {"bocr_kind": "mapping_review", "book": book}
+        notes[MAPPING_REVIEW] = front_matter(cited(props, REVIEW_TITLE, citation))
         notes[MAPPING_REVIEW] += ascii_markdown("\n".join(review) + "\n")
-        self._add_schemes(book, tags, notes)
+        self._add_schemes(book, tags, notes, citation)
         for key, group in rows.items():
             path = self.references[key]
-            notes[path] = self._reference(path, group, book, tags.get(path, []))
+            notes[path] = self._reference(path, group, book, tags.get(path, []), citation)
         return notes
 
-    def _add_schemes(self, book: str, tags: dict[str, list[str]], notes: dict[str, str]) -> None:
+    def _add_schemes(
+        self,
+        book: str,
+        tags: dict[str, list[str]],
+        notes: dict[str, str],
+        citation: str | None,
+    ) -> None:
         assert self.alignment is not None
         by_scheme: dict[str, list[str]] = defaultdict(list)
         for (scheme_id, _), path in self.references.items():
@@ -102,7 +117,7 @@ class VaultTaxonomy:
             if path in tags:
                 props["tags"] = tags[path]
             body = [
-                "# Reference taxonomy",
+                f"# {SCHEME_TITLE}",
                 "",
                 f"{note_text(scheme.publisher)} ({note_text(scheme.edition)})",
                 "",
@@ -110,9 +125,17 @@ class VaultTaxonomy:
                 "",
                 *(f"- {wiki(target)}" for target in sorted(by_scheme[scheme.scheme_id])),
             ]
-            notes[path] = front_matter(props) + ascii_markdown("\n".join(body) + "\n")
+            notes[path] = front_matter(cited(props, SCHEME_TITLE, citation))
+            notes[path] += ascii_markdown("\n".join(body) + "\n")
 
-    def _reference(self, path: str, rows: list[TaxonomyMapping], book: str, tags: list[str]) -> str:
+    def _reference(
+        self,
+        path: str,
+        rows: list[TaxonomyMapping],
+        book: str,
+        tags: list[str],
+        citation: str | None,
+    ) -> str:
         first = rows[0]
         links = sorted({wiki(self.concepts[row.concept_id]) for row in rows})
         props: Properties = {
@@ -133,6 +156,7 @@ class VaultTaxonomy:
             "",
             *(f"- {link}" for link in links),
         ]
+        props = cited(props, first.reference_label, citation)
         return front_matter(props) + ascii_markdown("\n".join(body) + "\n")
 
     def _review_line(self, row: TaxonomyMapping) -> str:
@@ -145,7 +169,9 @@ class VaultTaxonomy:
         )
 
 
-def _native(book: str, schemes: dict[str, str], tags: dict[str, list[str]]) -> str:
+def _native(
+    book: str, schemes: dict[str, str], tags: dict[str, list[str]], citation: str | None
+) -> str:
     props: Properties = {
         "bocr_kind": "taxonomy_scheme",
         "book": book,
@@ -155,9 +181,9 @@ def _native(book: str, schemes: dict[str, str], tags: dict[str, list[str]]) -> s
     if NATIVE_HUB in tags:
         props["tags"] = tags[NATIVE_HUB]
     link = _relative(NATIVE_HUB, CONCEPTS_HUB)
-    body = ["# Native taxonomy", "", f"[Book concepts]({link})", ""]
+    body = [f"# {NATIVE_TITLE}", "", f"[Book concepts]({link})", ""]
     body.extend(f"- {wiki(path)}" for path in schemes.values())
-    return front_matter(props) + "\n".join(body) + "\n"
+    return front_matter(cited(props, NATIVE_TITLE, citation)) + "\n".join(body) + "\n"
 
 
 def _key(row: TaxonomyMapping) -> tuple[str, str]:

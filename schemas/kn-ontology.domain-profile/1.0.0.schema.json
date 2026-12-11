@@ -1,0 +1,405 @@
+{
+  "$defs": {
+    "ConceptRef": {
+      "additionalProperties": false,
+      "description": "A concept of a reference scheme the profile pins.",
+      "properties": {
+        "reference_id": {
+          "minLength": 1,
+          "title": "Reference Id",
+          "type": "string"
+        },
+        "scheme_id": {
+          "minLength": 1,
+          "title": "Scheme Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scheme_id",
+        "reference_id"
+      ],
+      "title": "ConceptRef",
+      "type": "object"
+    },
+    "LiteralRange": {
+      "additionalProperties": false,
+      "description": "The value is a literal; a string may have a closed set, and a quantity needs units.",
+      "properties": {
+        "allowed": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Allowed",
+          "type": "array"
+        },
+        "datatype": {
+          "enum": [
+            "string",
+            "integer",
+            "decimal",
+            "boolean",
+            "date",
+            "datetime",
+            "quantity"
+          ],
+          "title": "Datatype",
+          "type": "string"
+        },
+        "kind": {
+          "const": "literal",
+          "title": "Kind",
+          "type": "string"
+        },
+        "units": {
+          "items": {
+            "$ref": "#/$defs/Unit"
+          },
+          "title": "Units",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "datatype"
+      ],
+      "title": "LiteralRange",
+      "type": "object"
+    },
+    "ObjectRange": {
+      "additionalProperties": false,
+      "description": "The value is a producer object of one of these types.",
+      "properties": {
+        "kind": {
+          "const": "object",
+          "title": "Kind",
+          "type": "string"
+        },
+        "types": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Types",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "types"
+      ],
+      "title": "ObjectRange",
+      "type": "object"
+    },
+    "ObjectType": {
+      "additionalProperties": false,
+      "description": "A producer object type; an endpoint of a broader type also accepts this one.",
+      "properties": {
+        "broader": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Broader",
+          "type": "array"
+        },
+        "concept": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ConceptRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "name": {
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "label"
+      ],
+      "title": "ObjectType",
+      "type": "object"
+    },
+    "PropertyType": {
+      "additionalProperties": false,
+      "description": "A typed property; an exclusive one has one value per subject in an overlapping scope.",
+      "properties": {
+        "concept": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ConceptRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "exclusive": {
+          "default": false,
+          "title": "Exclusive",
+          "type": "boolean"
+        },
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "name": {
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "qualifiers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Qualifiers",
+          "type": "array"
+        },
+        "range": {
+          "discriminator": {
+            "mapping": {
+              "literal": "#/$defs/LiteralRange",
+              "object": "#/$defs/ObjectRange"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ObjectRange"
+            },
+            {
+              "$ref": "#/$defs/LiteralRange"
+            }
+          ],
+          "title": "Range"
+        },
+        "required_qualifiers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Required Qualifiers",
+          "type": "array"
+        },
+        "subject_types": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Subject Types",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "label",
+        "subject_types",
+        "range"
+      ],
+      "title": "PropertyType",
+      "type": "object"
+    },
+    "QualifierField": {
+      "additionalProperties": false,
+      "description": "A qualifier field; ``scope`` makes statements with different values disjoint.",
+      "properties": {
+        "allowed": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Allowed",
+          "type": "array"
+        },
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "name": {
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "scope": {
+          "default": false,
+          "title": "Scope",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "label"
+      ],
+      "title": "QualifierField",
+      "type": "object"
+    },
+    "ReferenceScheme": {
+      "additionalProperties": false,
+      "description": "Operator-supplied publication identity and the digest of the input file.",
+      "properties": {
+        "edition": {
+          "minLength": 1,
+          "title": "Edition",
+          "type": "string"
+        },
+        "publisher": {
+          "minLength": 1,
+          "title": "Publisher",
+          "type": "string"
+        },
+        "scheme_id": {
+          "minLength": 1,
+          "title": "Scheme Id",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "verification": {
+          "enum": [
+            "verified",
+            "unverified"
+          ],
+          "title": "Verification",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scheme_id",
+        "publisher",
+        "edition",
+        "sha256",
+        "verification"
+      ],
+      "title": "ReferenceScheme",
+      "type": "object"
+    },
+    "Unit": {
+      "additionalProperties": false,
+      "description": "A unit symbol and its exact factor to the property's first (base) unit.",
+      "properties": {
+        "denominator": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Denominator",
+          "type": "integer"
+        },
+        "numerator": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Numerator",
+          "type": "integer"
+        },
+        "symbol": {
+          "minLength": 1,
+          "title": "Symbol",
+          "type": "string"
+        }
+      },
+      "required": [
+        "symbol"
+      ],
+      "title": "Unit",
+      "type": "object"
+    }
+  },
+  "$id": "urn:kn-ontology:artifact-contract:kn-ontology.domain-profile:1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "One version of a producer's declarative profile.",
+  "properties": {
+    "facets": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Facets",
+      "type": "array"
+    },
+    "kind": {
+      "const": "domain-profile",
+      "default": "domain-profile",
+      "title": "Kind",
+      "type": "string"
+    },
+    "label": {
+      "minLength": 1,
+      "title": "Label",
+      "type": "string"
+    },
+    "namespace": {
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+      "title": "Namespace",
+      "type": "string"
+    },
+    "object_types": {
+      "items": {
+        "$ref": "#/$defs/ObjectType"
+      },
+      "minItems": 1,
+      "title": "Object Types",
+      "type": "array"
+    },
+    "properties": {
+      "items": {
+        "$ref": "#/$defs/PropertyType"
+      },
+      "minItems": 1,
+      "title": "Properties",
+      "type": "array"
+    },
+    "qualifiers": {
+      "items": {
+        "$ref": "#/$defs/QualifierField"
+      },
+      "title": "Qualifiers",
+      "type": "array"
+    },
+    "schema_id": {
+      "const": "kn-ontology.domain-profile",
+      "default": "kn-ontology.domain-profile",
+      "title": "Schema Id",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "schemes": {
+      "items": {
+        "$ref": "#/$defs/ReferenceScheme"
+      },
+      "title": "Schemes",
+      "type": "array"
+    },
+    "version": {
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+      "title": "Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "namespace",
+    "version",
+    "label",
+    "object_types",
+    "properties"
+  ],
+  "title": "DomainProfile",
+  "type": "object"
+}

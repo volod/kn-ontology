@@ -15,19 +15,27 @@ _PRIMARY_TERMS = (
 _SECONDARY_TERMS = (_SHARED, ("Thermal probe", "A sensor that detects heat."))
 
 
+_PRIMARY_PASSAGE = (
+    "# Pulse probe\n"
+    "Pulse probe, also called Pulse detector, records a signal.\n"
+    "Pulse probe is a type of Sensor.\n"
+    "Timing module is part of Pulse probe.\n"
+    "Sensor is a type of Unknown device.\n"
+    "Pulse probe may be a Timing module.\n"
+    "The Pu1se probe was calibrated.\n"
+)
+# The one edit that makes the revised primary source: a sentence appended to its body.
+_PRIMARY_REVISION = "Pulse probe is a type of Timing module.\n"
+
+
 def planted_source() -> tuple[MemoryEvidenceSource, Claims]:
     """Glossary, aliases, relations, a speculative claim, and a spelling near-miss."""
-    return _example(
-        "pulse",
-        _PRIMARY_TERMS,
-        "# Pulse probe\n"
-        "Pulse probe, also called Pulse detector, records a signal.\n"
-        "Pulse probe is a type of Sensor.\n"
-        "Timing module is part of Pulse probe.\n"
-        "Sensor is a type of Unknown device.\n"
-        "Pulse probe may be a Timing module.\n"
-        "The Pu1se probe was calibrated.\n",
-    )
+    return _example("pulse", _PRIMARY_TERMS, _PRIMARY_PASSAGE)
+
+
+def planted_revised_source() -> tuple[MemoryEvidenceSource, Claims]:
+    """The primary source after one edit: its body gains one relation sentence."""
+    return _example("pulse", _PRIMARY_TERMS, _PRIMARY_PASSAGE + _PRIMARY_REVISION)
 
 
 def planted_second_source() -> tuple[MemoryEvidenceSource, Claims]:

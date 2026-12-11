@@ -1,0 +1,62 @@
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+from kn_ontology.devtools.compatibility import probe
+from kn_ontology.devtools.compatibility.check import BASELINE_RELATIVE, check, load_capture
+from kn_ontology.devtools.compatibility.compare import compare
+from kn_ontology.devtools.project_root import discover_project_root
+
+ROOT = discover_project_root(Path(__file__).parent)
+RELEASED_FAMILIES = [
+    "kn-ontology.corpus-graph",
+    "kn-ontology.knowledge-graph",
+    "kn-ontology.ontology",
+    "kn-ontology.taxonomy-mappings",
+    "kn-ontology.term-candidates",
+]
+
+
+def _baseline() -> dict[str, object]:
+    return load_capture(ROOT / BASELINE_RELATIVE)
+
+
+def test_installed_library_and_committed_schemas_match_the_release() -> None:
+    current, findings = check(_baseline(), ROOT / "schemas")
+    assert findings == []
+    assert current == probe.capture()
+
+
+def test_probe_loads_as_a_top_level_package_in_an_isolated_interpreter(tmp_path: Path) -> None:
+    """The way the probe captures a release install that lacks the compatibility package."""
+    devtools = Path(probe.__file__).parents[1]
+    out = tmp_path / "capture.json"
+    command = [sys.executable, "-I", "-c", probe.LAUNCHER, str(devtools), "--out", str(out)]
+    subprocess.run(command, cwd=tmp_path, capture_output=True, check=True)
+    assert compare(_baseline(), json.loads(out.read_bytes())) == []
+
+
+def test_clean_environment_script_uses_the_probe_launcher() -> None:
+    script = (ROOT / "scripts/release-compatibility.sh").read_text(encoding="ascii")
+    assert f"LAUNCHER='{probe.LAUNCHER}'" in script
+
+
+def test_baseline_pins_the_released_binding() -> None:
+    baseline = _baseline()
+    catalog = baseline["catalog"]
+    assert isinstance(catalog, dict)
+    assert [row["schema_id"] for row in catalog["families"]] == RELEASED_FAMILIES
+    assert sorted(catalog["default_exports"]) == [
+        f"{schema_id}/1.0.0.schema.json" for schema_id in RELEASED_FAMILIES
+    ]
+    outputs = baseline["outputs"]
+    assert isinstance(outputs, dict)
+    for slug in ("pulse", "thermal"):
+        book = outputs[slug]
+        assert "Sensor" in book["concept-ids"].values()
+        assert book["evidence-locators"] and len(book["vault"]) == 4
+    surface = baseline["surface"]
+    assert isinstance(surface, dict)
+    assert "EvidenceSource" in surface["kn_ontology.port"]
+    assert "assemble_ontology" in surface["kn_ontology.ontology.assemble"]
