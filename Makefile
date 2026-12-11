@@ -16,6 +16,7 @@ export MYPY_CACHE_DIR := $(DATA_ROOT)/cache/mypy
 .PHONY: help bootstrap venv lock run evaluate-linear-knowledge-ordering doctor \
 	format format-check lint typecheck test coverage \
 	complexity-gate shell-lint-gate lint-md lint-doc-links lint-spec-plan plan-status generate-contracts check-contracts \
+	check-compatibility check-compatibility-clean-env \
 	ci-checks ci ci-github build quality code-quality quality-report
 
 help: ## List available targets
@@ -92,13 +93,20 @@ lint-spec-plan: ## Check capability registry, plan tasks, and the closed-researc
 plan-status: ## Count tasks by lane/status and show declared priority
 	@"$(PY)" -m kn_ontology.devtools.plan_summary --root "$(PROJECT_ROOT)"
 
-generate-contracts: ## Generate the five versioned JSON Schema exports
+generate-contracts: ## Generate the released and extension JSON Schema exports
 	@"$(PY)" -m kn_ontology.devtools.contracts generate
 
 check-contracts: ## Check that the committed schemas match the catalog
 	@"$(PY)" -m kn_ontology.devtools.contracts check
 
-ci-checks: format-check lint typecheck complexity-gate shell-lint-gate lint-doc-links lint-spec-plan check-contracts
+check-compatibility: ## Compare the library and committed schemas to the release baseline
+	@"$(PY)" -m kn_ontology.devtools.compatibility.check
+
+check-compatibility-clean-env: ## Check a built wheel against the release baseline in a clean env
+	@PYTHON_VERSION="$(PYTHON_VERSION)" "$(PROJECT_ROOT)/scripts/release-compatibility.sh" check
+
+ci-checks: format-check lint typecheck complexity-gate shell-lint-gate lint-doc-links lint-spec-plan \
+	check-contracts check-compatibility
 
 ci: ci-checks test ## Run the required local and GitHub CI gate
 

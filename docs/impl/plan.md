@@ -6,37 +6,16 @@ This plan tracks remaining work. Available behavior belongs in
 [closed-research register](future-research.md). Task fields and ordering follow the
 [planning workflow](../guide/planning-workflow.md).
 
-The [initial release](records/0005-project-identity-publish-initial-release.md) is the baseline
-for Stage 2A compatibility checks. Stage 2B builds snapshots, anchors, profiles, maps, and coverage
-checks. Stage 2C validates those contracts in the two primary workflows and the structured and
-media pilots. book-ocr already pins the library directly. KN Event Horizon and loc-lm-bench inherit
-that dependency through book-ocr. Consumer rollouts and package-level acceptance live in their
-own repositories. See the [release stages](../design/spec.md#release-stages).
+Stage 2 changes keep the [initial release](records/0005-project-identity-publish-initial-release.md)
+binding: `make check-compatibility` compares each change to the
+[release baseline](current/product-core.md#release-compatibility). Stage 2B builds snapshots,
+anchors, profiles, maps, and coverage checks. Stage 2C validates those contracts in the two
+primary workflows and the structured and media pilots. book-ocr already pins the library
+directly. KN Event Horizon and loc-lm-bench inherit that dependency through book-ocr. Consumer
+rollouts and package-level acceptance live in their own repositories. See the
+[release stages](../design/spec.md#release-stages).
 
 ## Agent Implementation Tasks
-
-### Release compatibility and consumer bindings -- `release-compatibility`
-
-#### stage-2-lock-release-compatibility
-
-- Serves: `release-compatibility` -- [Release compatibility and consumer bindings](../design/spec.md#release-compatibility-and-consumer-bindings)
-- Agent status: CLEAR
-- Dependencies: The verified [initial release](records/0005-project-identity-publish-initial-release.md).
-- User-visible outcome: A compatible library upgrade preserves the released book binding, and
-  applications can adopt extended ontology records explicitly.
-- Scope boundary: The public Python surface, default catalog, and record baselines owned by this
-  library. Dependency pins, package adaptation, and application acceptance belong to the
-  corresponding consumer.
-- Data and artifact paths: `tests/`, `schemas/`, `src/kn_ontology/contracts/catalog.py`, and
-  `$DATA_DIR/stage-2/<run-id>/compatibility/`.
-- Execution path: Capture released catalog metadata, schema digests, and representative outputs
-  using public APIs and producer-neutral fixtures. Make the baseline runnable in CI offline.
-  Document how consumers coordinate a single library pin and use explicitly versioned extensions.
-- Acceptance gates: A clean environment imports the released entry points. The original
-  `FAMILIES` order and default export selection, five schema bytes, concept IDs, evidence
-  locators, and deterministic fixture outputs match the release. A test detects a changed default
-  catalog or schema digest. Wire the same checks into each follow-on contract change.
-- Documentation target: [Evidence and contracts](current/product-core.md#evidence-and-contracts).
 
 ### Source citations in views -- `source-citation`
 
@@ -44,10 +23,12 @@ own repositories. See the [release stages](../design/spec.md#release-stages).
 
 - Serves: `source-citation` -- [Source citations in views](../design/spec.md#source-citations-in-views)
 - Agent status: CLEAR
-- Requires: `stage-2-lock-release-compatibility`
 - Dependencies: book-ocr adopts the release: it passes its identity record's citation to the
   profiles and then promises the citation on every vault note again; that rollout and its
-  package acceptance belong to book-ocr.
+  package acceptance belong to book-ocr. The
+  [release baseline](current/product-core.md#release-compatibility) pins the digest of every
+  citation-free vault file in each profile, the Turtle, and the records. It holds no validator
+  findings yet: extend the probe and recapture from the release ref before comparing them.
 - User-visible outcome: Every concept, taxonomy, mapping-review, typed, and review note names
   its source's citation and extended name, and the SKOS scheme names the citation, whenever the
   producer supplies one.
@@ -75,8 +56,7 @@ own repositories. See the [release stages](../design/spec.md#release-stages).
 
 - Serves: `snapshot-provenance` -- [Snapshot provenance and evidence anchors](../design/spec.md#snapshot-provenance-and-evidence-anchors)
 - Agent status: CLEAR
-- Requires: `stage-2-lock-release-compatibility`
-- Dependencies: none.
+- Dependencies: The [release compatibility gate](current/product-core.md#release-compatibility).
 - User-visible outcome: A producer can replay and compare immutable snapshots and open the
   evidence associated with each source revision.
 - Scope boundary: Typed snapshot, manifest, and delta behavior with a local reference publisher.
@@ -88,8 +68,8 @@ own repositories. See the [release stages](../design/spec.md#release-stages).
   source revision and leaves the old artifact readable. A changed source citation alone is a
   metadata update and creates no revision. Explicit withdrawal and incomplete refresh
   behave differently. Test invalid digests, duplicate source keys, failure before publication,
-  and retry. The new manifest is opt-in and the release compatibility gate passes alongside
-  `make check-contracts`.
+  and retry. The new manifest is an opt-in `EXTENSION_FAMILIES` entry, and
+  `make check-compatibility` passes alongside `make check-contracts`.
 - Documentation target: Add a snapshot reference under [current-state areas](current.md#areas).
 
 #### stage-2-resolve-evidence-anchors

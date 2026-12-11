@@ -20,7 +20,8 @@ include the resulting `uv.lock` change.
 
 `make ci` is the required fast gate. GitHub Actions runs its explicit alias, `make ci-github`, on
 Python 3.12 and 3.13 after `make bootstrap`. It checks formatting, Ruff rules, mypy,
-complexity, shell scripts, documentation links, specification and plan integrity, and tests.
+complexity, shell scripts, documentation links, specification and plan integrity, schema exports,
+release compatibility, and tests.
 
 `make quality` adds branch coverage, Markdown style, and source/wheel builds. Run it before release
 or after changing project infrastructure. `make quality-report` reports files over the 250-line soft
@@ -57,6 +58,29 @@ packaged synthetic Markdown. See the [library interface](../impl/current/product
 
 `make check-contracts` compares the committed schemas to the library catalog. Use
 `make generate-contracts` after an intentional contract change and review the resulting diff.
+A new record family goes in `EXTENSION_FAMILIES`, never in the released `FAMILIES`.
+
+## Release compatibility
+
+`make check-compatibility` runs `devtools.compatibility.check`. It captures the installed library
+with the probe and compares the capture to the committed
+[release baseline](../../tests/compatibility/release-v1.0.0.json). It also checks the committed
+schema files against the released digests. `--report DIR` keeps `capture.json` and
+`findings.json`. The [library interface](../impl/current/product-core.md#release-compatibility)
+describes what the capture holds and which changes count as compatible.
+
+The probe modules (`probe.py`, `surface.py`, and `outputs.py`) import only the standard library,
+product modules, and each other. `scripts/release-compatibility.sh capture <ref>` installs a Git ref
+into a new runtime-only environment. It then loads the probe folder as the top-level
+`compatibility` package and writes `release-<ref>-py<version>.json`. `check` builds a wheel of the
+working tree and runs the check from a clean install. `PYTHON_VERSION` and `RUN_ID` select the
+interpreter and the run folder under `$DATA_DIR/stage-2/`.
+
+The probe calls only interfaces that the baseline release already has, so it still runs against
+that release. A change that adds behavior tests the new behavior in its own tests. To make the
+probe capture more release-era behavior, extend the probe and recapture the baseline from the
+release ref. The new capture must differ from the old one only by the added keys. Never refresh
+the baseline from the working tree to accept a difference.
 
 ## Documentation checks
 

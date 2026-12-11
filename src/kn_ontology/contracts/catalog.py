@@ -1,4 +1,10 @@
-"""The ontology library's five published record families."""
+"""The ontology library's published record families.
+
+`FAMILIES` is the released binding: its order, members, and `schema_exports()` default selection
+stay fixed so a consumer that composes its catalog from it sees the same five schemas. Later
+record families join `EXTENSION_FAMILIES` with their own schema IDs or versions, and a consumer
+selects them explicitly, for example ``schema_exports(FAMILIES + EXTENSION_FAMILIES)``.
+"""
 
 import json
 from collections.abc import Iterable
@@ -71,6 +77,15 @@ FAMILIES: tuple[ContractFamily, ...] = (
 )
 
 
+# Separately versioned families a consumer opts into; never part of the default selection.
+EXTENSION_FAMILIES: tuple[ContractFamily, ...] = ()
+
+
+def published_families() -> tuple[ContractFamily, ...]:
+    """Every family whose schema the repository commits: the released ones, then extensions."""
+    return FAMILIES + EXTENSION_FAMILIES
+
+
 def schema_relative_path(found: ContractFamily) -> str:
     return f"{found.schema_id}/{found.version}.schema.json"
 
@@ -94,8 +109,15 @@ def json_bytes(value: object) -> bytes:
 
 
 def schema_exports(families: Iterable[ContractFamily] = FAMILIES) -> dict[str, bytes]:
-    """The published schema bytes keyed by their path under schemas/."""
-    return {
-        schema_relative_path(family): json_bytes(json_schema(family))
-        for family in sorted(families, key=lambda item: item.schema_id)
-    }
+    """The published schema bytes keyed by their path under schemas/.
+
+    Two families with one schema ID and version are refused, so an extension can never replace
+    the bytes of a released schema.
+    """
+    exports: dict[str, bytes] = {}
+    for family in sorted(families, key=lambda item: (item.schema_id, item.version)):
+        path = schema_relative_path(family)
+        if path in exports:
+            raise ValueError(f"two contract families export {path}")
+        exports[path] = json_bytes(json_schema(family))
+    return exports
