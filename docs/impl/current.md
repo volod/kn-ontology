@@ -34,3 +34,5 @@ change. Write behavior, modules, commands, and durable findings at the narrowest
   cross-source paths, and tracks coverage gaps across an update.
 - [ss-video observation pilot](current/ss-video.md) opens a verified timeline statement at
   the exact interval of an archived clip.
+- [fl-op plan revision pilot](current/fl-op.md) traces resource assignments and conditions
+  to exact fields in historical planning artifacts.

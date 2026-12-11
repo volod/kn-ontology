@@ -19,25 +19,6 @@ own repositories. See the [release stages](../design/spec.md#release-stages).
 
 ### Structured and media producer pilots -- `structured-and-media-pilots`
 
-#### stage-2-pilot-fl-op-plan-revisions
-
-- Serves: `structured-and-media-pilots` -- [Structured and media producer pilots](../design/spec.md#structured-and-media-producer-pilots)
-- Agent status: CLEAR
-- Dependencies: A pinned fl-op canonical snapshot and two plan revisions for a small synthetic
-  civil construction or agricultural scenario. Statements use the
-  [domain profile validator](current/domain-profiles.md#validating).
-- User-visible outcome: An analyst can explain which plan revision produced an assignment or
-  constraint result and inspect the source record with units and valid time intact.
-- Scope boundary: An offline, read-only explanation artifact. fl-op owns ODCS, solver decisions,
-  and dispatch. Use an artifact exchange compatible with its Python 3.10 floor.
-- Data and artifact paths: `tests/` and `$DATA_DIR/stage-2/<run-id>/fl-op/`.
-- Execution path: Project a saved snapshot, plan revisions, and one planned versus observed
-  example using structured anchors. Validate the artifact with the declared consumer environment.
-- Acceptance gates: Resolve both revisions to the intended resource, condition, and record field.
-  Check scenario isolation, typed units, and planned versus observed status. A unit mismatch or
-  unknown record produces a diagnostic. Preserve the original producer artifact digests.
-- Documentation target: Add a fleet artifact handoff under [current-state areas](current.md#areas).
-
 #### stage-2-evaluate-arxiv-int-adapter (optional)
 
 - Serves: `structured-and-media-pilots` -- [Structured and media producer pilots](../design/spec.md#structured-and-media-producer-pilots)

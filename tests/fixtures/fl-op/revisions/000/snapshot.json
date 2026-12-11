@@ -1,0 +1,165 @@
+{
+  "schema_version": "1.0",
+  "snapshot_id": "snapshot-swale-1",
+  "effective_at": "2026-04-08T06:00:00Z",
+  "generated_at": "2026-04-08T06:00:00Z",
+  "planning_mode": "rolling",
+  "planning_horizon": {
+    "from": "2026-04-08T06:00:00Z",
+    "to": "2026-04-08T12:00:00Z"
+  },
+  "version_dimensions": {
+    "contract_versions": {},
+    "avro_schema_versions": {},
+    "mapping_versions": {},
+    "quality_policy_versions": {},
+    "optimization_profile_version": "0.1.0",
+    "adapter_compatibility_version": "",
+    "integer_scaling_policy_version": ""
+  },
+  "assets": [
+    {
+      "asset_id": "Excavator.A",
+      "asset_type": "excavator",
+      "roles": [
+        "mobile-prime-mover"
+      ],
+      "status": "available",
+      "mobility": "mobile",
+      "capabilities": [],
+      "location": null,
+      "home_depot_ref": null,
+      "availability": [],
+      "name": "Excavator.A",
+      "source_ref": "",
+      "valid_from": "2026-04-08T06:00:00Z",
+      "valid_to": "2026-04-08T07:45:00Z"
+    },
+    {
+      "asset_id": "Excavator.B",
+      "asset_type": "excavator",
+      "roles": [
+        "mobile-prime-mover"
+      ],
+      "status": "available",
+      "mobility": "mobile",
+      "capabilities": [],
+      "location": null,
+      "home_depot_ref": null,
+      "availability": [],
+      "name": "Excavator.B",
+      "source_ref": "",
+      "valid_from": "2026-04-08T06:00:00Z",
+      "valid_to": null
+    },
+    {
+      "asset_id": "bucket-01",
+      "asset_type": "trenching-bucket",
+      "roles": [
+        "implement"
+      ],
+      "status": "available",
+      "mobility": "mobile",
+      "capabilities": [],
+      "location": null,
+      "home_depot_ref": null,
+      "availability": [],
+      "name": "",
+      "source_ref": "",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "asset_id": "operator-01",
+      "asset_type": "operator",
+      "roles": [
+        "operator"
+      ],
+      "status": "available",
+      "mobility": "mobile",
+      "capabilities": [],
+      "location": null,
+      "home_depot_ref": null,
+      "availability": [],
+      "name": "",
+      "source_ref": "",
+      "valid_from": null,
+      "valid_to": null
+    }
+  ],
+  "locations": [
+    {
+      "location_id": "swale-lot",
+      "location_type": "field",
+      "lat": 49.0,
+      "lon": 24.0,
+      "name": "Synthetic roadside drainage swale",
+      "area_ha": null,
+      "soil_type": "",
+      "polygon": [],
+      "restricted_operations": [],
+      "restriction_windows": [],
+      "charging_power_kw": null,
+      "charging_slots": null,
+      "source_ref": "",
+      "extra": {}
+    }
+  ],
+  "bundle_summary": {
+    "n_prime_movers": 0,
+    "n_related_equipment": 0,
+    "n_feasible_pairs": 0,
+    "pairs_by_operation": {},
+    "n_unmatched_prime_movers": 0,
+    "n_unmatched_related_equipment": 0,
+    "tasks_by_operation": {},
+    "scarce_operations": []
+  },
+  "tasks": [
+    {
+      "task_id": "cut-swale",
+      "order_id": "earthworks-17",
+      "alternative_group_ref": "",
+      "operation_type": "trenching",
+      "location_ref": "swale-lot",
+      "area_ha": null,
+      "work_area_geometry": [],
+      "covered_geometry": [],
+      "work_quantity": 18.0,
+      "work_quantity_unit": "m3",
+      "service_duration_minutes": null,
+      "load_demand_kg": null,
+      "load_material": "",
+      "pickup_location_ref": null,
+      "time_windows": [],
+      "depends_on_task_ref": null,
+      "deadline": null,
+      "priority_class": 5,
+      "mandatory": false,
+      "requirements": [],
+      "material_requirements": [],
+      "revenue_value_eur": 0.0,
+      "penalty_per_day_eur": 0.0,
+      "status": "pending",
+      "source_ref": ""
+    }
+  ],
+  "inventory": [],
+  "forecasts": [],
+  "observations": [],
+  "commitments": [],
+  "travel_links": [],
+  "cost_rates": [],
+  "manual_overrides": [],
+  "source_watermarks": {},
+  "quality_findings": [],
+  "quality_summary": {
+    "n_findings": 0,
+    "by_severity": {},
+    "n_entities_excluded": 0,
+    "n_imputed": 0,
+    "observation_error_rates": {}
+  },
+  "snapshot_hash": "5c47885f5ef1b3aba549f7d9775e8ded49ef8b36d00bb90bd68f584b2f0159eb",
+  "lineage_ref": ""
+}

@@ -5,4 +5,5 @@
 - [Source snapshots](source-snapshots.md) records replayable source revisions and their changes.
 - [Nadra books and texts pilot](nadra.md) connects book and text passages to maps and gap triage.
 - [ss-video observation pilot](ss-video.md) projects reviewed scene events into video anchors.
+- [fl-op plan revision pilot](fl-op.md) traces assignments and conditions to archived fields.
 - [Development guide](../../guide/development.md) covers tooling and repository checks.

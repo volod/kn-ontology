@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0",
+  "plan_id": "plan-swale-1",
+  "revision_id": "rev-swale-1",
+  "parent_revision_id": null,
+  "origin_plan_id": "plan-swale-1",
+  "planning_mode": "rolling",
+  "snapshot_id": "snapshot-swale-1",
+  "snapshot_hash": "5c47885f5ef1b3aba549f7d9775e8ded49ef8b36d00bb90bd68f584b2f0159eb",
+  "version_dimensions": {
+    "contract_versions": {},
+    "avro_schema_versions": {},
+    "mapping_versions": {},
+    "quality_policy_versions": {},
+    "optimization_profile_version": "0.1.0",
+    "adapter_compatibility_version": "",
+    "integer_scaling_policy_version": ""
+  },
+  "adapter_id": "ortools-rolling",
+  "adapter_version": "0.1.0",
+  "solver_version": "",
+  "generated_at": "2026-04-08T06:00:00Z",
+  "effective_from": "2026-04-08T06:00:00Z",
+  "effective_to": "2026-04-08T07:45:00Z",
+  "status": "published",
+  "assignments": [
+    {
+      "assignment_id": "assignment-cut-swale",
+      "task_id": "cut-swale",
+      "bundle_id": "bundle-5999f47178137450",
+      "asset_ids": [
+        "Excavator.A",
+        "bucket-01"
+      ],
+      "operator_ids": [
+        "operator-01"
+      ],
+      "planned_start": "2026-04-08T07:00:00Z",
+      "planned_finish": "2026-04-08T09:30:00Z",
+      "route_ref": null,
+      "material_reservation_refs": [],
+      "is_frozen": false,
+      "is_pinned": false,
+      "expected_revenue_eur": 180.0,
+      "expected_cost_eur": 100.0,
+      "expected_margin_eur": 80.0,
+      "previous_bundle_id": null,
+      "previous_start_time": null,
+      "change_penalty": 0,
+      "explanation_ref": ""
+    }
+  ],
+  "unassigned_tasks": [],
+  "material_reservations": [],
+  "corrective_actions": [],
+  "source_watermarks": {},
+  "score": {
+    "optimization_objective": "cost",
+    "n_dispatched": 1,
+    "n_unassigned": 0,
+    "n_clusters": 1,
+    "plan_instability_penalty": 0,
+    "total_estimated_margin_eur": 80.0,
+    "greedy_baseline_margin_eur": 80.0,
+    "solver_improvement_eur": 0.0,
+    "total_completion_time_s": 9000.0,
+    "avg_completion_time_s": 9000.0,
+    "p95_completion_time_s": 9000.0,
+    "max_completion_time_s": 9000.0
+  },
+  "quality_summary": {
+    "n_findings": 0,
+    "by_severity": {},
+    "n_entities_excluded": 0,
+    "n_imputed": 0,
+    "observation_error_rates": {}
+  },
+  "risk_summary": {
+    "n_contract_deadlines_at_risk": 0,
+    "n_weather_restricted_tasks": 0,
+    "total_penalty_exposure_eur": 0.0
+  },
+  "lineage_ref": ""
+}
