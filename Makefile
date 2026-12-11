@@ -6,6 +6,7 @@ PY := $(VENV)/bin/python
 PYTHON_VERSION ?= 3.12
 DATA_DIR ?= .data
 DATA_ROOT := $(if $(filter /%,$(DATA_DIR)),$(DATA_DIR),$(PROJECT_ROOT)/$(DATA_DIR))
+RUN_ID ?= $(shell date -u +%Y%m%d-%H%M%S)
 PYTEST_CACHE := -o cache_dir=$(DATA_ROOT)/cache/pytest
 
 export RUFF_CACHE_DIR := $(DATA_ROOT)/cache/ruff
@@ -13,7 +14,7 @@ export MYPY_CACHE_DIR := $(DATA_ROOT)/cache/mypy
 
 .DEFAULT_GOAL := help
 
-.PHONY: help bootstrap venv lock run evaluate-linear-knowledge-ordering doctor \
+.PHONY: help bootstrap venv lock run evaluate-linear-knowledge-ordering replay-source-snapshots doctor \
 	format format-check lint typecheck test coverage \
 	complexity-gate shell-lint-gate lint-md lint-doc-links lint-spec-plan plan-status generate-contracts check-contracts \
 	check-compatibility check-compatibility-clean-env \
@@ -37,6 +38,9 @@ run: ## Build an ontology from the installed synthetic fixture
 
 evaluate-linear-knowledge-ordering: ## Compare reading orders on synthetic artifacts
 	@"$(PY)" -m kn_ontology.devtools.linear_ordering.evaluation
+
+replay-source-snapshots: ## Publish and replay planted snapshots under DATA_DIR/stage-2/RUN_ID
+	@"$(PY)" -m kn_ontology.devtools.snapshot_replay --out "$(DATA_ROOT)/stage-2/$(RUN_ID)/snapshots"
 
 doctor: ## Verify required tools, files, and the installed package
 	@command -v git >/dev/null

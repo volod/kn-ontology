@@ -55,6 +55,9 @@ source subpackages.
 
 `make doctor` checks installed distribution identity. `make run` builds an ontology from the
 packaged synthetic Markdown. See the [library interface](../impl/current/product-core.md).
+`make replay-source-snapshots RUN_ID=<run-id>` publishes and replays the planted
+[source snapshots](../impl/current/source-snapshots.md#planted-fixture-and-replay-run) under
+`$DATA_DIR/stage-2/<run-id>/snapshots/`.
 
 `make check-contracts` compares the committed schemas to the library catalog. Use
 `make generate-contracts` after an intentional contract change and review the resulting diff.

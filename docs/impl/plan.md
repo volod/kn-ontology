@@ -8,44 +8,23 @@ This plan tracks remaining work. Available behavior belongs in
 
 Stage 2 changes keep the [initial release](records/0005-project-identity-publish-initial-release.md)
 binding: `make check-compatibility` compares each change to the
-[release baseline](current/product-core.md#release-compatibility). Stage 2B builds snapshots,
-anchors, profiles, maps, and coverage checks. Stage 2C validates those contracts in the two
-primary workflows and the structured and media pilots. book-ocr already pins the library
-directly. KN Event Horizon and loc-lm-bench inherit that dependency through book-ocr. Consumer
-rollouts and package-level acceptance live in their own repositories. See the
-[release stages](../design/spec.md#release-stages).
+[release baseline](current/product-core.md#release-compatibility). Stage 2B builds anchors,
+profiles, maps, and coverage checks on the [source snapshots](current/source-snapshots.md).
+Stage 2C validates those contracts in the two primary workflows and the structured and media
+pilots. book-ocr already pins the library directly. KN Event Horizon and loc-lm-bench inherit
+that dependency through book-ocr. Consumer rollouts and package-level acceptance live in their
+own repositories. See the [release stages](../design/spec.md#release-stages).
 
 ## Agent Implementation Tasks
 
 ### Snapshot provenance and evidence anchors -- `snapshot-provenance`
 
-#### stage-2-build-source-snapshots
-
-- Serves: `snapshot-provenance` -- [Snapshot provenance and evidence anchors](../design/spec.md#snapshot-provenance-and-evidence-anchors)
-- Agent status: CLEAR
-- Dependencies: The [release compatibility gate](current/product-core.md#release-compatibility)
-  and the [source citation](current/product-core.md#source-citations) the views carry.
-- User-visible outcome: A producer can replay and compare immutable snapshots and open the
-  evidence associated with each source revision.
-- Scope boundary: Typed snapshot, manifest, and delta behavior with a local reference publisher.
-  Leave persistence backends, source acquisition, and licensing policy to producers.
-- Data and artifact paths: `src/kn_ontology/`, `tests/`, `schemas/`, and `$DATA_DIR/stage-2/<run-id>/snapshots/`.
-- Execution path: Reuse the catalog and content-digest machinery. Build a pinned manifest and
-  deterministic delta over planted publications. Exercise a complete and a partial update.
-- Acceptance gates: Replay and reordered inputs reproduce manifest bytes. One edit creates one
-  source revision and leaves the old artifact readable. A changed source citation alone is a
-  metadata update and creates no revision. Explicit withdrawal and incomplete refresh
-  behave differently. Test invalid digests, duplicate source keys, failure before publication,
-  and retry. The new manifest is an opt-in `EXTENSION_FAMILIES` entry, and
-  `make check-compatibility` passes alongside `make check-contracts`.
-- Documentation target: Add a snapshot reference under [current-state areas](current.md#areas).
-
 #### stage-2-resolve-evidence-anchors
 
 - Serves: `snapshot-provenance` -- [Snapshot provenance and evidence anchors](../design/spec.md#snapshot-provenance-and-evidence-anchors)
 - Agent status: CLEAR
-- Requires: `stage-2-build-source-snapshots`
-- Dependencies: none.
+- Dependencies: The [source snapshot](current/source-snapshots.md) revisions and artifact
+  digests that a reference names, and the publisher that opens their artifacts.
 - User-visible outcome: A reader can open a source passage, recording interval, or structured field
   through one typed evidence interface bound to the correct revision.
 - Scope boundary: Selector and resolver protocols for text, media time, and structured record keys.

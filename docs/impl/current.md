@@ -16,3 +16,5 @@ change. Write behavior, modules, commands, and durable findings at the narrowest
 
 - [Library interface](current/product-core.md) covers evidence, records, and output views.
 - [Synthetic ordering evaluation](current/linear-knowledge-ordering.md) compares reading orders.
+- [Source snapshots](current/source-snapshots.md) records replayable source revisions and their
+  changes.

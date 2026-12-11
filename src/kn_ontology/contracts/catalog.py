@@ -26,6 +26,11 @@ from kn_ontology.contracts.ontology import (
     ONTOLOGY_SCHEMA_VERSION,
     BookOntology,
 )
+from kn_ontology.contracts.snapshot import (
+    SOURCE_SNAPSHOT_SCHEMA_ID,
+    SOURCE_SNAPSHOT_SCHEMA_VERSION,
+    SourceSnapshot,
+)
 from kn_ontology.contracts.taxonomy import TAXONOMY_SCHEMA_ID, BookTaxonomyMappings
 from kn_ontology.contracts.term_candidates import (
     TERM_CANDIDATES_SCHEMA_ID,
@@ -78,7 +83,14 @@ FAMILIES: tuple[ContractFamily, ...] = (
 
 
 # Separately versioned families a consumer opts into; never part of the default selection.
-EXTENSION_FAMILIES: tuple[ContractFamily, ...] = ()
+EXTENSION_FAMILIES: tuple[ContractFamily, ...] = (
+    ContractFamily(
+        SOURCE_SNAPSHOT_SCHEMA_ID,
+        "Immutable source revisions, artifact digests, provenance, and changes of one collection.",
+        SourceSnapshot,
+        SOURCE_SNAPSHOT_SCHEMA_VERSION,
+    ),
+)
 
 
 def published_families() -> tuple[ContractFamily, ...]:

@@ -4,7 +4,7 @@ from kn_ontology.devtools.contracts import check, generate
 
 
 def test_schema_drift_checks_missing_changed_and_unregistered_files(tmp_path: Path) -> None:
-    assert len(check(tmp_path)) == 5
+    assert len(check(tmp_path)) == 6
     generate(tmp_path)
     assert not check(tmp_path)
 
