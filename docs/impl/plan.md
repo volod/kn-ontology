@@ -38,6 +38,37 @@ own repositories. See the [release stages](../design/spec.md#release-stages).
   catalog or schema digest. Wire the same checks into each follow-on contract change.
 - Documentation target: [Evidence and contracts](current/product-core.md#evidence-and-contracts).
 
+### Source citations in views -- `source-citation`
+
+#### stage-2-carry-source-citations
+
+- Serves: `source-citation` -- [Source citations in views](../design/spec.md#source-citations-in-views)
+- Agent status: CLEAR
+- Requires: `stage-2-lock-release-compatibility`
+- Dependencies: book-ocr adopts the release: it passes its identity record's citation to the
+  profiles and then promises the citation on every vault note again; that rollout and its
+  package acceptance belong to book-ocr.
+- User-visible outcome: Every concept, taxonomy, mapping-review, typed, and review note names
+  its source's citation and extended name, and the SKOS scheme names the citation, whenever the
+  producer supplies one.
+- Scope boundary: An optional citation through the producer port, the four profile renderers
+  and their validation, cross-source hub notes, and the native SKOS export. No record contract,
+  concept ID, evidence locator, or grouping rule changes, and nothing changes for a producer that
+  supplies no citation. Citation rules and source identification stay with the producer.
+- Data and artifact paths: `src/kn_ontology/port.py`, `src/kn_ontology/vault/`,
+  `src/kn_ontology/graph/skos.py`, `src/kn_ontology/corpus/`, and `tests/`.
+- Execution path: Carry the citation beside the source slug the profiles already take, add the
+  two properties to every rendered note and the hub `citations` list, and extend the expected
+  properties the validator compares. Run each profile over the planted source with and without a
+  citation, and a two-source fixture whose citations are equal.
+- Acceptance gates: Without a citation, rendered notes, Turtle, and findings match the release
+  baseline byte for byte. With one, every note carries it and an extended name holding it, the
+  Turtle scheme parses and names it, and concept IDs, records, and evidence are unchanged.
+  Validation reports a changed, a missing, and an undeclared citation. Two sources with equal
+  citations stay separate. A profile that an added property breaks keeps the citation in the
+  note body, with the reason recorded.
+- Documentation target: [Views and lexicon](current/product-core.md#views-and-lexicon).
+
 ### Snapshot provenance and evidence anchors -- `snapshot-provenance`
 
 #### stage-2-build-source-snapshots
@@ -54,7 +85,8 @@ own repositories. See the [release stages](../design/spec.md#release-stages).
 - Execution path: Reuse the catalog and content-digest machinery. Build a pinned manifest and
   deterministic delta over planted publications. Exercise a complete and a partial update.
 - Acceptance gates: Replay and reordered inputs reproduce manifest bytes. One edit creates one
-  source revision and leaves the old artifact readable. Explicit withdrawal and incomplete refresh
+  source revision and leaves the old artifact readable. A changed source citation alone is a
+  metadata update and creates no revision. Explicit withdrawal and incomplete refresh
   behave differently. Test invalid digests, duplicate source keys, failure before publication,
   and retry. The new manifest is opt-in and the release compatibility gate passes alongside
   `make check-contracts`.

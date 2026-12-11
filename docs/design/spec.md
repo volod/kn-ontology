@@ -12,8 +12,9 @@ A producer supplies an `EvidenceSource` with an identity, language, Markdown tex
 roles, fragments, and unresolved spans. It can supply externally read glossary and index
 claims. The library reads relationships and aliases in body text and decides what the
 evidence supports. Optional page and note locators describe how to open the evidence.
-Producers also supply page links, vault conventions, and the review store when they use
-those features. The library validates and publishes records through its own contract catalog.
+Producers also supply page links, vault conventions, the review store, and a source citation
+when they use those features. The library validates and publishes records through its own
+contract catalog.
 
 The library supports Python 3.12 or newer. Its direct runtime dependencies are pydantic,
 rdflib, and PyYAML. Document ingestion, recognition, OWL reasoning, taxonomy editing, server
@@ -101,6 +102,50 @@ validation. Preserve existing content text, file names, and anchors.
 Evaluation. Render each profile over planted text and validate the result. A damaged metadata
 field or anchor must produce a finding.
 
+## Source citations in views
+
+A reader who meets a concept, taxonomy, or review note outside its vault cannot tell which
+source it came from. This happens in a search result, an exported or merged note, or a
+corpus-wide view. The notes name their source only by a producer slug, while the producer's own
+notes beside them may already carry a citation: book-ocr's reading notes do, and its ontology
+notes cannot, because profile validation refuses any property it does not expect.
+
+A producer can supply a **source citation**: one non-empty line of text that a person reads as
+a reference to one source revision. The producer composes it. book-ocr supplies its author-date
+book citation; Ramble Session can supply a session's title, participants, and date. The citation
+is display metadata. It never enters a concept ID, a stable key, an evidence locator, a mapping,
+or a grouping decision. Two sources with equal citations stay distinct, and the five released
+record families do not carry it.
+
+When the producer supplies a citation, every note a profile renders from that source carries
+`citation` and `extended_name` properties. That covers the concept, taxonomy, mapping-review,
+class, entity, property, and review notes. The extended name is the note's title followed by
+`In:` and the citation, the form book-ocr uses for a reading note without a page range. A
+property query can then find every note of one source across vaults and note kinds. A note drawn
+from several sources, such as a cross-source hub, carries a `citations` list in member order
+instead. The native SKOS scheme gains `dcterms:bibliographicCitation`.
+
+Profile validation expects exactly these properties. It reports a missing or differing citation,
+and a citation on a vault whose producer supplied none, and it still refuses any undeclared
+property. Without a citation, every rendered note, Turtle export, and validation finding matches
+the released library byte for byte. A snapshot records the citation with each source revision. A
+change to the citation alone is a metadata update in the delta: it re-renders the views and
+changes no revision, ID, or evidence. Knowledge maps and coverage findings name a source by its
+citation where one exists and by its logical source ID otherwise.
+
+Boundary. kn-ontology does not identify sources, look up or check bibliographic data, or
+translate a citation. Each producer owns its citation rules, when a citation changes, and who
+may see it.
+
+Evaluation. Render each of the four profiles over the planted source with and without a planted
+citation. Without one, the outputs match the release baseline byte for byte. With one, every
+note carries the citation and an extended name holding it, and the Turtle scheme parses and
+names the citation. Concept IDs, records, and evidence equal those of the run without it.
+Validation reports a changed, a missing, and an undeclared citation. Two sources with equal
+citations stay separate in cross-source grouping. A valid negative result is a supported
+profile whose published conventions an added property breaks. That profile then keeps the
+citation in the note body and out of its properties.
+
 ## Lexicon cross-check
 
 Report advisory near-misses and consistency flags from the source's own lexicon. Use any
@@ -178,7 +223,9 @@ Existing content-derived concept IDs remain revision-specific. Continuity across
 producer-supplied identity or recorded decisions. A changed source creates a new revision. An absent
 source retires from a view only after explicit withdrawal or a declared complete comparable snapshot.
 Snapshots and their deltas distinguish additions, updates, and withdrawals, preserve historical
-evidence, and report partial inputs. The previous snapshot stays readable after an interrupted build.
+evidence, and report partial inputs. A source's [citation](#source-citations-in-views) is
+recorded with its revision; a change to the citation alone is a metadata update, not a new
+revision. The previous snapshot stays readable after an interrupted build.
 
 Text anchors retain half-open character spans and optional page or note locators. A versioned
 reference can also select a transcript or media segment with an explicit timebase and half-open
@@ -273,8 +320,11 @@ whose speaker, session, ordering, and optional timestamps resolve to the origina
 Represent ideas, hypotheses, decisions, and open questions as reviewable records. Preserve dissent,
 alternative readings, and revisions across sessions. Allow a concept to appear in several views,
 including topic, project, time, and status, while retaining its identity and evidence in each.
-Model-extracted suggestions enter review through the same typed input and edit history. Ramble
-Session owns recording, transcription, extraction calls, operator workflow, and access policy.
+Model-extracted suggestions enter review through the same typed input and edit history. A
+session's [citation](#source-citations-in-views) names it on every note drawn from it, and an
+idea that spans sessions lists each session's citation. Renaming a session changes those notes
+but not the idea's identity. Ramble Session owns recording, transcription, extraction calls,
+operator workflow, the session citation, and access policy.
 
 Evaluation. In two sessions about overlapping topics, filter by project and time, follow a revised
 decision back to its turns, recover a dissenting claim, and leave a homonym and an unsupported
@@ -286,8 +336,9 @@ When the source cannot support a decision or link, the pilot exposes the unanswe
 Nadra's first workflow organizes unstructured books and texts into a navigable body of knowledge.
 Consume book-ocr publications and producer-normalized text in a collection snapshot. A curator can
 index and search source passages, follow the topic, evidence, and cross-source maps, and inspect a
-prioritized coverage queue against a declared reference vocabulary or set of questions. Preserve
-unreadable regions and unsupported claims as review context. Nadra owns orchestration, corpus
+prioritized coverage queue against a declared reference vocabulary or set of questions. Maps and
+findings name each book by its book-ocr citation. Preserve unreadable regions and unsupported
+claims as review context. Nadra owns orchestration, corpus
 storage, rights and visibility, and how curators work through findings.
 
 Evaluation. Replay a fixture containing two book publications and a supplementary text. Find a
@@ -338,13 +389,14 @@ to its current implementation. Registry order determines scheduling priority.
 | 10 | `lexicon-cross-check` | shipped | Source-backed near-miss and consistency findings | [Views and lexicon](../impl/current/product-core.md#views-and-lexicon) |
 | 11 | `linear-knowledge-ordering` | shipped | Compare ordering constraints and first mentions on synthetic fixtures | [Synthetic ordering evaluation](../impl/current/linear-knowledge-ordering.md) |
 | 12 | `release-compatibility` | planned | Pinned default catalog, schema bytes, and source outputs beside opt-in extensions | - |
-| 13 | `snapshot-provenance` | planned | Deterministic replay, revision history, and exact evidence resolution | - |
-| 14 | `domain-profiles` | planned | Shared validation, typed statements, scoped conflicts, and review | - |
-| 15 | `corpus-index-and-maps` | planned | Lexical citations, scoped views, and stable map exports | - |
-| 16 | `knowledge-coverage` | planned | Planted gaps, explicit unknowns, and curator-labeled evaluation | - |
-| 17 | `ramble-knowledge-spaces` | planned | Review and filter evidence-backed ideas across two sessions | - |
-| 18 | `nadra-corpus-organization` | planned | Index a mixed corpus, traverse maps, and measure gap triage | - |
-| 19 | `structured-and-media-pilots` | planned | Replay timestamped and structured artifacts from two producer domains | - |
+| 13 | `source-citation` | planned | A planted citation on every profile note and the SKOS scheme, a refused mismatch, and unchanged default outputs | - |
+| 14 | `snapshot-provenance` | planned | Deterministic replay, revision history, and exact evidence resolution | - |
+| 15 | `domain-profiles` | planned | Shared validation, typed statements, scoped conflicts, and review | - |
+| 16 | `corpus-index-and-maps` | planned | Lexical citations, scoped views, and stable map exports | - |
+| 17 | `knowledge-coverage` | planned | Planted gaps, explicit unknowns, and curator-labeled evaluation | - |
+| 18 | `ramble-knowledge-spaces` | planned | Review and filter evidence-backed ideas across two sessions | - |
+| 19 | `nadra-corpus-organization` | planned | Index a mixed corpus, traverse maps, and measure gap triage | - |
+| 20 | `structured-and-media-pilots` | planned | Replay timestamped and structured artifacts from two producer domains | - |
 
 ## Documentation and planning integrity
 
