@@ -17,30 +17,6 @@ own repositories. See the [release stages](../design/spec.md#release-stages).
 
 ## Agent Implementation Tasks
 
-### Nadra corpus organization -- `nadra-corpus-organization`
-
-#### stage-2-pilot-nadra-books-and-texts
-
-- Serves: `nadra-corpus-organization` -- [Nadra corpus organization](../design/spec.md#nadra-corpus-organization)
-- Agent status: CLEAR
-- Dependencies: The [scoped coverage evaluator](current/coverage-profiles.md). Two synthetic or
-  openly reusable book publications and a short text with planted coverage changes and curator
-  labels, prepared as part of the task.
-- User-visible outcome: A curator can search a mixed corpus, navigate complementary knowledge
-  maps, and triage why a concept or relationship needs follow-up.
-- Scope boundary: An end-to-end library fixture and documented Nadra handoff. Nadra owns indexing
-  jobs, corpus and review storage, access policy, and the user-facing workflow.
-- Data and artifact paths: `tests/`, `docs/`, and `$DATA_DIR/stage-2/<run-id>/nadra/`.
-- Execution path: Pin a small vocabulary and question list. Build the passage index and all map
-  views, label the test corpus, and compare map-assisted question answering and gap triage with
-  lexical search using the same questions and evidence budget. Measure indexing elapsed time and
-  peak memory on a declared corpus size for a full build and a one-source update.
-- Acceptance gates: Exact source citations, at least one verified cross-source path, and one
-  planted gap that closes on update with unrelated findings unchanged. Withheld evidence never
-  leaks through views or counts. Report precision, recall, and review actions at equal scope. Record
-  the corpus size and update costs with a decision about which steps are worth offering by default.
-- Documentation target: Add a Nadra example under [current-state areas](current.md#areas).
-
 ### Structured and media producer pilots -- `structured-and-media-pilots`
 
 #### stage-2-pilot-ss-video-observations

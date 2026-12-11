@@ -30,3 +30,5 @@ change. Write behavior, modules, commands, and durable findings at the narrowest
   expectations and retains findings and curator decisions across snapshots.
 - [Ramble Session pilot](current/ramble-session.md) follows ideas, dissent, and a revised decision
   back to original turns across two synthetic sessions.
+- [Nadra books and texts pilot](current/nadra.md) searches a mixed corpus, follows reviewed
+  cross-source paths, and tracks coverage gaps across an update.
