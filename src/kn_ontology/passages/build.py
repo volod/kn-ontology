@@ -1,18 +1,19 @@
 """Build a passage catalog from producer-admitted, revision-pinned text spans."""
 
-from collections.abc import Iterable
+from collections.abc import Collection, Iterable
 from dataclasses import dataclass
 from typing import Literal
 
 from kn_ontology.anchors.resolve import AnchorFailure, ArtifactReader, read_artifact
 from kn_ontology.anchors.selectors import decode_text, select_text
-from kn_ontology.contracts.anchors import EvidenceReference
+from kn_ontology.contracts.anchors import EvidenceReference, reference_id
 from kn_ontology.contracts.catalog import json_bytes
 from kn_ontology.contracts.passages import (
     Passage,
     PassageCatalog,
     PassageCode,
     PassageDiagnostic,
+    PassageLocation,
     PassagePartition,
     PassageSpec,
     SourcePassages,
@@ -98,6 +99,52 @@ def _ordered_specs(specs: tuple[PassageSpec, ...]) -> list[PassageSpec]:
     return ordered
 
 
+def restrict_passage_catalog(
+    catalog: PassageCatalog, references: Collection[str]
+) -> PassageCatalog:
+    """Keep only exact reference IDs and preserve the input scope's completeness."""
+    partitions: list[PassagePartition] = []
+    location_fields = set(PassageLocation.model_fields)
+    for row in catalog.partitions:
+        passages = tuple(
+            item for item in row.passages if reference_id(item.reference) in references
+        )
+        if not passages:
+            continue
+        specs = tuple(
+            PassageSpec.model_validate(
+                {
+                    **item.model_dump(include=location_fields),
+                    "artifact": item.reference.artifact,
+                    "selector": item.reference.selector,
+                }
+            )
+            for item in passages
+        )
+        partitions.append(
+            row.model_copy(
+                update={
+                    "passages": passages,
+                    "input_sha256": _spec_digest(_ordered_specs(specs)),
+                }
+            )
+        )
+    # Passage diagnostics cannot be assigned to a facet. Keep their scoped completeness.
+    return catalog.model_copy(
+        update={
+            "partitions": tuple(partitions),
+            "diagnostics": (),
+            "declared_completeness": "partial"
+            if catalog.diagnostics
+            else catalog.declared_completeness,
+        }
+    )
+
+
+def _spec_digest(specs: list[PassageSpec]) -> str:
+    return canonical_digest([row.model_dump(mode="json") for row in specs])
+
+
 def _partition(
     reader: ArtifactReader,
     revision: SnapshotSource,
@@ -105,7 +152,7 @@ def _partition(
     cached: PassagePartition | None,
 ) -> tuple[PassagePartition, list[PassageDiagnostic]]:
     specs = _ordered_specs(source.passages)
-    digest = canonical_digest([row.model_dump(mode="json") for row in specs])
+    digest = _spec_digest(specs)
     if cached and (cached.revision_id, cached.input_sha256) == (revision.revision_id, digest):
         return cached, []
     return _build_partition(reader, revision, specs, digest)

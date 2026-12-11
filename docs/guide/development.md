@@ -63,6 +63,10 @@ packaged synthetic Markdown. See the [library interface](../impl/current/product
 [passage index](../impl/current/passage-index.md#planted-run) under
 `$DATA_DIR/stage-2/<run-id>/passages/`.
 
+`make project-knowledge-maps RUN_ID=<run-id>` checks and replays the planted
+[knowledge map views](../impl/current/knowledge-maps.md#planted-run) under
+`$DATA_DIR/stage-2/<run-id>/maps/`.
+
 `make check-contracts` compares the committed schemas to the library catalog. Use
 `make generate-contracts` after an intentional contract change and review the resulting diff.
 A new record family goes in `EXTENSION_FAMILIES`, never in the released `FAMILIES`.

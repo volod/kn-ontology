@@ -18,7 +18,7 @@ A profile has a `namespace`, its own semantic `version`, and a `label`. It decla
 | `object_types` | Type names, optional `broader` types, and an optional pinned SKOS `concept` |
 | `properties` | `subject_types`, a `range`, allowed and required `qualifiers`, `exclusive`, and an optional `concept` |
 | `qualifiers` | Qualifier fields, each with optional `allowed` values. `scope: true` makes a field a scope |
-| `facets` | Property and qualifier names a view may filter by |
+| `facets` | Property and qualifier names a [map view](knowledge-maps.md#audience-scope-and-facets) may filter by |
 
 A range is `object` with the allowed object `types`, or `literal` with a `datatype`. The
 datatypes are `string`, `integer`, `decimal`, `boolean`, `date`, `datetime`, and `quantity`. A

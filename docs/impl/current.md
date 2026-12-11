@@ -24,3 +24,5 @@ change. Write behavior, modules, commands, and durable findings at the narrowest
   versioned profile and reviews statement and identity proposals with their evidence.
 - [Passage index](current/passage-index.md) searches original text and producer-supplied
   aliases and opens each result at its exact source span.
+- [Knowledge maps](current/knowledge-maps.md) projects concepts, sources, cross-source alignments,
+  and review evidence from a scoped passage catalog.

@@ -95,6 +95,9 @@ describe the source as a whole. Passage-level diagnostics follow both filters. T
 declaration follows every query. Diagnostics carry only scoped IDs, the passage language when
 known, and a code. Omitted sources and spans contribute no text, aliases, hits, or counts.
 
+[Knowledge maps](knowledge-maps.md#audience-scope-and-facets) use the same catalog and lexical
+ranking with passage selection from profile facets.
+
 ## Planted run
 
 `make index-source-passages RUN_ID=<run-id>` indexes two Markdown books and a plain-text source,

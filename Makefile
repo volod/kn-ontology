@@ -15,7 +15,7 @@ export MYPY_CACHE_DIR := $(DATA_ROOT)/cache/mypy
 .DEFAULT_GOAL := help
 
 .PHONY: help bootstrap venv lock run evaluate-linear-knowledge-ordering replay-source-snapshots \
-	resolve-evidence-anchors validate-domain-profiles index-source-passages doctor \
+	resolve-evidence-anchors validate-domain-profiles index-source-passages project-knowledge-maps doctor \
 	format format-check lint typecheck test coverage \
 	complexity-gate shell-lint-gate lint-md lint-doc-links lint-spec-plan plan-status generate-contracts check-contracts \
 	check-compatibility check-compatibility-clean-env \
@@ -53,6 +53,11 @@ index-source-passages: ## Index and replay planted passages under DATA_DIR/stage
 	@source "$(PROJECT_ROOT)/scripts/shared/common.sh"; kno_load_env; \
 		"$(PY)" -m kn_ontology.devtools.passage_index \
 		--out "$(if $(filter file,$(origin DATA_DIR)),$$DATA_DIR,$(DATA_ROOT))/stage-2/$(RUN_ID)/passages"
+
+project-knowledge-maps: ## Project and replay planted knowledge maps under DATA_DIR/stage-2/RUN_ID
+	@source "$(PROJECT_ROOT)/scripts/shared/common.sh"; kno_load_env; \
+		"$(PY)" -m kn_ontology.devtools.knowledge_maps \
+		--out "$(if $(filter file,$(origin DATA_DIR)),$$DATA_DIR,$(DATA_ROOT))/stage-2/$(RUN_ID)/maps"
 
 doctor: ## Verify required tools, files, and the installed package
 	@command -v git >/dev/null

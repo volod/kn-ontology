@@ -19,32 +19,13 @@ own repositories. See the [release stages](../design/spec.md#release-stages).
 
 ### Corpus indexing and knowledge maps -- `corpus-index-and-maps`
 
-#### stage-2-project-knowledge-maps
-
-- Serves: `corpus-index-and-maps` -- [Corpus indexing and knowledge maps](../design/spec.md#corpus-indexing-and-knowledge-maps)
-- Agent status: CLEAR
-- Dependencies: The [passage catalog](current/passage-index.md#building-the-catalog) and
-  [accepted identities and review state](current/domain-profiles.md#identity).
-- User-visible outcome: A reader can switch among topic/prerequisite, source/evidence, and
-  reviewed cross-source views using the same snapshot and citations.
-- Scope boundary: Reusable projections, bounded neighborhoods, facets, and JSON/Markdown exports.
-  Consumers own interactive rendering and authentication.
-- Data and artifact paths: `src/kn_ontology/`, `tests/`, `schemas/`, and `$DATA_DIR/stage-2/<run-id>/maps/`.
-- Execution path: Reuse known graph edge roles, reviewed corpus grouping, and Markdown rendering.
-  Project a mixed corpus and vary a facet, accepted relation, and audience scope.
-- Acceptance gates: Each view exposes the same accepted concept identity and traceable edges.
-  Match expected neighborhoods and facet counts, handle cycles within the traversal budget, and
-  reproduce bytes on replay. Verify that hidden inputs cannot appear through a derived edge,
-  snippet, count, or query rank. Keep uncertain claims labeled in the review view.
-- Documentation target: Add map and format docs under [current-state areas](current.md#areas).
-
 #### stage-2-measure-graph-evidence-retrieval (optional)
 
 - Serves: `corpus-index-and-maps` -- [Corpus indexing and knowledge maps](../design/spec.md#corpus-indexing-and-knowledge-maps)
 - Agent status: RUN NEEDED
 - Research: yes
-- Requires: `stage-2-project-knowledge-maps`
 - Dependencies: A standalone, redistributable fixture with labeled single- and multi-hop evidence.
+  Use the [scoped passage index and map traversal](current/knowledge-maps.md).
 - User-visible outcome: Maintainers know when reviewed graph expansion helps readers get to the
   evidence within the same retrieval budget.
 - Scope boundary: A standalone comparison of library passage retrieval and graph expansion.
@@ -65,8 +46,7 @@ own repositories. See the [release stages](../design/spec.md#release-stages).
 
 - Serves: `knowledge-coverage` -- [Knowledge coverage and gaps](../design/spec.md#knowledge-coverage-and-gaps)
 - Agent status: CLEAR
-- Requires: `stage-2-project-knowledge-maps`
-- Dependencies: none.
+- Dependencies: The [scoped map and passage interfaces](current/knowledge-maps.md).
 - User-visible outcome: A curator gets an explainable queue of missing, weak, disputed, or
   unresolved coverage items and can retain the reason for a verdict.
 - Scope boundary: Scoped checks, comparable finding history, and deterministic triage. Producers
@@ -86,9 +66,8 @@ own repositories. See the [release stages](../design/spec.md#release-stages).
 
 - Serves: `ramble-knowledge-spaces` -- [Ramble Session knowledge spaces](../design/spec.md#ramble-session-knowledge-spaces)
 - Agent status: CLEAR
-- Requires: `stage-2-project-knowledge-maps`
-- Dependencies: none. Use synthetic transcript turns for the first pilot while the consumer
-  defines its native transcript interface.
+- Dependencies: The [knowledge map projections](current/knowledge-maps.md). Use synthetic
+  transcript turns for the first pilot while the consumer defines its native transcript interface.
 - User-visible outcome: A user can explore ideas, decisions, dissent, and unresolved questions
   across sessions and see the original speaker turns.
 - Scope boundary: Reusable transcript fixture, profile, evidence and review paths, and map demo.

@@ -26,6 +26,11 @@ from kn_ontology.contracts.graph import (
     GRAPH_SCHEMA_VERSION,
     BookKnowledgeGraph,
 )
+from kn_ontology.contracts.knowledge_map import (
+    KNOWLEDGE_MAP_SCHEMA_ID,
+    KNOWLEDGE_MAP_SCHEMA_VERSION,
+    KnowledgeMap,
+)
 from kn_ontology.contracts.ontology import (
     ONTOLOGY_SCHEMA_ID,
     ONTOLOGY_SCHEMA_VERSION,
@@ -133,6 +138,12 @@ EXTENSION_FAMILIES: tuple[ContractFamily, ...] = (
         "Admitted source passages with original text, aliases, provenance, and evidence references.",
         PassageCatalog,
         PASSAGE_CATALOG_SCHEMA_VERSION,
+    ),
+    ContractFamily(
+        KNOWLEDGE_MAP_SCHEMA_ID,
+        "Scoped graph projections with local evidence links, facet counts, and review history.",
+        KnowledgeMap,
+        KNOWLEDGE_MAP_SCHEMA_VERSION,
     ),
 )
 
