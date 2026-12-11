@@ -1,7 +1,5 @@
 """Evaluate planted coverage across two snapshots and incomplete-input controls."""
 
-import argparse
-import logging
 from dataclasses import asdict
 from pathlib import Path
 
@@ -13,6 +11,7 @@ from kn_ontology.contracts.coverage import CoverageReport, CoverageReview, Statu
 from kn_ontology.contracts.passages import PassageCatalog
 from kn_ontology.coverage.evaluate import evaluate_coverage
 from kn_ontology.coverage.review import adjudicate, compare_coverage, review_queue
+from kn_ontology.devtools import runner
 from kn_ontology.devtools.coverage_cases import (
     INITIAL,
     LATER,
@@ -27,7 +26,6 @@ from kn_ontology.devtools.coverage_cases import (
 from kn_ontology.testing.knowledge_maps import SECRET_CITATION, MapFixture, planted_maps
 from kn_ontology.testing.passages import WITHHELD, WITHHELD_TOKEN
 
-LOGGER = logging.getLogger(__name__)
 _LABELS = {
     "initial": INITIAL,
     "later": LATER,
@@ -50,11 +48,7 @@ def _metrics(report: CoverageReport, labels: dict[str, Status]) -> dict[str, obj
 
 
 def _exact_citations(fixture: MapFixture, catalog: PassageCatalog, report: CoverageReport) -> bool:
-    passages = {
-        reference_id(row.reference): row.text
-        for part in catalog.partitions
-        for row in part.passages
-    }
+    passages = {reference_id(row.reference): row.text for row in catalog.passages()}
     resolver = EvidenceResolver(
         fixture.publisher.history(),
         fixture.publisher,
@@ -135,8 +129,7 @@ def _checks(
 
 
 def run(out: Path, *, reverse: bool = False) -> dict[str, object]:
-    if out.exists() and any(out.iterdir()):
-        raise ValueError(f"Output folder is not empty: {out}")
+    runner.require_empty(out)
     fixture = planted_maps(out / "store", reverse=reverse)
     snapshots, catalogs = prepare_cases(fixture)
     coverage = profile(fixture)
@@ -165,23 +158,13 @@ def run(out: Path, *, reverse: bool = False) -> dict[str, object]:
         "triage": {key: _metrics(row, _LABELS[key]) for key, row in reports.items()},
         "changes": [asdict(row) for row in compare_coverage(reports["initial"], reports["later"])],
     }
-    (out / "report.json").write_bytes(json_bytes(report))
+    runner.write_report(out, report)
     return report
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, required=True, help="new or empty output folder")
-    args = parser.parse_args()
-    try:
-        report = run(args.out)
-    except (OSError, ValueError) as error:
-        LOGGER.error("%s", error)
-        return 1
-    LOGGER.info("Wrote %s", args.out / "report.json")
-    return 0 if report["passed"] else 1
+    return runner.main(__doc__, lambda args: run(args.out))
 
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO, format="%(message)s")
-    raise SystemExit(main())
+    runner.entrypoint(main)

@@ -15,7 +15,7 @@ from kn_ontology.devtools.compatibility.probe import capture
 from kn_ontology.devtools.project_root import discover_project_root
 
 LOGGER = logging.getLogger(__name__)
-RELEASE_REF = "v1.0.0"
+RELEASE_REF = "v2.0.0"
 BASELINE_RELATIVE = Path(f"tests/compatibility/release-{RELEASE_REF}.json")
 SCHEMAS_DIRNAME = "schemas"
 CAPTURE_NAME = "capture.json"

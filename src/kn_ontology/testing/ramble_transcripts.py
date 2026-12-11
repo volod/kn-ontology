@@ -189,7 +189,7 @@ def build_transcripts(root: Path, *, reverse: bool = False) -> TranscriptFixture
     snapshot = store.publish(COLLECTION, [row.source() for row in sessions])
     catalog = _catalog(store, snapshot, sessions)
     wide = _catalog(store, snapshot, sessions, all_turns=True, reuse=catalog)
-    refs = {row.key: row.reference for part in wide.partitions for row in part.passages}
+    refs = {row.key: row.reference for row in wide.passages()}
     turns = {
         turn.key: TurnEvidence(session, turn, ordinal, refs[turn.key])
         for session in sessions

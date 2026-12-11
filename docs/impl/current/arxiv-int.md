@@ -1,7 +1,7 @@
 # arxiv-int interchange trial
 
 Run `make evaluate-arxiv-int-adapter RUN_ID=<run-id>` with a new or empty output directory.
-The trial writes to `$DATA_DIR/stage-2/<run-id>/arxiv-int/`. Its fixture follows the public
+The trial writes to `$DATA_DIR/arxiv-int/<run-id>/`. Its fixture follows the public
 occurrence, document, span, and chunk contracts of
 [arxiv-int commit 10ae006](https://github.com/volod/arxiv-int/tree/10ae006781577f783e1332906256aa57f7045d3b).
 A synthetic two-page pump inspection report was scanned at two paths in two silos. The fixture
@@ -63,10 +63,9 @@ Statements anchored in each rendition have distinct IDs because their evidence d
 | Sheet, cell range, container member path | Record fields only. The fixture does not exercise them. |
 | Repeated table header in chunk text | Not representable. Passage text is the exact source slice. The fixture has no table chunk. |
 
-The first run did not find the expected chunk for `maintenance log` because the passage index
-split words at the soft hyphen. [Passage search](passage-index.md#searching) now skips
-invisible format characters inside words, as the producer's search view does. Unlike that view,
-it keeps a zero-width space as a word boundary.
+[Passage search](passage-index.md#searching) skips invisible format characters inside words, as
+the producer's search view does, so `maintenance log` finds the chunk whose `maintenance` holds a
+soft hyphen. Unlike that view, it keeps a zero-width space as a word boundary.
 
 ## Inspect the outputs
 

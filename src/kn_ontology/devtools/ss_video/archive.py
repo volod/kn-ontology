@@ -11,7 +11,7 @@ from typing import Final, Literal
 from pydantic import ConfigDict, Field, JsonValue
 
 from kn_ontology.anchors.resolve import AnchorTarget
-from kn_ontology.anchors.selectors import RecordTable
+from kn_ontology.anchors.selectors import RecordTable, json_lines_records
 from kn_ontology.contracts.anchors import Timebase
 from kn_ontology.contracts.base import StrictRow
 from kn_ontology.contracts.snapshot import ARTIFACT_PATH_PATTERN, LOGICAL_ID_PATTERN, SourceRevision
@@ -259,12 +259,9 @@ def _parse(
 def native_records(target: AnchorTarget) -> RecordTable:
     """Expose the unmodified producer row behind a projected statement."""
     path = target.reference.artifact
-    if path == TIMELINE:
-        records: list[Record] = json.loads(target.data)["events"]
-        key = "event_id"
-    elif path == PROPOSALS:
-        records = [json.loads(line) for line in target.data.splitlines() if line.strip()]
-        key = "proposal_id"
-    else:
+    if path == PROPOSALS:
+        return json_lines_records("proposal_id")(target)
+    if path != TIMELINE:
         return {}
-    return {str(row[key]): row for row in records}
+    records: list[Record] = json.loads(target.data)["events"]
+    return {str(row["event_id"]): row for row in records}

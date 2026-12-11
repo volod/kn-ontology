@@ -50,6 +50,7 @@ input or repeating an identical alias does not change it. A subset, changed sele
 alias rebuilds that partition. Partitions with failed passages are retried on the next build.
 A reused partition skips artifact reads. Omit `reuse` when rechecking the backing store.
 
+`PassageCatalog.passages()` lists every passage in partition order.
 `build.catalog_bytes(catalog)` writes canonical ASCII JSON. `PassageCatalog` is the opt-in
 `kn-ontology.passage-catalog` family, version `1.0.0`, with a
 [committed schema](../../../schemas/kn-ontology.passage-catalog/1.0.0.schema.json).
@@ -109,7 +110,7 @@ then revises one book and carries the plain text forward in a partial snapshot. 
 includes nested sections, two independent passages named `Sensor`, French and Ukrainian aliases,
 and both a withheld book and a withheld span within an admitted book.
 
-The run writes sample catalogs and queries under `$DATA_DIR/stage-2/<run-id>/passages/`. The
+The run writes sample catalogs and queries under `$DATA_DIR/passages/<run-id>/`. The
 `report.json` checks top hits, exact anchors, scoped counts, filtered diagnostics, retained and
 edited identities, and byte equality after reorder and replay. It also checks reused partitions
 against a clean rebuild and narrows a previously broader catalog to verify admission during reuse.

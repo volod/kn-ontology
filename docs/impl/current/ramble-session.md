@@ -1,7 +1,7 @@
 # Ramble Session pilot
 
 Run `make prototype-ramble-session-space RUN_ID=<run-id>` with a new or empty output directory.
-The pilot writes JSON and Markdown maps under `$DATA_DIR/stage-2/<run-id>/ramble/`. It uses
+The pilot writes JSON and Markdown maps under `$DATA_DIR/ramble/<run-id>/`. It uses
 producer-supplied turns and review decisions from two synthetic sessions. Ramble Session owns
 the native transcript format, recording, transcription, extraction, and operator workflow.
 

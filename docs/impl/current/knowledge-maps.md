@@ -88,7 +88,7 @@ time. Queries without a lexical seed return the lexical hits. The
 from 32 admitted synthetic sources. It freezes the configuration, scoped catalog and topic map
 digests, and the query split with required reference IDs before searching. The run writes these
 inputs, aggregate metrics, ranked citations, and paired query timings under
-`$DATA_DIR/stage-2/<run-id>/retrieval-eval/`. Supply a new or empty output directory.
+`$DATA_DIR/retrieval-eval/<run-id>/`. Supply a new or empty output directory.
 
 Expansion met the adoption rule on six held-out questions. It lifted macro recall@10 from
 77.8% to 91.7% and returned every required span for five questions, up from four. Two multi-hop
@@ -108,6 +108,6 @@ closing edge changes review state, narrower audience input, and passage partitio
 checks that each citation opens the original span and that the review view preserves uncertainty.
 
 The command writes JSON and Markdown per view, sample queries, and `report.json` under
-`$DATA_DIR/stage-2/<run-id>/maps/`. Use a new or empty output directory. The
+`$DATA_DIR/maps/<run-id>/`. Use a new or empty output directory. The
 [task record](../records/0012-corpus-index-and-maps-stage-2-project-knowledge-maps.md) holds the
 acceptance evidence.

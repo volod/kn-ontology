@@ -185,7 +185,7 @@ has the review state or diagnostic code it must produce, and the fixtures list t
 conflicts and leads.
 
 `make validate-domain-profiles RUN_ID=<run-id>` publishes the planted session, scene, and plan
-sources under `$DATA_DIR/stage-2/<run-id>/profiles/store`. For each profile it writes
+sources under `$DATA_DIR/profiles/<run-id>/store`. For each profile it writes
 `profile.json`, `statements.json`, `diagnostics.json`, and the `review/` log to
 `<namespace>/`. `report.json` covers each profile:
 

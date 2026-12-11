@@ -10,6 +10,7 @@ from pathlib import Path
 from time import perf_counter_ns
 
 from kn_ontology.contracts.catalog import json_bytes
+from kn_ontology.devtools import runner
 from kn_ontology.devtools.retrieval_eval.fixture import Fixture, Question, build_fixture
 from kn_ontology.devtools.retrieval_eval.metrics import Comparison, decision, score, summarize
 from kn_ontology.devtools.retrieval_eval.protocol import PROTOCOL, TIMED_ROUNDS, WARMUP_ROUNDS
@@ -96,8 +97,7 @@ def _compare(fixture: Fixture, expansion: ReviewedExpansion) -> dict[str, tuple[
 
 
 def run(out: Path, *, reverse: bool = False) -> dict[str, object]:
-    if out.exists() and any(out.iterdir()):
-        raise ValueError(f"Output folder is not empty: {out}")
+    runner.require_empty(out)
     out.mkdir(parents=True, exist_ok=True)
     started = perf_counter_ns()
     fixture = build_fixture(out / "store", reverse=reverse)
@@ -125,7 +125,7 @@ def run(out: Path, *, reverse: bool = False) -> dict[str, object]:
         "decision": "adopt-opt-in" if all(gates.values()) else "retain-lexical",
         "gates": gates,
         "snapshot_id": config["snapshot_id"],
-        "passages": sum(len(part.passages) for part in index.catalog.partitions),
+        "passages": len(index.catalog.passages()),
         "sources": len(index.catalog.partitions),
         "environment": {
             "python": platform.python_version(),
@@ -140,24 +140,24 @@ def run(out: Path, *, reverse: bool = False) -> dict[str, object]:
         "splits": summaries,
     }
     (out / "paired-results.json").write_bytes(json_bytes(paired))
-    (out / "report.json").write_bytes(json_bytes(result))
+    runner.write_report(out, result)
+    LOGGER.info("Decision: %s", result["decision"])
     return result
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, required=True, help="new or empty output folder")
+def _reverse_option(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--reverse", action="store_true", help="publish sources in reverse order")
-    args = parser.parse_args()
-    try:
-        report = run(args.out, reverse=args.reverse)
-    except (OSError, ValueError) as error:
-        LOGGER.error("%s", error)
-        return 1
-    LOGGER.info("%s. Wrote %s", report["decision"], args.out / "report.json")
-    return 0
+
+
+def main() -> int:
+    # Either decision completes the evaluation; the report records which one it reached.
+    return runner.main(
+        __doc__,
+        lambda args: run(args.out, reverse=args.reverse),
+        _reverse_option,
+        succeeded=lambda report: "decision" in report,
+    )
 
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO, format="%(message)s")
-    raise SystemExit(main())
+    runner.entrypoint(main)

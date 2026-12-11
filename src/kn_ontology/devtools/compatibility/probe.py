@@ -1,4 +1,4 @@
-"""Capture the public surface, default catalog, and planted outputs of the installed library.
+"""Capture the public surface, catalogs, and planted outputs of the installed library.
 
 The probe modules import only the standard library, product modules, and each other, so they also
 capture a released install. In an environment that holds only that release and its runtime
@@ -19,7 +19,7 @@ from pathlib import Path
 from kn_ontology.metadata import project_info
 
 # Relative imports let a release install load these modules from a checkout as `compatibility`.
-from .outputs import canonical_bytes, catalog, outputs
+from .outputs import canonical_bytes, catalog, extensions, outputs
 from .surface import surface
 
 LAUNCHER = (
@@ -35,6 +35,7 @@ def capture() -> dict[str, object]:
         "identity": {"version": info.version, "python": sys.version.split()[0]},
         "surface": surface(),
         "catalog": catalog(),
+        "extensions": extensions(),
         "outputs": outputs(),
     }
     loaded: dict[str, object] = json.loads(canonical_bytes(found))

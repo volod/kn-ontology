@@ -21,7 +21,15 @@ from kn_ontology.contracts.corpus_graph import (
     CORPUS_GRAPH_SCHEMA_ID,
     CorpusKnowledgeGraph,
 )
-from kn_ontology.contracts.coverage import CoverageProfile, CoverageReport, CoverageReview
+from kn_ontology.contracts.coverage import (
+    COVERAGE_PROFILE_SCHEMA_ID,
+    COVERAGE_REPORT_SCHEMA_ID,
+    COVERAGE_REVIEW_SCHEMA_ID,
+    COVERAGE_SCHEMA_VERSION,
+    CoverageProfile,
+    CoverageReport,
+    CoverageReview,
+)
 from kn_ontology.contracts.graph import (
     GRAPH_SCHEMA_ID,
     GRAPH_SCHEMA_VERSION,
@@ -147,17 +155,22 @@ EXTENSION_FAMILIES: tuple[ContractFamily, ...] = (
         KNOWLEDGE_MAP_SCHEMA_VERSION,
     ),
     ContractFamily(
-        "kn-ontology.coverage-profile", "Scoped coverage expectations.", CoverageProfile
+        COVERAGE_PROFILE_SCHEMA_ID,
+        "Scoped coverage expectations.",
+        CoverageProfile,
+        COVERAGE_SCHEMA_VERSION,
     ),
     ContractFamily(
-        "kn-ontology.coverage-report",
+        COVERAGE_REPORT_SCHEMA_ID,
         "Evidence and findings for one coverage evaluation.",
         CoverageReport,
+        COVERAGE_SCHEMA_VERSION,
     ),
     ContractFamily(
-        "kn-ontology.coverage-review",
+        COVERAGE_REVIEW_SCHEMA_ID,
         "Adjudication pinned to an original coverage finding.",
         CoverageReview,
+        COVERAGE_SCHEMA_VERSION,
     ),
 )
 

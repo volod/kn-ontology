@@ -1,7 +1,6 @@
 """Replay an offline ss-video archive into verified observations and a statement audit."""
 
 import argparse
-import logging
 from dataclasses import asdict
 from pathlib import Path
 
@@ -17,6 +16,7 @@ from kn_ontology.contracts.anchors import (
 from kn_ontology.contracts.catalog import json_bytes
 from kn_ontology.contracts.snapshot import ProvenanceEntry
 from kn_ontology.contracts.statement_set import StatementSet
+from kn_ontology.devtools import runner
 from kn_ontology.devtools.ss_video.archive import (
     COLLECTION,
     PRODUCER_COMMIT,
@@ -33,7 +33,6 @@ from kn_ontology.devtools.ss_video.project import (
 from kn_ontology.profiles.build import accepted_statements, statement_set_bytes
 from kn_ontology.snapshot.publish import LocalSnapshotPublisher
 
-LOGGER = logging.getLogger(__name__)
 _VERIFIED_ROWS = TypeAdapter(tuple[VerifiedObservation, ...])
 _CONTROLS = {
     "missing-timebase": "missing-timebase",
@@ -135,8 +134,7 @@ def _controls(
 def run(out: Path, input_dir: Path, *, fixture: bool = False) -> dict[str, object]:
     if out.resolve().is_relative_to(input_dir.resolve()):
         raise ValueError("output folder must be outside the source archive")
-    if out.exists() and any(out.iterdir()):
-        raise ValueError(f"Output folder is not empty: {out}")
+    runner.require_empty(out)
     archive = read_archive(input_dir, encoded_clip=fixture)
     _save_archive(out / "archive", archive)
     store = LocalSnapshotPublisher(out / "store")
@@ -190,7 +188,7 @@ def run(out: Path, input_dir: Path, *, fixture: bool = False) -> dict[str, objec
             row.model_dump(mode="json") for row in result.statements.diagnostics
         ],
     }
-    (out / "report.json").write_bytes(json_bytes(report))
+    runner.write_report(out, report)
     return report
 
 
@@ -200,22 +198,19 @@ def _intact(archive: Archive, copied: Archive, store: LocalSnapshotPublisher) ->
     )
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", required=True, type=Path, help="new or empty output folder")
+def _input_options(parser: argparse.ArgumentParser) -> None:
     inputs = parser.add_mutually_exclusive_group(required=True)
     inputs.add_argument("--archive", type=Path, help="producer archive with a raw clip.mp4")
     inputs.add_argument("--fixture", type=Path, help="synthetic fixture with an ASCII-encoded clip")
-    args = parser.parse_args()
-    try:
-        result = run(args.out, args.fixture or args.archive, fixture=args.fixture is not None)
-    except (ValueError, OSError) as error:
-        LOGGER.error("%s", error)
-        return 1
-    LOGGER.info("Wrote %s", args.out / "report.json")
-    return 0 if result["passed"] else 1
+
+
+def main() -> int:
+    return runner.main(
+        __doc__,
+        lambda args: run(args.out, args.fixture or args.archive, fixture=args.fixture is not None),
+        _input_options,
+    )
 
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO, format="%(message)s")
-    raise SystemExit(main())
+    runner.entrypoint(main)

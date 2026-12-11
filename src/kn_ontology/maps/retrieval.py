@@ -39,9 +39,7 @@ class ReviewedExpansion:
     def __init__(self, projection: MapProjection) -> None:
         self._index = projection.index
         self._topic = projection.topic
-        passages = {
-            row.passage_id: row for part in self._index.catalog.partitions for row in part.passages
-        }
+        passages = {row.passage_id: row for row in self._index.catalog.passages()}
         self._refs = {key: reference_id(row.reference) for key, row in passages.items()}
         self._evidence = {
             row.reference_id: passages[row.passage_id] for row in self._topic.evidence

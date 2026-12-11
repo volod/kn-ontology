@@ -1,7 +1,7 @@
 # fl-op plan revision pilot
 
 Run `make pilot-fl-op-plan-revisions RUN_ID=<run-id>` with a new or empty output directory.
-The run writes to `$DATA_DIR/stage-2/<run-id>/fl-op/`. The synthetic construction fixture
+The run writes to `$DATA_DIR/fl-op/<run-id>/`. The synthetic construction fixture
 uses two immutable plan revisions and their canonical snapshots, authored with the pinned
 [fl-op canonical models](https://github.com/volod/fl-op/tree/1f452ecaeded92c6bbbd4a86de9ded1ea7444e60/src/fl_op/canonical).
 

@@ -91,12 +91,13 @@ two planted publications as inputs. It includes each passage as UTF-8 Markdown u
 `testing.planted_revised_source()`, the primary source with one sentence appended.
 
 `make replay-source-snapshots RUN_ID=<run-id>` publishes six steps under
-`$DATA_DIR/stage-2/<run-id>/snapshots/store`. The steps are a complete initial build, a partial
+`$DATA_DIR/snapshots/<run-id>/store`. The steps are a complete initial build, a partial
 edit, a citation-only change, a complete build without one source, its return, and an explicit
 withdrawal. The run then publishes the same steps into `replay/` with sources and artifacts in
 reverse order. `report.json` lists each step's changes and records whether the two stores hold
 identical manifest bytes. It also records whether the first revision's passage is still
-readable. The run fails on an output folder that is not empty.
+readable, and `passed` combines both checks. The run fails on an output folder that is not
+empty.
 
 ## Verification
 

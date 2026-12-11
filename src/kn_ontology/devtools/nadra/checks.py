@@ -45,9 +45,7 @@ class View:
         )
 
     def resolver(self, store: LocalSnapshotPublisher) -> EvidenceResolver:
-        keys = {
-            reference_id(row.reference) for part in self.catalog.partitions for row in part.passages
-        }
+        keys = {reference_id(row.reference) for row in self.catalog.passages()}
         return EvidenceResolver(
             [self.snapshot], store, {"text": TextResolver()}, lambda ref: reference_id(ref) in keys
         )
@@ -57,11 +55,7 @@ def exact_citations(view: View, store: LocalSnapshotPublisher) -> bool:
     resolver = view.resolver(store)
     expected = {(doc.source_id, key): text for doc in UPDATED for _, key, text in doc.passages}
     titles = {doc.source_id: doc.citation for doc in UPDATED}
-    passages = {
-        reference_id(row.reference): row
-        for part in view.catalog.partitions
-        for row in part.passages
-    }
+    passages = {reference_id(row.reference): row for row in view.catalog.passages()}
     if not all(
         _opens_original(resolver, row, expected[span_key(row)]) for row in passages.values()
     ):

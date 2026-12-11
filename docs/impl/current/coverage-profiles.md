@@ -71,7 +71,7 @@ The opt-in schema families are
 
 `make evaluate-coverage-profiles RUN_ID=<run-id>` writes the profile, original and updated
 reports, incomplete-input controls, adjudication, and result summary under
-`$DATA_DIR/stage-2/<run-id>/coverage/`. Use a new or empty output directory.
+`$DATA_DIR/coverage/<run-id>/`. Use a new or empty output directory.
 The fixture uses ten labeled expectations. New verification evidence closes one calibration
 gap, and the original reviewer decision still cites the original snapshot. A declared partial
 scope and an unreadable source both yield unknown input for that gap. The review queue contained

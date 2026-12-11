@@ -1,7 +1,5 @@
 """Replay the Nadra mixed-corpus pilot and write its scoped views and measurements."""
 
-import argparse
-import logging
 from dataclasses import asdict
 from pathlib import Path
 
@@ -13,6 +11,7 @@ from kn_ontology.contracts.snapshot import SourceSnapshot
 from kn_ontology.contracts.statement_set import StatementSet
 from kn_ontology.coverage.evaluate import evaluate_coverage
 from kn_ontology.coverage.review import adjudicate, compare_coverage
+from kn_ontology.devtools import runner
 from kn_ontology.devtools.nadra.benchmark import measure
 from kn_ontology.devtools.nadra.cases import GAP, PROFILE, SCOPE, protocol
 from kn_ontology.devtools.nadra.checks import (
@@ -39,8 +38,6 @@ from kn_ontology.maps.project import project_knowledge_maps
 from kn_ontology.maps.render import map_json, map_markdown
 from kn_ontology.passages.build import build_passage_catalog, catalog_bytes
 from kn_ontology.snapshot.publish import LocalSnapshotPublisher
-
-LOGGER = logging.getLogger(__name__)
 
 
 def _view(snapshot: SourceSnapshot, catalog: PassageCatalog, record: StatementSet) -> View:
@@ -89,8 +86,7 @@ def _write_view(folder: Path, view: View, spans: tuple[SourcePassages, ...]) -> 
 
 
 def run(out: Path) -> dict[str, object]:
-    if out.exists() and any(out.iterdir()):
-        raise ValueError(f"Output folder is not empty: {out}")
+    runner.require_empty(out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "protocol.json").write_bytes(json_bytes(protocol()))
     (out / "domain.json").write_bytes(json_bytes(DOMAIN.model_dump(mode="json")))
@@ -160,23 +156,13 @@ def run(out: Path) -> dict[str, object]:
         "changes": [asdict(row) for row in compare_coverage(initial.coverage, updated.coverage)],
         "snapshots": {name: view.snapshot.snapshot_id for name, (view, _) in views.items()},
     }
-    (out / "report.json").write_bytes(json_bytes(report))
+    runner.write_report(out, report)
     return report
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, required=True, help="new or empty output folder")
-    args = parser.parse_args()
-    try:
-        report = run(args.out)
-    except (OSError, ValueError) as error:
-        LOGGER.error("%s", error)
-        return 1
-    LOGGER.info("Wrote %s", args.out / "report.json")
-    return 0 if report["passed"] else 1
+    return runner.main(__doc__, lambda args: run(args.out))
 
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO, format="%(message)s")
-    raise SystemExit(main())
+    runner.entrypoint(main)

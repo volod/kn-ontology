@@ -1,7 +1,7 @@
 # Nadra books and texts pilot
 
 Run `make pilot-nadra-books-and-texts RUN_ID=<run-id>` with a new or empty output directory.
-The offline pilot writes to `$DATA_DIR/stage-2/<run-id>/nadra/`. It starts with 11 admitted
+The offline pilot writes to `$DATA_DIR/nadra/<run-id>/`. It starts with 11 admitted
 passages from two synthetic book publications and one plain-text field note. One new plain-text
 test log brings the corpus to four sources and 12 passages.
 

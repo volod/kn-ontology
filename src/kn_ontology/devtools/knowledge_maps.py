@@ -1,7 +1,5 @@
 """Run the planted knowledge map projections and save reproducible acceptance artifacts."""
 
-import argparse
-import logging
 from pathlib import Path
 
 from pydantic import TypeAdapter
@@ -11,6 +9,7 @@ from kn_ontology.anchors.selectors import TextResolver
 from kn_ontology.contracts.anchors import EvidenceAnchor, TextEvidence, reference_id
 from kn_ontology.contracts.catalog import json_bytes
 from kn_ontology.contracts.knowledge_map import KnowledgeMap, node_id
+from kn_ontology.devtools import runner
 from kn_ontology.maps.neighborhood import neighborhood
 from kn_ontology.maps.project import MapProjection, project_knowledge_maps
 from kn_ontology.maps.render import map_json, map_markdown
@@ -37,7 +36,6 @@ from kn_ontology.testing.passages import (
     WITHHELD_TOKEN,
 )
 
-LOGGER = logging.getLogger(__name__)
 RESULT_SCHEMA = TypeAdapter(dict[str, PassageSearchResult])
 
 
@@ -69,11 +67,7 @@ def _anchors_match(projection: MapProjection, fixture: MapFixture) -> bool:
     resolver = EvidenceResolver(
         fixture.publisher.history(), fixture.publisher, {"text": TextResolver()}, lambda _: True
     )
-    passages = {
-        row.passage_id: row
-        for partition in fixture.catalog.partitions
-        for row in partition.passages
-    }
+    passages = {row.passage_id: row for row in fixture.catalog.passages()}
     cited = []
     for row in projection.source.evidence:
         answer = resolver.resolve(row.reference)
@@ -173,6 +167,7 @@ def _withheld_absent(projection: MapProjection, clean: MapProjection, wide: MapP
 
 
 def run(out: Path) -> dict[str, object]:
+    runner.require_empty(out)
     fixture = planted_maps(out / "store")
     replay = planted_maps(out / "replay-store", reverse=True)
     record = fixture.record()
@@ -228,22 +223,13 @@ def run(out: Path) -> dict[str, object]:
         "snapshot_id": fixture.snapshot.snapshot_id,
         "checks": checks,
     }
-    (out / "report.json").write_bytes(json_bytes(report))
+    runner.write_report(out, report)
     return report
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, required=True, help="new folder for stores and reports")
-    out = parser.parse_args().out
-    if out.exists() and any(out.iterdir()):
-        LOGGER.error("Output folder is not empty: %s", out)
-        return 1
-    report = run(out)
-    LOGGER.info("Wrote %s", out / "report.json")
-    return 0 if report["passed"] else 1
+    return runner.main(__doc__, lambda args: run(args.out))
 
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO, format="%(message)s")
-    raise SystemExit(main())
+    runner.entrypoint(main)

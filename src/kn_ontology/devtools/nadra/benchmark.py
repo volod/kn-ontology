@@ -7,22 +7,13 @@ from time import perf_counter_ns
 
 from kn_ontology.anchors.resolve import ArtifactReader
 from kn_ontology.contracts.passages import PassageCatalog, SourcePassages
-from kn_ontology.contracts.snapshot import SourceRevision, SourceSnapshot
+from kn_ontology.contracts.snapshot import SourceSnapshot
 from kn_ontology.devtools.nadra.cases import QUESTIONS, TRIAGE
+from kn_ontology.devtools.passage_index import ReadTracker
 from kn_ontology.passages.build import build_passage_catalog, catalog_bytes
 from kn_ontology.passages.search import PassageIndex
 
 ROUNDS = 7
-
-
-class CountedReader:
-    def __init__(self, reader: ArtifactReader) -> None:
-        self.reader = reader
-        self.reads: list[tuple[str, str]] = []
-
-    def artifact(self, revision: SourceRevision, path: str) -> bytes:
-        self.reads.append((revision.source_id, path))
-        return self.reader.artifact(revision, path)
 
 
 def _timing(build: Callable[[], PassageIndex]) -> int:
@@ -60,7 +51,7 @@ def measure(
             )
         )
 
-    full_reader, reuse_reader = CountedReader(reader), CountedReader(reader)
+    full_reader, reuse_reader = ReadTracker(reader), ReadTracker(reader)
     full, updated = build(full_reader, None), build(reuse_reader, prior)
     builds = {
         "full": lambda: build(reader, None),
@@ -77,9 +68,7 @@ def measure(
         "scope_passages": sum(len(row.passages) for row in scope),
         "rebuilt_sources": sorted({source for source, _ in reuse_reader.reads}),
         "indexed_utf8_span_bytes": sum(
-            len(row.text.encode("utf-8"))
-            for part in updated.catalog.partitions
-            for row in part.passages
+            len(row.text.encode("utf-8")) for row in updated.catalog.passages()
         ),
         "measurement": (
             "Catalog and lexical index build on already published sources with warm file cache. "
@@ -98,7 +87,7 @@ def measure(
 
 
 def _results(
-    samples: list[int], build: Callable[[], PassageIndex], reader: CountedReader
+    samples: list[int], build: Callable[[], PassageIndex], reader: ReadTracker
 ) -> dict[str, object]:
     return {
         "elapsed_samples_ns": samples,

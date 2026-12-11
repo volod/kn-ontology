@@ -1,7 +1,7 @@
 # ss-video observation pilot
 
 Run `make pilot-ss-video-observations RUN_ID=<run-id>` with a new or empty output directory.
-The pilot writes to `$DATA_DIR/stage-2/<run-id>/ss-video/`. It uses a three-second synthetic
+The pilot writes to `$DATA_DIR/ss-video/<run-id>/`. It uses a three-second synthetic
 clip of a tile entering a tray and a post-verifier archive built from the pinned
 [ss-video analysis4d schemas](https://github.com/volod/ss-video/blob/703e3c943dbc960a16cbc859680172c5a7ba5255/src/selfsuvis/pipeline/analysis4d/schemas.py).
 

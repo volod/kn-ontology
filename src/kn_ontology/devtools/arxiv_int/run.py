@@ -2,13 +2,13 @@
 
 import argparse
 import hashlib
-import logging
 from pathlib import Path
 
 from pydantic import JsonValue
 
 from kn_ontology.contracts.catalog import json_bytes
 from kn_ontology.contracts.passages import PassageCatalog
+from kn_ontology.devtools import runner
 from kn_ontology.devtools.arxiv_int.claims import CLAIMS, PROFILE, anchored_statements
 from kn_ontology.devtools.arxiv_int.compare import Context, canonical, citations, spans
 from kn_ontology.devtools.arxiv_int.gaps import selector_gaps
@@ -25,7 +25,6 @@ from kn_ontology.passages.build import catalog_bytes
 from kn_ontology.profiles.build import statement_set_bytes
 from kn_ontology.snapshot.build import snapshot_bytes
 
-LOGGER = logging.getLogger(__name__)
 Row = dict[str, JsonValue]
 
 
@@ -129,8 +128,7 @@ def _native_digests(archive: Archive) -> set[str]:
 def run(out: Path, archive_dir: Path) -> Row:
     if out.resolve().is_relative_to(archive_dir.resolve()):
         raise ValueError("output folder must be outside the producer archive")
-    if out.exists() and any(out.iterdir()):
-        raise ValueError(f"Output folder is not empty: {out}")
+    runner.require_empty(out)
     archive = read_archive(archive_dir)
     trial = _outputs(archive)
     trial.add("replay_identical", _outputs(read_archive(archive_dir)).files == trial.files)
@@ -154,26 +152,19 @@ def run(out: Path, archive_dir: Path) -> Row:
         target = out / path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
-    (out / "report.json").write_bytes(json_bytes(report))
+    runner.write_report(out, report)
     return report
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+def _archive_option(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--archive", type=Path, required=True, help="directory holding archive.json"
     )
-    parser.add_argument("--out", type=Path, required=True, help="new or empty output folder")
-    args = parser.parse_args()
-    try:
-        report = run(args.out, args.archive)
-    except (OSError, ValueError) as error:
-        LOGGER.error("%s", error)
-        return 1
-    LOGGER.info("Wrote %s", args.out / "report.json")
-    return 0 if report["passed"] else 1
+
+
+def main() -> int:
+    return runner.main(__doc__, lambda args: run(args.out, args.archive), _archive_option)
 
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO, format="%(message)s")
-    raise SystemExit(main())
+    runner.entrypoint(main)

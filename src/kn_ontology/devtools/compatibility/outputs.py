@@ -15,7 +15,7 @@ from typing import Any
 
 from kn_ontology.candidates.config import CandidateConfig
 from kn_ontology.candidates.extract import collect_candidates
-from kn_ontology.contracts.catalog import FAMILIES, schema_exports
+from kn_ontology.contracts.catalog import EXTENSION_FAMILIES, FAMILIES, schema_exports
 from kn_ontology.contracts.corpus_graph import CorpusBook
 from kn_ontology.contracts.taxonomy import MappingDecision
 from kn_ontology.corpus.graph import (
@@ -64,6 +64,22 @@ def catalog() -> dict[str, object]:
     ]
     exports = {path: digest(payload) for path, payload in schema_exports().items()}
     return {"families": families, "default_exports": exports}
+
+
+def extensions() -> dict[str, object]:
+    """Each opt-in family by schema ID, and the digest of each schema it exports."""
+    families = {
+        row.schema_id: {
+            "version": row.version,
+            "description": row.description,
+            "model": f"{row.model.__module__}.{row.model.__qualname__}",
+        }
+        for row in EXTENSION_FAMILIES
+    }
+    exports = {
+        path: digest(payload) for path, payload in schema_exports(EXTENSION_FAMILIES).items()
+    }
+    return {"families": families, "exports": exports}
 
 
 def outputs() -> dict[str, object]:

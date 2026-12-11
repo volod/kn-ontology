@@ -1,9 +1,10 @@
 """Compare a library capture to a release baseline.
 
 Additions pass: a new module, name, member, keyword parameter with a default, enum member, or
-literal value, and a new output that the baseline does not hold. Every other difference is a
-finding: a removed or retyped name, a narrowed call, a changed constant, a changed default
-catalog or schema digest, and a changed concept ID, evidence locator, or output digest.
+literal value, a new extension family, and a new output that the baseline does not hold. Every
+other difference is a finding: a removed or retyped name, a narrowed call, a changed constant, a
+changed default catalog, a changed schema digest, and a changed concept ID, evidence locator, or
+output digest.
 """
 
 from collections.abc import Iterator, Mapping
@@ -12,10 +13,8 @@ from typing import cast
 
 from kn_ontology.devtools.compatibility.outputs import digest
 
-# Identity constants that name the installed release rather than what it produces.
-RELEASE_IDENTITY = frozenset({"kn_ontology.contracts.KN_ONTOLOGY_VERSION"})
 # Compared capture sections; `identity` only names the install that produced a capture.
-SECTIONS = ("surface", "catalog", "outputs")
+SECTIONS = ("surface", "catalog", "extensions", "outputs")
 POSITIONAL = ("POSITIONAL_ONLY", "POSITIONAL_OR_KEYWORD")
 VARIADIC = ("VAR_POSITIONAL", "VAR_KEYWORD")
 # A parameter may widen to one a caller can pass either way.
@@ -36,7 +35,7 @@ def compare(release: Capture, current: Capture) -> list[str]:
     ]
     if "surface" in release and "surface" in current:
         findings.extend(_surface(_table(release, "surface"), _table(current, "surface")))
-    for name, exact in (("catalog", True), ("outputs", False)):
+    for name, exact in (("catalog", True), ("extensions", False), ("outputs", False)):
         if name in release and name in current:
             findings.extend(_differences(name, release[name], current[name], exact=exact))
     return findings
@@ -44,7 +43,9 @@ def compare(release: Capture, current: Capture) -> list[str]:
 
 def schema_file_findings(release: Capture, schema_root: Path) -> list[str]:
     """Each released schema file that is missing or no longer has its release bytes."""
-    exports = cast(Mapping[str, str], _table(release, "catalog")["default_exports"])
+    exports = dict(cast(Mapping[str, str], _table(release, "catalog")["default_exports"]))
+    if "extensions" in release:
+        exports.update(cast(Mapping[str, str], _table(release, "extensions")["exports"]))
     findings = []
     for relative, expected in sorted(exports.items()):
         path = schema_root / relative
@@ -105,7 +106,7 @@ def _member(place: str, old: Mapping[str, object], new: Mapping[str, object]) ->
         if name in now and now[name] != value:
             yield f"{place}.{name}: enum value {value!r} became {now[name]!r}"
     yield from _kept(place, "enum member", list(values), list(now))
-    if "value" in old and place not in RELEASE_IDENTITY and old["value"] != new.get("value"):
+    if "value" in old and old["value"] != new.get("value"):
         yield f"{place}: {_short(old['value'])} -> {_short(new.get('value'))}"
 
 

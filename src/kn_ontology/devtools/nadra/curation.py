@@ -51,11 +51,7 @@ DOMAIN = DomainProfile(
 
 
 def statement_set(catalog: PassageCatalog) -> StatementSet:
-    refs = {
-        (part.source_id, row.key): row.reference
-        for part in catalog.partitions
-        for row in part.passages
-    }
+    refs = {(row.reference.source_id, row.key): row.reference for row in catalog.passages()}
     objects = [
         producer_object(key, "concept", label, [refs[span]])
         for key, label, span in (

@@ -1,7 +1,6 @@
 """Replay pinned fl-op plans and export a read-only, portable evidence explanation."""
 
 import argparse
-import logging
 from dataclasses import asdict
 from pathlib import Path
 from typing import Literal
@@ -23,6 +22,7 @@ from kn_ontology.contracts.statements import (
     TimeInterval,
     make_statement,
 )
+from kn_ontology.devtools import runner
 from kn_ontology.devtools.fl_op.archive import (
     BINDING,
     COLLECTION,
@@ -38,8 +38,6 @@ from kn_ontology.devtools.fl_op.claims import VOLUME_METRIC
 from kn_ontology.devtools.fl_op.project import PROFILE, Projection, ScopedObject, project, resolver
 from kn_ontology.profiles.build import build_statement_set
 from kn_ontology.snapshot.publish import LocalSnapshotPublisher
-
-LOGGER = logging.getLogger(__name__)
 
 
 class RevisionExplanation(StrictRow):
@@ -187,8 +185,7 @@ def _diagnostics(
 def run(out: Path, input_dir: Path) -> dict[str, object]:
     if out.resolve().is_relative_to(input_dir.resolve()):
         raise ValueError("output folder must be outside the producer archive")
-    if out.exists() and any(out.iterdir()):
-        raise ValueError(f"Output folder is not empty: {out}")
+    runner.require_empty(out)
     archive = read_archive(input_dir)
     out.mkdir(parents=True, exist_ok=True)
     copied = out / "archive"
@@ -228,26 +225,19 @@ def run(out: Path, input_dir: Path) -> dict[str, object]:
         "statement_counts": [len(row.statements) for row in explanation.revisions],
         "producer_commit": PRODUCER_COMMIT,
     }
-    (out / "report.json").write_bytes(json_bytes(report))
+    runner.write_report(out, report)
     return report
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+def _archive_option(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--archive", type=Path, required=True, help="directory holding archive.json"
     )
-    parser.add_argument("--out", type=Path, required=True, help="new or empty output folder")
-    args = parser.parse_args()
-    try:
-        report = run(args.out, args.archive)
-    except (OSError, ValueError) as error:
-        LOGGER.error("%s", error)
-        return 1
-    LOGGER.info("Wrote %s", args.out / "report.json")
-    return 0 if report["passed"] else 1
+
+
+def main() -> int:
+    return runner.main(__doc__, lambda args: run(args.out, args.archive), _archive_option)
 
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO, format="%(message)s")
-    raise SystemExit(main())
+    runner.entrypoint(main)

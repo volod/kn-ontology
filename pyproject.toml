@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kn-ontology"
-version = "0.1.0"
+version = "2.0.0"
 description = "Typed Python library for building evidence-grounded ontologies and knowledge graphs from source text, with SKOS taxonomy alignment and cross-source concept linking."
 readme = "README.md"
 requires-python = ">=3.12"

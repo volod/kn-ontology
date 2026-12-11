@@ -103,7 +103,7 @@ def evaluate_coverage(
     evidence = CoverageEvidence(
         admitted,
         PassageIndex(catalog),
-        sum(len(part.passages) for part in catalog.partitions),
+        len(catalog.passages()),
         domain,
         claims,
         conflicts,

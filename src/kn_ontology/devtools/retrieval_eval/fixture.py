@@ -231,8 +231,8 @@ def build_fixture(root: Path, *, reverse: bool = False) -> Fixture:
     )
     if wide.diagnostics or catalog.diagnostics:
         raise ValueError("Benchmark corpus contains unreadable or missing passages")
-    passages = {(part.source_id, row.key): row for part in wide.partitions for row in part.passages}
-    admitted = {reference_id(row.reference) for part in catalog.partitions for row in part.passages}
+    passages = {(row.reference.source_id, row.key): row for row in wide.passages()}
+    admitted = {reference_id(row.reference) for row in catalog.passages()}
     questions = _questions(passages, admitted)
     resolver = EvidenceResolver(
         [snapshot], store, {"text": TextResolver()}, lambda ref: reference_id(ref) in admitted

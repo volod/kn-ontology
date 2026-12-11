@@ -1,11 +1,11 @@
 """Publish the Ramble Session pilot and its topic, project, time, and status views."""
 
 import argparse
-import logging
 from pathlib import Path
 
 from kn_ontology.contracts.anchors import reference_id
 from kn_ontology.contracts.catalog import json_bytes
+from kn_ontology.devtools import runner
 from kn_ontology.devtools.ramble_checks import PilotChecks, Views, maps
 from kn_ontology.maps.project import project_knowledge_maps
 from kn_ontology.maps.render import map_json, map_markdown
@@ -14,8 +14,6 @@ from kn_ontology.profiles.build import StatementReport
 from kn_ontology.profiles.validate import payload_target
 from kn_ontology.testing.ramble_review import RambleReview, ramble_profile
 from kn_ontology.testing.ramble_transcripts import FIRST_DAY, LATER_DAY, build_transcripts
-
-LOGGER = logging.getLogger(__name__)
 
 
 def _views(review: RambleReview, record: StatementReport, *, reverse: bool) -> Views:
@@ -64,8 +62,7 @@ def _views(review: RambleReview, record: StatementReport, *, reverse: bool) -> V
 
 
 def run(out: Path, *, reverse: bool = False) -> dict[str, object]:
-    if out.exists() and any(out.iterdir()):
-        raise ValueError(f"Output folder is not empty: {out}")
+    runner.require_empty(out)
     fixture = build_transcripts(out / "store", reverse=reverse)
     profile, scheme = ramble_profile(out / "scheme")
     review = RambleReview(profile, scheme, fixture)
@@ -99,30 +96,23 @@ def run(out: Path, *, reverse: bool = False) -> dict[str, object]:
     report = {
         "passed": all(checks.values()),
         "checks": checks,
-        "admitted_turns": sum(len(part.passages) for part in fixture.catalog.partitions),
+        "admitted_turns": len(fixture.catalog.passages()),
         "snapshot_id": fixture.snapshot.snapshot_id,
         "renamed_snapshot_id": fixture.renamed_snapshot.snapshot_id,
         "timeline": {FIRST_DAY: "time-first", LATER_DAY: "project-alpha"},
         "input_diagnostics": [row.code for row in built.diagnostics],
     }
-    (out / "report.json").write_bytes(json_bytes(report))
+    runner.write_report(out, report)
     return report
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, required=True, help="new or empty output folder")
+def _reverse_option(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--reverse", action="store_true", help="replay reversed producer inputs")
-    args = parser.parse_args()
-    try:
-        report = run(args.out, reverse=args.reverse)
-    except (OSError, ValueError) as error:
-        LOGGER.error("%s", error)
-        return 1
-    LOGGER.info("Wrote %s", args.out / "report.json")
-    return 0 if report["passed"] else 1
+
+
+def main() -> int:
+    return runner.main(__doc__, lambda args: run(args.out, reverse=args.reverse), _reverse_option)
 
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO, format="%(message)s")
-    raise SystemExit(main())
+    runner.entrypoint(main)

@@ -16,6 +16,11 @@ from kn_ontology.contracts.snapshot import (
 from kn_ontology.contracts.statements import Qualifier, Value, instant
 from kn_ontology.contracts.taxonomy import SHA256_PATTERN
 
+COVERAGE_PROFILE_SCHEMA_ID: Literal["kn-ontology.coverage-profile"] = "kn-ontology.coverage-profile"
+COVERAGE_REPORT_SCHEMA_ID: Literal["kn-ontology.coverage-report"] = "kn-ontology.coverage-report"
+COVERAGE_REVIEW_SCHEMA_ID: Literal["kn-ontology.coverage-review"] = "kn-ontology.coverage-review"
+COVERAGE_SCHEMA_VERSION: Literal["1.0.0"] = "1.0.0"
+
 type Name = Annotated[str, Field(pattern=NAME_PATTERN)]
 type ObjectID = Annotated[str, Field(pattern=LOGICAL_ID_PATTERN)]
 type NonEmpty = Annotated[str, Field(min_length=1)]
@@ -95,8 +100,8 @@ class Expectation(StrictRow):
 
 
 class CoverageProfile(ArtifactContract):
-    schema_id: Literal["kn-ontology.coverage-profile"] = "kn-ontology.coverage-profile"
-    schema_version: Literal["1.0.0"] = "1.0.0"
+    schema_id: Literal["kn-ontology.coverage-profile"] = COVERAGE_PROFILE_SCHEMA_ID
+    schema_version: Literal["1.0.0"] = COVERAGE_SCHEMA_VERSION
     namespace: Name
     version: str = Field(pattern=SEMANTIC_VERSION_PATTERN)
     domain: ProfileRef
@@ -149,8 +154,8 @@ class Finding(StrictRow):
 
 
 class CoverageReport(ArtifactContract):
-    schema_id: Literal["kn-ontology.coverage-report"] = "kn-ontology.coverage-report"
-    schema_version: Literal["1.0.0"] = "1.0.0"
+    schema_id: Literal["kn-ontology.coverage-report"] = COVERAGE_REPORT_SCHEMA_ID
+    schema_version: Literal["1.0.0"] = COVERAGE_SCHEMA_VERSION
     basis: CoverageBasis
     findings: tuple[Finding, ...] = Field(min_length=1)
 
@@ -168,8 +173,8 @@ def finding_id(basis: CoverageBasis, finding: Finding) -> str:
 
 
 class CoverageReview(ArtifactContract):
-    schema_id: Literal["kn-ontology.coverage-review"] = "kn-ontology.coverage-review"
-    schema_version: Literal["1.0.0"] = "1.0.0"
+    schema_id: Literal["kn-ontology.coverage-review"] = COVERAGE_REVIEW_SCHEMA_ID
+    schema_version: Literal["1.0.0"] = COVERAGE_SCHEMA_VERSION
     basis: CoverageBasis
     finding: Finding
     finding_id: str = Field(pattern=r"^cov-[0-9a-f]{64}$")

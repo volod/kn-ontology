@@ -1,7 +1,5 @@
 """Exercise the planted passage index and write the acceptance evidence under --out."""
 
-import argparse
-import logging
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -14,6 +12,7 @@ from kn_ontology.contracts.anchors import EvidenceAnchor, TextEvidence
 from kn_ontology.contracts.catalog import json_bytes
 from kn_ontology.contracts.passages import Passage, PassageCatalog, SourcePassages
 from kn_ontology.contracts.snapshot import SourceRevision, SourceSnapshot
+from kn_ontology.devtools import runner
 from kn_ontology.passages.build import build_passage_catalog, catalog_bytes
 from kn_ontology.passages.search import PassageIndex, PassageSearchResult
 from kn_ontology.snapshot.publish import LocalSnapshotPublisher
@@ -33,7 +32,6 @@ from kn_ontology.testing.passages import (
 )
 from kn_ontology.testing.snapshots import PLANTED_COLLECTION
 
-LOGGER = logging.getLogger(__name__)
 RESULT_SCHEMA = TypeAdapter(dict[str, PassageSearchResult])
 
 
@@ -77,11 +75,7 @@ def _build(corpus: _Corpus, reuse: PassageCatalog | None = None) -> PassageCatal
 
 
 def _passages(catalog: PassageCatalog) -> dict[tuple[str, str], Passage]:
-    return {
-        (partition.source_id, passage.key): passage
-        for partition in catalog.partitions
-        for passage in partition.passages
-    }
+    return {(row.reference.source_id, row.key): row for row in catalog.passages()}
 
 
 def _identities_match(initial: PassageCatalog, current: PassageCatalog) -> bool:
@@ -173,6 +167,7 @@ def _tighter_catalog(corpus: _Corpus) -> PassageCatalog:
 
 
 def run(out: Path) -> dict[str, object]:
+    runner.require_empty(out)
     corpus = _publish(out / "store")
     replay = _publish(out / "replay", reordered=True)
     clean = _build(corpus)
@@ -204,22 +199,13 @@ def run(out: Path) -> dict[str, object]:
     (out / "initial.json").write_bytes(catalog_bytes(corpus.initial))
     (out / "catalog.json").write_bytes(catalog_data)
     (out / "queries.json").write_bytes(result_data)
-    (out / "report.json").write_bytes(json_bytes(report))
+    runner.write_report(out, report)
     return report
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, required=True, help="new folder for stores and reports")
-    out = parser.parse_args().out
-    if out.exists() and any(out.iterdir()):
-        LOGGER.error("Output folder is not empty: %s", out)
-        return 1
-    report = run(out)
-    LOGGER.info("Wrote %s", out / "report.json")
-    return 0 if report["passed"] else 1
+    return runner.main(__doc__, lambda args: run(args.out))
 
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO, format="%(message)s")
-    raise SystemExit(main())
+    runner.entrypoint(main)

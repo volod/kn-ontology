@@ -23,7 +23,7 @@ Row = dict[str, JsonValue]
 
 
 def _passages(catalog: PassageCatalog) -> dict[str, Passage]:
-    return {row.key: row for partition in catalog.partitions for row in partition.passages}
+    return {row.key: row for row in catalog.passages()}
 
 
 def _slice(rendition: Rendition, key: str) -> str:
