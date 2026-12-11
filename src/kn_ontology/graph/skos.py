@@ -13,18 +13,24 @@ from kn_ontology.contracts.graph import (
     ReferenceConcept,
 )
 from kn_ontology.contracts.ontology import Concept
+from kn_ontology.port import source_citation
 
 _NS = "urn:book-ocr:ontology:"
 _PREFIXES = f"@prefix bocr: <{_NS}> .\n@prefix skos: <http://www.w3.org/2004/02/skos/core#> .\n"
-# Declared only when the scheme carries a redistribution class, so a run's own export is unchanged.
+# Declared only when the scheme carries a redistribution class or a source citation, so an export
+# without either is unchanged.
 _DCTERMS = "@prefix dcterms: <http://purl.org/dc/terms/> .\n"
 _ABSOLUTE_IRI = re.compile(r'^[A-Za-z][A-Za-z0-9+.-]*:[^\x00-\x20<>"{}|^\\\x60]*$')
 _NON_ASCII = re.compile(r"[^\x00-\x7e]")
 _NOTATIONS = frozenset({"acronym", "symbol", "unit"})
 
 
-def skos_turtle(graph: BookKnowledgeGraph) -> str:
-    """Serialize native terms, their relations, and links to reviewed reference concepts."""
+def skos_turtle(graph: BookKnowledgeGraph, *, citation: str | None = None) -> str:
+    """Serialize native terms, their relations, and links to reviewed reference concepts.
+
+    A producer's source ``citation`` names the source on the native scheme.
+    """
+    citation = source_citation(citation)
     root = f"{_NS}{graph.source_sha256}:"
     scheme = f"<{root}{graph.scheme.scheme_id}>"
     language = graph.scheme.language
@@ -34,6 +40,8 @@ def skos_turtle(graph: BookKnowledgeGraph) -> str:
     }
     if graph.licence is not None:
         triples.add((scheme, "dcterms:accessRights", _literal(graph.licence)))
+    if citation is not None:
+        triples.add((scheme, "dcterms:bibliographicCitation", _literal(citation)))
     terms: dict[str, str] = {}
     references: dict[str, str] = {}
     for node in graph.nodes:
@@ -47,7 +55,8 @@ def skos_turtle(graph: BookKnowledgeGraph) -> str:
             triples.update((subject, prop, obj) for prop, obj in _labels(node, language))
     for edge in graph.edges:
         triples.update(_relations(edge, terms, references))
-    prefixes = _PREFIXES + (_DCTERMS if graph.licence is not None else "")
+    dcterms = graph.licence is not None or citation is not None
+    prefixes = _PREFIXES + (_DCTERMS if dcterms else "")
     return prefixes + "\n" + "".join(f"{s} {p} {o} .\n" for s, p, o in sorted(triples))
 
 

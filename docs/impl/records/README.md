@@ -21,5 +21,6 @@ decision. A record can name a plan task by ID because plan headings disappear on
 | 0004 | `evaluate-linear-knowledge-ordering` | [0004-linear-knowledge-ordering-evaluate-linear-knowledge-ordering](0004-linear-knowledge-ordering-evaluate-linear-knowledge-ordering.md) |
 | 0005 | `publish-initial-release` | [0005-project-identity-publish-initial-release](0005-project-identity-publish-initial-release.md) |
 | 0006 | `stage-2-lock-release-compatibility` | [0006-release-compatibility-stage-2-lock-release-compatibility](0006-release-compatibility-stage-2-lock-release-compatibility.md) |
+| 0007 | `stage-2-carry-source-citations` | [0007-source-citation-stage-2-carry-source-citations](0007-source-citation-stage-2-carry-source-citations.md) |
 
-Next unused sequence is `0007`.
+Next unused sequence is `0008`.

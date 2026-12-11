@@ -76,6 +76,256 @@
         "relationships[0].evidence[0]": "pulse-body.md[73:105] statement page=1#passage note=pulse-body.md#passage",
         "relationships[1].evidence[0]": "pulse-body.md[106:143] statement page=1#passage note=pulse-body.md#passage"
       },
+      "findings": {
+        "core": {
+          "intact": [],
+          "renamed": [
+            [
+              "ontology-profile",
+              "concepts/pulse-probe.md",
+              "concept properties or evidence differ"
+            ],
+            [
+              "ontology-profile",
+              "concepts/sensor.md",
+              "concept properties or evidence differ"
+            ],
+            [
+              "ontology-profile",
+              "concepts/timing-module.md",
+              "concept properties or evidence differ"
+            ],
+            [
+              "ontology-profile",
+              "review/ontology/taxonomy-mappings.md",
+              "taxonomy note properties differ"
+            ],
+            [
+              "ontology-profile",
+              "taxonomy/native/index.md",
+              "taxonomy note properties differ"
+            ],
+            [
+              "ontology-profile",
+              "taxonomy/scheme-urn-kn-ontology-testing-scheme-87362df11194bb1c13a95c00cd58d6b41bf8ffcfe9d85ff422deaf46944c56b7/index.md",
+              "taxonomy note properties differ"
+            ],
+            [
+              "ontology-profile",
+              "taxonomy/scheme-urn-kn-ontology-testing-scheme-87362df11194bb1c13a95c00cd58d6b41bf8ffcfe9d85ff422deaf46944c56b7/reference-sensor-754cd07db3366a58343e40946c51cd9900793a0004911af1da86cad92c37b204.md",
+              "taxonomy note properties differ"
+            ]
+          ],
+          "unanchored": [
+            [
+              "ontology-profile",
+              "concepts/pulse-probe.md",
+              "front matter link or block anchor is missing"
+            ],
+            [
+              "ontology-profile",
+              "concepts/sensor.md",
+              "front matter link or block anchor is missing"
+            ],
+            [
+              "ontology-profile",
+              "concepts/timing-module.md",
+              "front matter link or block anchor is missing"
+            ],
+            [
+              "ontology-profile",
+              "taxonomy/scheme-urn-kn-ontology-testing-scheme-87362df11194bb1c13a95c00cd58d6b41bf8ffcfe9d85ff422deaf46944c56b7/reference-sensor-754cd07db3366a58343e40946c51cd9900793a0004911af1da86cad92c37b204.md",
+              "front matter link or block anchor is missing"
+            ]
+          ]
+        },
+        "ontomark": {
+          "intact": [],
+          "renamed": [
+            [
+              "ontology-profile",
+              "concepts/pulse-probe.md",
+              "concept properties or evidence differ"
+            ],
+            [
+              "ontology-profile",
+              "concepts/sensor.md",
+              "concept properties or evidence differ"
+            ],
+            [
+              "ontology-profile",
+              "concepts/timing-module.md",
+              "concept properties or evidence differ"
+            ],
+            [
+              "ontology-profile",
+              "review/ontology/taxonomy-mappings.md",
+              "taxonomy note properties differ"
+            ],
+            [
+              "ontology-profile",
+              "taxonomy/native/index.md",
+              "taxonomy note properties differ"
+            ],
+            [
+              "ontology-profile",
+              "taxonomy/scheme-urn-kn-ontology-testing-scheme-87362df11194bb1c13a95c00cd58d6b41bf8ffcfe9d85ff422deaf46944c56b7/index.md",
+              "taxonomy note properties differ"
+            ],
+            [
+              "ontology-profile",
+              "taxonomy/scheme-urn-kn-ontology-testing-scheme-87362df11194bb1c13a95c00cd58d6b41bf8ffcfe9d85ff422deaf46944c56b7/reference-sensor-754cd07db3366a58343e40946c51cd9900793a0004911af1da86cad92c37b204.md",
+              "taxonomy note properties differ"
+            ]
+          ],
+          "unanchored": [
+            [
+              "ontology-profile",
+              "concepts/pulse-probe.md",
+              "front matter link or block anchor is missing"
+            ],
+            [
+              "ontology-profile",
+              "concepts/sensor.md",
+              "front matter link or block anchor is missing"
+            ],
+            [
+              "ontology-profile",
+              "concepts/timing-module.md",
+              "front matter link or block anchor is missing"
+            ],
+            [
+              "ontology-profile",
+              "taxonomy/scheme-urn-kn-ontology-testing-scheme-87362df11194bb1c13a95c00cd58d6b41bf8ffcfe9d85ff422deaf46944c56b7/reference-sensor-754cd07db3366a58343e40946c51cd9900793a0004911af1da86cad92c37b204.md",
+              "front matter link or block anchor is missing"
+            ]
+          ]
+        },
+        "open-ontologies": {
+          "intact": [],
+          "renamed": [
+            [
+              "ontology-profile",
+              "concepts/pulse-probe.md",
+              "concept properties or evidence differ"
+            ],
+            [
+              "ontology-profile",
+              "concepts/sensor.md",
+              "concept properties or evidence differ"
+            ],
+            [
+              "ontology-profile",
+              "concepts/timing-module.md",
+              "concept properties or evidence differ"
+            ],
+            [
+              "ontology-profile",
+              "review/ontology/taxonomy-mappings.md",
+              "taxonomy note properties differ"
+            ],
+            [
+              "ontology-profile",
+              "taxonomy/native/index.md",
+              "taxonomy note properties differ"
+            ],
+            [
+              "ontology-profile",
+              "taxonomy/scheme-urn-kn-ontology-testing-scheme-87362df11194bb1c13a95c00cd58d6b41bf8ffcfe9d85ff422deaf46944c56b7/index.md",
+              "taxonomy note properties differ"
+            ],
+            [
+              "ontology-profile",
+              "taxonomy/scheme-urn-kn-ontology-testing-scheme-87362df11194bb1c13a95c00cd58d6b41bf8ffcfe9d85ff422deaf46944c56b7/reference-sensor-754cd07db3366a58343e40946c51cd9900793a0004911af1da86cad92c37b204.md",
+              "taxonomy note properties differ"
+            ]
+          ],
+          "unanchored": [
+            [
+              "ontology-profile",
+              "concepts/pulse-probe.md",
+              "front matter link or block anchor is missing"
+            ],
+            [
+              "ontology-profile",
+              "concepts/sensor.md",
+              "front matter link or block anchor is missing"
+            ],
+            [
+              "ontology-profile",
+              "concepts/timing-module.md",
+              "front matter link or block anchor is missing"
+            ],
+            [
+              "ontology-profile",
+              "taxonomy/scheme-urn-kn-ontology-testing-scheme-87362df11194bb1c13a95c00cd58d6b41bf8ffcfe9d85ff422deaf46944c56b7/reference-sensor-754cd07db3366a58343e40946c51cd9900793a0004911af1da86cad92c37b204.md",
+              "front matter link or block anchor is missing"
+            ]
+          ]
+        },
+        "tag-ontology": {
+          "intact": [],
+          "renamed": [
+            [
+              "ontology-profile",
+              "concepts/pulse-probe.md",
+              "concept properties or evidence differ"
+            ],
+            [
+              "ontology-profile",
+              "concepts/sensor.md",
+              "concept properties or evidence differ"
+            ],
+            [
+              "ontology-profile",
+              "concepts/timing-module.md",
+              "concept properties or evidence differ"
+            ],
+            [
+              "ontology-profile",
+              "review/ontology/taxonomy-mappings.md",
+              "taxonomy note properties differ"
+            ],
+            [
+              "ontology-profile",
+              "taxonomy/native/index.md",
+              "taxonomy note properties differ"
+            ],
+            [
+              "ontology-profile",
+              "taxonomy/scheme-urn-kn-ontology-testing-scheme-87362df11194bb1c13a95c00cd58d6b41bf8ffcfe9d85ff422deaf46944c56b7/index.md",
+              "taxonomy note properties differ"
+            ],
+            [
+              "ontology-profile",
+              "taxonomy/scheme-urn-kn-ontology-testing-scheme-87362df11194bb1c13a95c00cd58d6b41bf8ffcfe9d85ff422deaf46944c56b7/reference-sensor-754cd07db3366a58343e40946c51cd9900793a0004911af1da86cad92c37b204.md",
+              "taxonomy note properties differ"
+            ]
+          ],
+          "unanchored": [
+            [
+              "ontology-profile",
+              "concepts/pulse-probe.md",
+              "front matter link or block anchor is missing"
+            ],
+            [
+              "ontology-profile",
+              "concepts/sensor.md",
+              "front matter link or block anchor is missing"
+            ],
+            [
+              "ontology-profile",
+              "concepts/timing-module.md",
+              "front matter link or block anchor is missing"
+            ],
+            [
+              "ontology-profile",
+              "taxonomy/scheme-urn-kn-ontology-testing-scheme-87362df11194bb1c13a95c00cd58d6b41bf8ffcfe9d85ff422deaf46944c56b7/reference-sensor-754cd07db3366a58343e40946c51cd9900793a0004911af1da86cad92c37b204.md",
+              "front matter link or block anchor is missing"
+            ]
+          ]
+        }
+      },
       "vault": {
         "core": {
           "04_Concepts.md": "9f13c730233a983b563d4b45f2ce851400f714fa3950163774699cbf8f998d2f",
@@ -154,6 +404,216 @@
         "concepts[1].evidence[0]": "thermal-glossary.md[44:57] term note=thermal-glossary.md#terms",
         "concepts[1].evidence[1]": "thermal-glossary.md[59:86] definition note=thermal-glossary.md#terms",
         "relationships[0].evidence[0]": "thermal-body.md[0:34] statement page=1#passage note=thermal-body.md#passage"
+      },
+      "findings": {
+        "core": {
+          "intact": [],
+          "renamed": [
+            [
+              "ontology-profile",
+              "concepts/sensor.md",
+              "concept properties or evidence differ"
+            ],
+            [
+              "ontology-profile",
+              "concepts/thermal-probe.md",
+              "concept properties or evidence differ"
+            ],
+            [
+              "ontology-profile",
+              "review/ontology/taxonomy-mappings.md",
+              "taxonomy note properties differ"
+            ],
+            [
+              "ontology-profile",
+              "taxonomy/native/index.md",
+              "taxonomy note properties differ"
+            ],
+            [
+              "ontology-profile",
+              "taxonomy/scheme-urn-kn-ontology-testing-scheme-87362df11194bb1c13a95c00cd58d6b41bf8ffcfe9d85ff422deaf46944c56b7/index.md",
+              "taxonomy note properties differ"
+            ],
+            [
+              "ontology-profile",
+              "taxonomy/scheme-urn-kn-ontology-testing-scheme-87362df11194bb1c13a95c00cd58d6b41bf8ffcfe9d85ff422deaf46944c56b7/reference-sensor-754cd07db3366a58343e40946c51cd9900793a0004911af1da86cad92c37b204.md",
+              "taxonomy note properties differ"
+            ]
+          ],
+          "unanchored": [
+            [
+              "ontology-profile",
+              "concepts/sensor.md",
+              "front matter link or block anchor is missing"
+            ],
+            [
+              "ontology-profile",
+              "concepts/thermal-probe.md",
+              "front matter link or block anchor is missing"
+            ],
+            [
+              "ontology-profile",
+              "taxonomy/scheme-urn-kn-ontology-testing-scheme-87362df11194bb1c13a95c00cd58d6b41bf8ffcfe9d85ff422deaf46944c56b7/reference-sensor-754cd07db3366a58343e40946c51cd9900793a0004911af1da86cad92c37b204.md",
+              "front matter link or block anchor is missing"
+            ]
+          ]
+        },
+        "ontomark": {
+          "intact": [],
+          "renamed": [
+            [
+              "ontology-profile",
+              "concepts/sensor.md",
+              "concept properties or evidence differ"
+            ],
+            [
+              "ontology-profile",
+              "concepts/thermal-probe.md",
+              "concept properties or evidence differ"
+            ],
+            [
+              "ontology-profile",
+              "review/ontology/taxonomy-mappings.md",
+              "taxonomy note properties differ"
+            ],
+            [
+              "ontology-profile",
+              "taxonomy/native/index.md",
+              "taxonomy note properties differ"
+            ],
+            [
+              "ontology-profile",
+              "taxonomy/scheme-urn-kn-ontology-testing-scheme-87362df11194bb1c13a95c00cd58d6b41bf8ffcfe9d85ff422deaf46944c56b7/index.md",
+              "taxonomy note properties differ"
+            ],
+            [
+              "ontology-profile",
+              "taxonomy/scheme-urn-kn-ontology-testing-scheme-87362df11194bb1c13a95c00cd58d6b41bf8ffcfe9d85ff422deaf46944c56b7/reference-sensor-754cd07db3366a58343e40946c51cd9900793a0004911af1da86cad92c37b204.md",
+              "taxonomy note properties differ"
+            ]
+          ],
+          "unanchored": [
+            [
+              "ontology-profile",
+              "concepts/sensor.md",
+              "front matter link or block anchor is missing"
+            ],
+            [
+              "ontology-profile",
+              "concepts/thermal-probe.md",
+              "front matter link or block anchor is missing"
+            ],
+            [
+              "ontology-profile",
+              "taxonomy/scheme-urn-kn-ontology-testing-scheme-87362df11194bb1c13a95c00cd58d6b41bf8ffcfe9d85ff422deaf46944c56b7/reference-sensor-754cd07db3366a58343e40946c51cd9900793a0004911af1da86cad92c37b204.md",
+              "front matter link or block anchor is missing"
+            ]
+          ]
+        },
+        "open-ontologies": {
+          "intact": [],
+          "renamed": [
+            [
+              "ontology-profile",
+              "concepts/sensor.md",
+              "concept properties or evidence differ"
+            ],
+            [
+              "ontology-profile",
+              "concepts/thermal-probe.md",
+              "concept properties or evidence differ"
+            ],
+            [
+              "ontology-profile",
+              "review/ontology/taxonomy-mappings.md",
+              "taxonomy note properties differ"
+            ],
+            [
+              "ontology-profile",
+              "taxonomy/native/index.md",
+              "taxonomy note properties differ"
+            ],
+            [
+              "ontology-profile",
+              "taxonomy/scheme-urn-kn-ontology-testing-scheme-87362df11194bb1c13a95c00cd58d6b41bf8ffcfe9d85ff422deaf46944c56b7/index.md",
+              "taxonomy note properties differ"
+            ],
+            [
+              "ontology-profile",
+              "taxonomy/scheme-urn-kn-ontology-testing-scheme-87362df11194bb1c13a95c00cd58d6b41bf8ffcfe9d85ff422deaf46944c56b7/reference-sensor-754cd07db3366a58343e40946c51cd9900793a0004911af1da86cad92c37b204.md",
+              "taxonomy note properties differ"
+            ]
+          ],
+          "unanchored": [
+            [
+              "ontology-profile",
+              "concepts/sensor.md",
+              "front matter link or block anchor is missing"
+            ],
+            [
+              "ontology-profile",
+              "concepts/thermal-probe.md",
+              "front matter link or block anchor is missing"
+            ],
+            [
+              "ontology-profile",
+              "taxonomy/scheme-urn-kn-ontology-testing-scheme-87362df11194bb1c13a95c00cd58d6b41bf8ffcfe9d85ff422deaf46944c56b7/reference-sensor-754cd07db3366a58343e40946c51cd9900793a0004911af1da86cad92c37b204.md",
+              "front matter link or block anchor is missing"
+            ]
+          ]
+        },
+        "tag-ontology": {
+          "intact": [],
+          "renamed": [
+            [
+              "ontology-profile",
+              "concepts/sensor.md",
+              "concept properties or evidence differ"
+            ],
+            [
+              "ontology-profile",
+              "concepts/thermal-probe.md",
+              "concept properties or evidence differ"
+            ],
+            [
+              "ontology-profile",
+              "review/ontology/taxonomy-mappings.md",
+              "taxonomy note properties differ"
+            ],
+            [
+              "ontology-profile",
+              "taxonomy/native/index.md",
+              "taxonomy note properties differ"
+            ],
+            [
+              "ontology-profile",
+              "taxonomy/scheme-urn-kn-ontology-testing-scheme-87362df11194bb1c13a95c00cd58d6b41bf8ffcfe9d85ff422deaf46944c56b7/index.md",
+              "taxonomy note properties differ"
+            ],
+            [
+              "ontology-profile",
+              "taxonomy/scheme-urn-kn-ontology-testing-scheme-87362df11194bb1c13a95c00cd58d6b41bf8ffcfe9d85ff422deaf46944c56b7/reference-sensor-754cd07db3366a58343e40946c51cd9900793a0004911af1da86cad92c37b204.md",
+              "taxonomy note properties differ"
+            ]
+          ],
+          "unanchored": [
+            [
+              "ontology-profile",
+              "concepts/sensor.md",
+              "front matter link or block anchor is missing"
+            ],
+            [
+              "ontology-profile",
+              "concepts/thermal-probe.md",
+              "front matter link or block anchor is missing"
+            ],
+            [
+              "ontology-profile",
+              "taxonomy/scheme-urn-kn-ontology-testing-scheme-87362df11194bb1c13a95c00cd58d6b41bf8ffcfe9d85ff422deaf46944c56b7/reference-sensor-754cd07db3366a58343e40946c51cd9900793a0004911af1da86cad92c37b204.md",
+              "front matter link or block anchor is missing"
+            ]
+          ]
+        }
       },
       "vault": {
         "core": {

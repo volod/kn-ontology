@@ -5,8 +5,6 @@ from collections.abc import Mapping
 from pathlib import Path
 
 import yaml
-from rdflib import RDF, SKOS, Graph, URIRef
-from rdflib.exceptions import ParserError
 
 from kn_ontology.contracts.ontology import BookOntology
 from kn_ontology.contracts.taxonomy import BookTaxonomyMappings
@@ -20,8 +18,6 @@ from kn_ontology.vault.metadata import (
     MAPPING_REVIEW,
     ONTOLOGY_IRI,
     PROPERTY_DIR,
-    TAG_DICTIONARY,
-    TURTLE_PATH,
     VOCABULARY,
     OntologyProfile,
     Properties,
@@ -29,19 +25,24 @@ from kn_ontology.vault.metadata import (
 )
 from kn_ontology.vault.notes import CANDIDATES_NOTE, PROPOSALS_NOTE
 from kn_ontology.vault.profiles import concept_metadata, concept_relations, mapped_links
-from kn_ontology.vault.tags import CYCLE_REVIEW, tag_ontology
+from kn_ontology.vault.tags import CYCLE_REVIEW
 from kn_ontology.vault.taxonomy import VaultTaxonomy
+from kn_ontology.vault.validate.assets import asset_findings
+from kn_ontology.vault.validate.citation import (
+    citation_findings,
+    expected_names,
+    without_citation,
+)
 from kn_ontology.vault.validate.metadata import (
     parse_properties,
     property_links,
     read_properties,
     valid_typed_note,
 )
-from kn_ontology.vault.validate.tags import dictionary_tags
-from kn_ontology.vault.validate.types import Finding, RenderedVault, VaultNote
+from kn_ontology.vault.validate.types import PROFILE_CHECK, Finding, RenderedVault, VaultNote
 
 _ONTOLOGY = ONTOLOGY_RELATIVE
-_CHECK = "ontology-profile"
+_CHECK = PROFILE_CHECK
 _INLINE = re.compile(rf"(?m)^([A-Za-z][A-Za-z0-9_-]*)::\s+({LINK.pattern})$")
 _NOTE_DIRS = ("concepts/", "taxonomy/", f"{CLASS_DIR}/", f"{ENTITY_DIR}/", f"{PROPERTY_DIR}/")
 
@@ -63,10 +64,12 @@ def ontology_findings(
         return findings
     record, taxonomy = records
     docs = {doc.rel: doc for doc in vault.docs}
-    tags = _assets(vault.root, profile, record, taxonomy, findings)
+    tags = asset_findings(vault, profile, record, taxonomy, findings)
     _concepts(vault.book, profile, record, taxonomy, tags, docs, findings)
-    expected = taxonomy.notes(vault.book, tags)
-    _note_findings(profile, record.source_sha256, expected, docs, anchors, findings)
+    expected = taxonomy.notes(vault.book, tags, citation=vault.citation)
+    checked = _note_findings(profile, record.source_sha256, expected, docs, anchors, findings)
+    names = expected_names(vault.citation, record, taxonomy.concepts, expected)
+    findings.extend(citation_findings(vault.citation, checked, names))
     return findings
 
 
@@ -98,53 +101,6 @@ def _records(
     return record, VaultTaxonomy(alignment, paths, conventions)
 
 
-def _assets(
-    root: Path,
-    profile: OntologyProfile,
-    record: BookOntology,
-    taxonomy: VaultTaxonomy,
-    findings: list[Finding],
-) -> dict[str, list[str]]:
-    tags: dict[str, list[str]] = {}
-    if profile == OntologyProfile.TAG_ONTOLOGY:
-        tags, _, _ = tag_ontology(record, taxonomy)
-        try:
-            used = {tag for values in tags.values() for tag in values}
-            if not used <= dictionary_tags(root):
-                raise ValueError("profile tags are missing from the dictionary")
-        except ValueError as exc:
-            findings.append(Finding(_CHECK, TAG_DICTIONARY, str(exc)))
-    elif (root / TAG_DICTIONARY).exists():
-        findings.append(Finding(_CHECK, TAG_DICTIONARY, "dictionary is for tag-ontology"))
-    if profile == OntologyProfile.OPEN_ONTOLOGIES:
-        _check_turtle(root, record, findings)
-    elif (root / TURTLE_PATH).exists():
-        findings.append(Finding(_CHECK, TURTLE_PATH, "Turtle file is for open-ontologies"))
-    return tags
-
-
-def _check_turtle(root: Path, record: BookOntology, findings: list[Finding]) -> None:
-    try:
-        rdf = Graph().parse(
-            data=(root / TURTLE_PATH).read_bytes(),
-            format="turtle",
-            publicID="https://book-ocr.invalid/vault/",
-        )
-    except (OSError, ParserError, SyntaxError, ValueError):
-        findings.append(Finding(_CHECK, TURTLE_PATH, "missing or invalid SKOS Turtle"))
-        return
-    scheme = URIRef(f"{ONTOLOGY_IRI}{record.source_sha256}:native")
-    if (scheme, RDF.type, SKOS.ConceptScheme) not in rdf:
-        findings.append(Finding(_CHECK, TURTLE_PATH, "missing native SKOS scheme"))
-    for concept in record.concepts:
-        term = URIRef(f"{ONTOLOGY_IRI}{record.source_sha256}:{concept.concept_id}")
-        labels = {str(value) for value in rdf.objects(term, SKOS.prefLabel)}
-        aliases = {str(value) for value in rdf.objects(term, SKOS.altLabel)}
-        if labels != {concept.label} or aliases != {alias.label for alias in concept.aliases}:
-            findings.append(Finding(_CHECK, TURTLE_PATH, "SKOS labels differ from source ontology"))
-            break
-
-
 def _concepts(
     book: str,
     profile: OntologyProfile,
@@ -173,7 +129,7 @@ def _concepts(
             findings.append(Finding(_CHECK, path, "missing concept note"))
             continue
         actual = _properties(doc, findings)
-        if actual is not None and props != actual:
+        if actual is not None and props != without_citation(actual):
             findings.append(Finding(_CHECK, path, "concept properties or evidence differ"))
         expected = sorted((key, value) for key, values in fields.items() for value in values)
         actual_fields = sorted((match[1], match[2]) for match in _INLINE.finditer(doc.body))
@@ -196,7 +152,8 @@ def _note_findings(
     docs: Mapping[str, VaultNote],
     anchors: dict[Path, set[str]],
     findings: list[Finding],
-) -> None:
+) -> dict[str, Properties]:
+    """Check every profile note and return the properties of each that parsed."""
     typed = profile in {OntologyProfile.OPEN_ONTOLOGIES, OntologyProfile.ONTOMARK}
     required = set(expected)
     if typed:
@@ -205,13 +162,17 @@ def _note_findings(
         required.update(f"{PROPERTY_DIR}/{name}.md" for name in ("related", "part-of"))
     for path in sorted(required - docs.keys()):
         findings.append(Finding(_CHECK, path, "missing profile note"))
+    checked: dict[str, Properties] = {}
     for path, doc in docs.items():
         if path.startswith(_NOTE_DIRS) or path in required | {
             PROPOSALS_NOTE,
             CANDIDATES_NOTE,
             CYCLE_REVIEW,
         }:
-            _check_note(doc, profile, sha256, expected.get(path), docs, anchors, findings)
+            props = _check_note(doc, profile, sha256, expected.get(path), docs, anchors, findings)
+            if props is not None:
+                checked[path] = props
+    return checked
 
 
 def _check_note(
@@ -222,19 +183,20 @@ def _check_note(
     docs: Mapping[str, VaultNote],
     anchors: dict[Path, set[str]],
     findings: list[Finding],
-) -> None:
+) -> Properties | None:
     props = _properties(doc, findings)
     if props is None:
-        return
+        return None
     path = doc.rel
     if not property_links(props, docs, anchors):
         findings.append(Finding(_CHECK, path, "front matter link or block anchor is missing"))
     if (path.startswith("taxonomy/") or path == MAPPING_REVIEW) and (
-        expected is None or parse_properties(expected) != props
+        expected is None or without_citation(parse_properties(expected)) != without_citation(props)
     ):
         findings.append(Finding(_CHECK, path, "taxonomy note properties differ"))
     typed_paths = (CLASS_DIR, ENTITY_DIR, PROPERTY_DIR)
-    if not path.startswith(tuple(f"{folder}/" for folder in typed_paths)):
-        return
-    if not valid_typed_note(path, profile, sha256, props, docs):
+    if path.startswith(tuple(f"{folder}/" for folder in typed_paths)) and not valid_typed_note(
+        path, profile, sha256, props, docs
+    ):
         findings.append(Finding(_CHECK, path, "invalid class, individual, or property metadata"))
+    return props

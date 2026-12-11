@@ -1,13 +1,13 @@
 """The default catalog and the outputs of the planted sources.
 
 The planted pipeline runs both synthetic sources through assembly, candidates, reviewed taxonomy
-alignment, the knowledge graph, SKOS, lexicon flags, every vault profile, and corpus grouping.
+alignment, the knowledge graph, SKOS, lexicon flags, every vault profile and its validation, and
+corpus grouping.
 """
 
 import dataclasses
 import hashlib
 import json
-import re
 from collections.abc import Iterable
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -17,7 +17,6 @@ from kn_ontology.candidates.config import CandidateConfig
 from kn_ontology.candidates.extract import collect_candidates
 from kn_ontology.contracts.catalog import FAMILIES, schema_exports
 from kn_ontology.contracts.corpus_graph import CorpusBook
-from kn_ontology.contracts.ontology import IndexLocator
 from kn_ontology.contracts.taxonomy import MappingDecision
 from kn_ontology.corpus.graph import (
     BookPublication,
@@ -28,7 +27,6 @@ from kn_ontology.corpus.graph import (
 from kn_ontology.graph.native import term_graph
 from kn_ontology.graph.skos import skos_turtle
 from kn_ontology.graph.terms import entity_nodes
-from kn_ontology.layout import MAPPINGS_RELATIVE
 from kn_ontology.lexicon.evidence import RecognitionText
 from kn_ontology.lexicon.labels import lexicon_flags
 from kn_ontology.ontology.assemble import assemble_ontology
@@ -41,33 +39,16 @@ from kn_ontology.testing import (
     planted_second_source,
     planted_source,
 )
-from kn_ontology.vault.metadata import OntologyProfile, concept_paths
-from kn_ontology.vault.notes import add_mapping_notes, ontology_notes
-from kn_ontology.vault.profiles import apply_profile
-from kn_ontology.vault.taxonomy import VaultTaxonomy
+from kn_ontology.vault.metadata import OntologyProfile
+
+# Relative imports let a release install load these modules from a checkout as `compatibility`.
+from .vault import Conventions, PlantedVault, render
+from .vault import findings as profile_findings
 
 FIXTURES = (("pulse", planted_source), ("thermal", planted_second_source))
 SPAN_KEYS = frozenset({"doc_id", "char_start", "char_end"})
 # The planted reference concept a reviewer accepts in both sources.
 ACCEPTED_REFERENCE = "Sensor"
-
-
-class Conventions:
-    """Producer-neutral note names and page links for the planted vault."""
-
-    home_note = "Home.md"
-
-    def slug(self, text: str) -> str:
-        return re.sub("[^a-z0-9]+", "-", text.lower()).strip("-")
-
-    def shown(self, text: str) -> str:
-        return text
-
-    def page_label(self, pdf_page: int) -> str:
-        return str(pdf_page)
-
-    def index_place(self, locator: IndexLocator, up: str) -> str:
-        return f"{up}page {locator.printed}"
 
 
 def catalog() -> dict[str, object]:
@@ -102,7 +83,6 @@ def outputs() -> dict[str, object]:
 def _book(
     slug: str, source: MemoryEvidenceSource, claims: Claims, scheme: Scheme
 ) -> tuple[dict[str, object], BookPublication]:
-    conventions = Conventions()
     ontology = assemble_ontology(source, claims)
     candidates = collect_candidates(source, CandidateConfig(), claims)
     proposed = align(source, ontology, candidates, [scheme], {})
@@ -123,29 +103,25 @@ def _book(
         "lexicon-flags": list(flags),
     }
     digests = {name: digest(canonical_bytes(_jsonable(value))) for name, value in records.items()}
-    digests["skos"] = digest(skos_turtle(graph).encode("utf-8"))
+    turtle = skos_turtle(graph)
+    digests["skos"] = digest(turtle.encode("utf-8"))
     entities = list(entity_nodes(source, candidates))
-    title = slug.title()
+    planted = PlantedVault(source, ontology, candidates, reviewed, entities, turtle, slug.title())
     vault: dict[str, dict[str, str]] = {}
+    findings: dict[str, object] = {}
     for profile in OntologyProfile:
-        notes = ontology_notes(ontology, title, candidates, conventions, conventions)
-        add_mapping_notes(
-            notes, ontology.concepts, reviewed, MAPPINGS_RELATIVE, conventions, conventions
-        )
-        taxonomy = VaultTaxonomy(
-            reviewed, concept_paths(ontology.concepts, conventions), conventions
-        )
-        assets = apply_profile(profile, notes, ontology, taxonomy, title, entities)
-        files = {path: text.encode("utf-8") for path, text in notes.items()} | assets
+        files = render(planted, profile)
         vault[profile.value] = {path: digest(files[path]) for path in sorted(files)}
+        findings[profile.value] = profile_findings(planted, profile, files)
     summary = {
         "concept-ids": {row.concept_id: row.label for row in ontology.concepts},
         "evidence-locators": evidence_locators(_jsonable(ontology)),
         "digests": digests,
         "vault": vault,
+        "findings": findings,
     }
     book = CorpusBook(slug=slug, source_sha256=ontology.source_sha256)
-    return summary, book_publication(book, ontology, reviewed, conventions, slug)
+    return summary, book_publication(book, ontology, reviewed, Conventions(), slug)
 
 
 def evidence_locators(value: object, path: str = "") -> dict[str, str]:

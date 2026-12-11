@@ -106,13 +106,15 @@ def test_changed_records_and_outputs_are_reported(baseline: dict[str, Any]) -> N
     locator = next(iter(pulse["evidence-locators"]))
     pulse["evidence-locators"][locator] = "moved.md[0:1] term"
     pulse["vault"]["core"]["concepts/sensor.md"] = "0" * 64
+    pulse["findings"]["ontomark"]["intact"].append(["ontology-profile", "x.md", "new finding"])
     del current["outputs"]["corpus"]
     findings = compare(baseline, current)
     assert f"outputs.pulse.concept-ids.{concept_id}: removed" in findings
     assert any(row.startswith(f"outputs.pulse.evidence-locators.{locator}:") for row in findings)
     assert any(row.startswith("outputs.pulse.vault.core.concepts/sensor.md:") for row in findings)
+    assert any(row.startswith("outputs.pulse.findings.ontomark.intact:") for row in findings)
     assert "outputs.corpus: removed" in findings
-    assert len(findings) == 4
+    assert len(findings) == 5
 
 
 def test_only_sections_the_release_holds_are_compared(baseline: dict[str, Any]) -> None:

@@ -13,6 +13,7 @@ from kn_ontology.vault.taxonomy import VaultTaxonomy
 NATIVE_TAG = "bocr/native"
 _SCHEME_ROOT = "bocr/taxonomy"
 CYCLE_REVIEW = "review/ontology/tag-hierarchy.md"
+CYCLE_TITLE = "Cyclic broader links omitted from the tag dictionary"
 
 
 class TagEntry(TypedDict):
@@ -90,7 +91,7 @@ def _reachable(start: str, stop: str, parents: dict[str, list[str]]) -> bool:
 
 
 def _cycle_review(skipped: list[Relationship], paths: dict[str, str]) -> str:
-    rows = ["# Cyclic broader links omitted from the tag dictionary", ""]
+    rows = [f"# {CYCLE_TITLE}", ""]
     for row in skipped:
         evidence = ", ".join(evidence_links(row.evidence))
         rows.append(f"- {wiki(paths[row.subject])} -> {wiki(paths[row.object])} -- {evidence}")

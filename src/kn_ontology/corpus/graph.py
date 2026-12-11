@@ -16,17 +16,20 @@ from kn_ontology.contracts.corpus_graph import (
 )
 from kn_ontology.contracts.ontology import BookOntology, Concept
 from kn_ontology.contracts.taxonomy import BookTaxonomyMappings
-from kn_ontology.port import VaultConventions
+from kn_ontology.port import VaultConventions, source_citation
 from kn_ontology.vault.metadata import concept_paths
 from kn_ontology.vault.notes import display
 
 
 @dataclass(frozen=True, slots=True)
 class BookPublication:
+    """One source's concepts, note paths, mappings, and its producer's citation, if any."""
+
     book: CorpusBook
     concepts: dict[str, Concept]
     notes: dict[str, str]
     alignment: BookTaxonomyMappings | None
+    citation: str | None = None
 
 
 def book_publication(
@@ -35,8 +38,13 @@ def book_publication(
     alignment: BookTaxonomyMappings | None,
     vault: VaultConventions,
     where: str,
+    *,
+    citation: str | None = None,
 ) -> BookPublication:
-    """One rendered source's records, refused when they disagree; ``where`` names it in errors."""
+    """One rendered source's records, refused when they disagree; ``where`` names it in errors.
+
+    The ``citation`` is display metadata for hub notes and never decides a grouping.
+    """
     concepts = {row.concept_id: row for row in ontology.concepts}
     if ontology.source_sha256 != book.source_sha256 or (
         alignment is not None and alignment.source_sha256 != book.source_sha256
@@ -44,7 +52,8 @@ def book_publication(
         raise ValueError(f"ontology or mappings belong to a different source PDF: {where}")
     if alignment is not None and any(row.concept_id not in concepts for row in alignment.mappings):
         raise ValueError(f"taxonomy mappings name an unknown book concept: {where}")
-    return BookPublication(book, concepts, concept_paths(ontology.concepts, vault), alignment)
+    paths = concept_paths(ontology.concepts, vault)
+    return BookPublication(book, concepts, paths, alignment, source_citation(citation))
 
 
 def group_corpus(
@@ -136,6 +145,16 @@ def _review_hub(decision: CorpusDecision, books: dict[str, BookPublication]) -> 
         decision=decision.model_copy(update={"members": ordered}),
         members=members,
     )
+
+
+def hub_citations(hub: CorpusHub, publications: Sequence[BookPublication]) -> list[str]:
+    """A hub note's ``citations``: each member source's citation once, in member order.
+
+    Two sources with equal citations are listed twice; a source without one is left out.
+    """
+    by_sha = {row.book.source_sha256: row.citation for row in publications}
+    sources = dict.fromkeys(row.source_sha256 for row in hub.members)
+    return [cited for sha in sources if (cited := by_sha.get(sha)) is not None]
 
 
 def corpus_graph_bytes(record: CorpusKnowledgeGraph) -> bytes:

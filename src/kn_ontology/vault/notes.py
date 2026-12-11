@@ -24,6 +24,8 @@ CONCEPTS_DIRNAME = "concepts"
 CONCEPTS_HUB = "04_Concepts.md"
 PROPOSALS_NOTE = "review/ontology/proposals.md"
 CANDIDATES_NOTE = "review/ontology/term-candidates.md"
+PROPOSALS_TITLE = "Ontology proposals"
+CANDIDATES_TITLE = "Term candidates"
 # Outgoing and incoming wording of each relationship kind on a concept note.
 _WORDS: dict[str, tuple[str, str]] = {
     "broader": ("Broader", "Narrower"),
@@ -239,7 +241,7 @@ def _proposals(
     rows = [
         f"[Contents]({up}{vault.home_note}) | [Concepts]({up}{CONCEPTS_HUB})",
         "",
-        "# Ontology proposals",
+        f"# {PROPOSALS_TITLE}",
         "",
     ]
     for proposal in record.proposals:
@@ -263,7 +265,7 @@ def _proposals(
 
 def _candidates(record: BookTermCandidates, links: PageLinks, home: str) -> str:
     up = "../" * CANDIDATES_NOTE.count("/")
-    rows = [f"[Contents]({up}{home}) | [Concepts]({up}{CONCEPTS_HUB})", "", "# Term candidates"]
+    rows = [f"[Contents]({up}{home}) | [Concepts]({up}{CONCEPTS_HUB})", "", f"# {CANDIDATES_TITLE}"]
     current = ""
     for candidate in record.candidates:
         if candidate.term_type != current:
