@@ -31,10 +31,20 @@ from kn_ontology.contracts.ontology import (
     ONTOLOGY_SCHEMA_VERSION,
     BookOntology,
 )
+from kn_ontology.contracts.profiles import (
+    DOMAIN_PROFILE_SCHEMA_ID,
+    DOMAIN_PROFILE_SCHEMA_VERSION,
+    DomainProfile,
+)
 from kn_ontology.contracts.snapshot import (
     SOURCE_SNAPSHOT_SCHEMA_ID,
     SOURCE_SNAPSHOT_SCHEMA_VERSION,
     SourceSnapshot,
+)
+from kn_ontology.contracts.statement_set import (
+    STATEMENTS_SCHEMA_ID,
+    STATEMENTS_SCHEMA_VERSION,
+    StatementSet,
 )
 from kn_ontology.contracts.taxonomy import TAXONOMY_SCHEMA_ID, BookTaxonomyMappings
 from kn_ontology.contracts.term_candidates import (
@@ -100,6 +110,18 @@ EXTENSION_FAMILIES: tuple[ContractFamily, ...] = (
         "Admitted evidence that versioned text, media, and record references resolved to.",
         EvidenceAnchors,
         EVIDENCE_ANCHORS_SCHEMA_VERSION,
+    ),
+    ContractFamily(
+        DOMAIN_PROFILE_SCHEMA_ID,
+        "A versioned producer profile: object, property, and qualifier types and constraints.",
+        DomainProfile,
+        DOMAIN_PROFILE_SCHEMA_VERSION,
+    ),
+    ContractFamily(
+        STATEMENTS_SCHEMA_ID,
+        "Typed, qualified statements with evidence, review decisions, identities, and conflicts.",
+        StatementSet,
+        STATEMENTS_SCHEMA_VERSION,
     ),
 )
 

@@ -15,7 +15,7 @@ export MYPY_CACHE_DIR := $(DATA_ROOT)/cache/mypy
 .DEFAULT_GOAL := help
 
 .PHONY: help bootstrap venv lock run evaluate-linear-knowledge-ordering replay-source-snapshots \
-	resolve-evidence-anchors doctor \
+	resolve-evidence-anchors validate-domain-profiles doctor \
 	format format-check lint typecheck test coverage \
 	complexity-gate shell-lint-gate lint-md lint-doc-links lint-spec-plan plan-status generate-contracts check-contracts \
 	check-compatibility check-compatibility-clean-env \
@@ -45,6 +45,9 @@ replay-source-snapshots: ## Publish and replay planted snapshots under DATA_DIR/
 
 resolve-evidence-anchors: ## Resolve planted evidence references under DATA_DIR/stage-2/RUN_ID
 	@"$(PY)" -m kn_ontology.devtools.anchor_resolution --out "$(DATA_ROOT)/stage-2/$(RUN_ID)/anchors"
+
+validate-domain-profiles: ## Validate and review planted profile statements under DATA_DIR/stage-2/RUN_ID
+	@"$(PY)" -m kn_ontology.devtools.profile_statements --out "$(DATA_ROOT)/stage-2/$(RUN_ID)/profiles"
 
 doctor: ## Verify required tools, files, and the installed package
 	@command -v git >/dev/null

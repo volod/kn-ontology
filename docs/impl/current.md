@@ -20,3 +20,5 @@ change. Write behavior, modules, commands, and durable findings at the narrowest
   changes.
 - [Evidence anchors](current/evidence-anchors.md) opens a passage, media interval, or record field
   of a source revision through one typed reference.
+- [Domain profiles](current/domain-profiles.md) validates typed, qualified statements against a
+  versioned profile and reviews statement and identity proposals with their evidence.

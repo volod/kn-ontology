@@ -17,26 +17,6 @@ own repositories. See the [release stages](../design/spec.md#release-stages).
 
 ## Agent Implementation Tasks
 
-### Domain profiles and qualified statements -- `domain-profiles`
-
-#### stage-2-define-profiles-and-statements
-
-- Serves: `domain-profiles` -- [Domain profiles and qualified statements](../design/spec.md#domain-profiles-and-qualified-statements)
-- Agent status: CLEAR
-- Dependencies: [Evidence references](current/evidence-anchors.md) for statement evidence.
-- User-visible outcome: A producer can validate typed statements, review identity or assertion
-  proposals, and preserve conflicting or superseded evidence for audit.
-- Scope boundary: Declarative profile constraints, typed values and qualifiers, provenance, and
-  review. Consumers keep domain vocabularies, physical schema, and action policies.
-- Data and artifact paths: `src/kn_ontology/`, `tests/`, `schemas/`, and `$DATA_DIR/stage-2/<run-id>/profiles/`.
-- Execution path: Extend the catalog and reuse taxonomy mappings and the review port. Test one
-  transcript profile and one structured observation profile using the same validator.
-- Acceptance gates: Refuse invalid types, units, and qualifier values. Keep homonyms apart. An
-  accepted identity groups references while every member keeps its evidence. Report conflicts
-  between exclusive values in overlapping scopes and preserve disjoint ones independently.
-  Review, rejection, supersession, and replay preserve evidence and decision provenance.
-- Documentation target: Add profiles and statement docs under [current-state areas](current.md#areas).
-
 ### Corpus indexing and knowledge maps -- `corpus-index-and-maps`
 
 #### stage-2-index-source-passages
@@ -62,8 +42,9 @@ own repositories. See the [release stages](../design/spec.md#release-stages).
 
 - Serves: `corpus-index-and-maps` -- [Corpus indexing and knowledge maps](../design/spec.md#corpus-indexing-and-knowledge-maps)
 - Agent status: CLEAR
-- Requires: `stage-2-index-source-passages`, `stage-2-define-profiles-and-statements`
-- Dependencies: none.
+- Requires: `stage-2-index-source-passages`
+- Dependencies: [Accepted identities and review state](current/domain-profiles.md#identity)
+  that the cross-source and review views project.
 - User-visible outcome: A reader can switch among topic/prerequisite, source/evidence, and
   reviewed cross-source views using the same snapshot and citations.
 - Scope boundary: Reusable projections, bounded neighborhoods, facets, and JSON/Markdown exports.
@@ -171,9 +152,9 @@ own repositories. See the [release stages](../design/spec.md#release-stages).
 
 - Serves: `structured-and-media-pilots` -- [Structured and media producer pilots](../design/spec.md#structured-and-media-producer-pilots)
 - Agent status: CLEAR
-- Requires: `stage-2-define-profiles-and-statements`
 - Dependencies: A pinned, offline ss-video artifact format and a synthetic or openly reusable
   benign scene fixture. Cross-service publication would require the consumer's ss-common contract.
+  Statements use the [domain profile validator](current/domain-profiles.md#validating).
 - User-visible outcome: An analyst can trace a verified timeline statement to its video interval.
 - Scope boundary: A read-only semantic projection over archived observations. The existing
   ss-video verifier, track identity, event scheduling, and service contracts remain authoritative.
@@ -189,9 +170,9 @@ own repositories. See the [release stages](../design/spec.md#release-stages).
 
 - Serves: `structured-and-media-pilots` -- [Structured and media producer pilots](../design/spec.md#structured-and-media-producer-pilots)
 - Agent status: CLEAR
-- Requires: `stage-2-define-profiles-and-statements`
 - Dependencies: A pinned fl-op canonical snapshot and two plan revisions for a small synthetic
-  civil construction or agricultural scenario.
+  civil construction or agricultural scenario. Statements use the
+  [domain profile validator](current/domain-profiles.md#validating).
 - User-visible outcome: An analyst can explain which plan revision produced an assignment or
   constraint result and inspect the source record with units and valid time intact.
 - Scope boundary: An offline, read-only explanation artifact. fl-op owns ODCS, solver decisions,
@@ -209,9 +190,10 @@ own repositories. See the [release stages](../design/spec.md#release-stages).
 - Serves: `structured-and-media-pilots` -- [Structured and media producer pilots](../design/spec.md#structured-and-media-producer-pilots)
 - Agent status: CLEAR
 - Research: yes
-- Requires: `stage-2-index-source-passages`, `stage-2-define-profiles-and-statements`
+- Requires: `stage-2-index-source-passages`
 - Dependencies: A pinned, redistributable arxiv-int corpus artifact or a fixture from its public
-  anchor and rendition contracts.
+  anchor and rendition contracts. Statements use the
+  [domain profile validator](current/domain-profiles.md#validating).
 - User-visible outcome: arxiv-int can decide whether to expose its evidence through the shared
   interface without duplicating its archive or evidence model.
 - Scope boundary: A small interchange trial. arxiv-int owns archive operations, the ODCS registry,

@@ -45,8 +45,10 @@ with their own schema IDs or versions. A consumer opts in explicitly, for exampl
 the repository commits a schema for each. `schema_exports` refuses two families that would export
 one path, so an extension cannot replace a released schema. The extensions are the
 [source snapshot](source-snapshots.md#manifest) manifest, `kn-ontology.source-snapshot` `1.0.0`,
-and the [evidence anchor](evidence-anchors.md#evidence-record) record,
-`kn-ontology.evidence-anchors` `1.0.0`.
+the [evidence anchor](evidence-anchors.md#evidence-record) record,
+`kn-ontology.evidence-anchors` `1.0.0`, and the [domain profile](domain-profiles.md#profiles)
+and [statement](domain-profiles.md#statement-record) records, `kn-ontology.domain-profile` and
+`kn-ontology.statements` `1.0.0`.
 
 book-ocr pins one exact kn-ontology ref, and KN Event Horizon and loc-lm-bench inherit it. An
 application that imports the extended Python API in the same environment must resolve that same

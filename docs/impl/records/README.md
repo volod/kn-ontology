@@ -24,5 +24,6 @@ decision. A record can name a plan task by ID because plan headings disappear on
 | 0007 | `stage-2-carry-source-citations` | [0007-source-citation-stage-2-carry-source-citations](0007-source-citation-stage-2-carry-source-citations.md) |
 | 0008 | `stage-2-build-source-snapshots` | [0008-snapshot-provenance-stage-2-build-source-snapshots](0008-snapshot-provenance-stage-2-build-source-snapshots.md) |
 | 0009 | `stage-2-resolve-evidence-anchors` | [0009-snapshot-provenance-stage-2-resolve-evidence-anchors](0009-snapshot-provenance-stage-2-resolve-evidence-anchors.md) |
+| 0010 | `stage-2-define-profiles-and-statements` | [0010-domain-profiles-stage-2-define-profiles-and-statements](0010-domain-profiles-stage-2-define-profiles-and-statements.md) |
 
-Next unused sequence is `0010`.
+Next unused sequence is `0011`.
