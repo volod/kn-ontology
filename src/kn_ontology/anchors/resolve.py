@@ -166,7 +166,7 @@ class EvidenceResolver:
         resolver = self.resolvers.get(reference.selector.kind)
         if resolver is None:
             raise AnchorFailure("unknown-selector", f"no {reference.selector.kind} resolver")
-        data = self._read(revision, row)
+        data = read_artifact(self.reader, revision, row)
         return resolver.resolve(AnchorTarget(reference, revision, data)), current
 
     def _locate(
@@ -185,15 +185,17 @@ class EvidenceResolver:
             raise AnchorFailure("superseded-revision", f"{source} is now at {latest}")
         return revision, current
 
-    def _read(self, revision: SourceRevision, row: SnapshotArtifact) -> bytes:
-        place = f"{revision.source_id}/{row.path}"
-        try:
-            data = self.reader.artifact(revision, row.path)
-        except SnapshotIntegrityError as error:
-            raise AnchorFailure("artifact-integrity", f"{place}: {error}") from error
-        if len(data) != row.size or hashlib.sha256(data).hexdigest() != row.sha256:
-            raise AnchorFailure("artifact-integrity", f"{place}: bytes differ from the digest")
-        return data
+
+def read_artifact(reader: ArtifactReader, revision: SourceRevision, row: SnapshotArtifact) -> bytes:
+    """Read an admitted artifact and verify its bytes against its manifest row."""
+    place = f"{revision.source_id}/{row.path}"
+    try:
+        data = reader.artifact(revision, row.path)
+    except SnapshotIntegrityError as error:
+        raise AnchorFailure("artifact-integrity", f"{place}: {error}") from error
+    if len(data) != row.size or hashlib.sha256(data).hexdigest() != row.sha256:
+        raise AnchorFailure("artifact-integrity", f"{place}: bytes differ from the digest")
+    return data
 
 
 def diagnostics_bytes(diagnostics: Iterable[AnchorDiagnostic]) -> bytes:

@@ -22,3 +22,5 @@ change. Write behavior, modules, commands, and durable findings at the narrowest
   of a source revision through one typed reference.
 - [Domain profiles](current/domain-profiles.md) validates typed, qualified statements against a
   versioned profile and reviews statement and identity proposals with their evidence.
+- [Passage index](current/passage-index.md) searches original text and producer-supplied
+  aliases and opens each result at its exact source span.

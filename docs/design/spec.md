@@ -392,7 +392,7 @@ to its current implementation. Registry order determines scheduling priority.
 | 13 | `source-citation` | shipped | A planted citation on every profile note and the SKOS scheme, a refused mismatch, and unchanged default outputs | [Source citations](../impl/current/product-core.md#source-citations) |
 | 14 | `snapshot-provenance` | shipped | Deterministic replay, revision history, and exact evidence resolution | [Source snapshots](../impl/current/source-snapshots.md) and [evidence anchors](../impl/current/evidence-anchors.md) |
 | 15 | `domain-profiles` | shipped | Shared validation, typed statements, scoped conflicts, and review | [Domain profiles](../impl/current/domain-profiles.md) |
-| 16 | `corpus-index-and-maps` | planned | Lexical citations, scoped views, and stable map exports | - |
+| 16 | `corpus-index-and-maps` | planned | Lexical citations, scoped views, and stable map exports | [Passage index](../impl/current/passage-index.md) |
 | 17 | `knowledge-coverage` | planned | Planted gaps, explicit unknowns, and curator-labeled evaluation | - |
 | 18 | `ramble-knowledge-spaces` | planned | Review and filter evidence-backed ideas across two sessions | - |
 | 19 | `nadra-corpus-organization` | planned | Index a mixed corpus, traverse maps, and measure gap triage | - |

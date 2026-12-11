@@ -71,17 +71,25 @@ class TextResolver:
 
     def resolve(self, target: AnchorTarget) -> TextEvidence:
         selector = _selected(target, TextSelector)
-        try:
-            text = target.data.decode("utf-8")
-        except UnicodeDecodeError as error:
-            raise AnchorFailure(
-                "undecodable", f"{target.reference.artifact} is not UTF-8"
-            ) from error
-        if selector.char_end > len(text):
-            raise AnchorFailure(
-                "out-of-range", f"span ends at {selector.char_end}; the text has {len(text)}"
-            )
-        return TextEvidence(kind="text", text=text[selector.char_start : selector.char_end])
+        text = decode_text(target.data, target.reference.artifact)
+        return TextEvidence(kind="text", text=select_text(text, selector))
+
+
+def decode_text(data: bytes, artifact: str) -> str:
+    """Decode the exact UTF-8 text whose characters a selector counts."""
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError as error:
+        raise AnchorFailure("undecodable", f"{artifact} is not UTF-8") from error
+
+
+def select_text(text: str, selector: TextSelector) -> str:
+    """Open a text selector in an already decoded artifact."""
+    if selector.char_end > len(text):
+        raise AnchorFailure(
+            "out-of-range", f"span ends at {selector.char_end}; the text has {len(text)}"
+        )
+    return text[selector.char_start : selector.char_end]
 
 
 def convert_interval(start: int, end: int, source: Timebase, target: Timebase) -> tuple[int, int]:

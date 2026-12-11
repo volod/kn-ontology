@@ -19,32 +19,12 @@ own repositories. See the [release stages](../design/spec.md#release-stages).
 
 ### Corpus indexing and knowledge maps -- `corpus-index-and-maps`
 
-#### stage-2-index-source-passages
-
-- Serves: `corpus-index-and-maps` -- [Corpus indexing and knowledge maps](../design/spec.md#corpus-indexing-and-knowledge-maps)
-- Agent status: CLEAR
-- Dependencies: [Text evidence references](current/evidence-anchors.md#references-and-selectors)
-  that open each hit.
-- User-visible outcome: A reader can search original text and normalized aliases in one index
-  and open exactly where each hit came from.
-- Scope boundary: Passage catalog, deterministic lexical baseline, and source/language filters.
-  Producer input determines the audience and text normalization provenance.
-- Data and artifact paths: `src/kn_ontology/`, `tests/`, `schemas/`, and `$DATA_DIR/stage-2/<run-id>/passages/`.
-- Execution path: Index admitted Markdown passages from two book artifacts and a plain text source.
-  Plant multilingual aliases, identical labels, nested sections, and a partial corpus.
-- Acceptance gates: Correct top hits and matched aliases with exact anchors. Stable ties and output
-  under reorder and replay. Reusing unchanged source partitions matches a clean rebuild. Check
-  retained and revised passage identity and absence of withheld content from results and totals.
-  Return partial-input diagnostics with scoped results.
-- Documentation target: Add a passage API reference under [current-state areas](current.md#areas).
-
 #### stage-2-project-knowledge-maps
 
 - Serves: `corpus-index-and-maps` -- [Corpus indexing and knowledge maps](../design/spec.md#corpus-indexing-and-knowledge-maps)
 - Agent status: CLEAR
-- Requires: `stage-2-index-source-passages`
-- Dependencies: [Accepted identities and review state](current/domain-profiles.md#identity)
-  that the cross-source and review views project.
+- Dependencies: The [passage catalog](current/passage-index.md#building-the-catalog) and
+  [accepted identities and review state](current/domain-profiles.md#identity).
 - User-visible outcome: A reader can switch among topic/prerequisite, source/evidence, and
   reviewed cross-source views using the same snapshot and citations.
 - Scope boundary: Reusable projections, bounded neighborhoods, facets, and JSON/Markdown exports.
@@ -190,9 +170,9 @@ own repositories. See the [release stages](../design/spec.md#release-stages).
 - Serves: `structured-and-media-pilots` -- [Structured and media producer pilots](../design/spec.md#structured-and-media-producer-pilots)
 - Agent status: CLEAR
 - Research: yes
-- Requires: `stage-2-index-source-passages`
 - Dependencies: A pinned, redistributable arxiv-int corpus artifact or a fixture from its public
-  anchor and rendition contracts. Statements use the
+  anchor and rendition contracts. The trial uses the
+  [passage catalog](current/passage-index.md#building-the-catalog). Statements use the
   [domain profile validator](current/domain-profiles.md#validating).
 - User-visible outcome: arxiv-int can decide whether to expose its evidence through the shared
   interface without duplicating its archive or evidence model.

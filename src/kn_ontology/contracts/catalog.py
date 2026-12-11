@@ -31,6 +31,11 @@ from kn_ontology.contracts.ontology import (
     ONTOLOGY_SCHEMA_VERSION,
     BookOntology,
 )
+from kn_ontology.contracts.passages import (
+    PASSAGE_CATALOG_SCHEMA_ID,
+    PASSAGE_CATALOG_SCHEMA_VERSION,
+    PassageCatalog,
+)
 from kn_ontology.contracts.profiles import (
     DOMAIN_PROFILE_SCHEMA_ID,
     DOMAIN_PROFILE_SCHEMA_VERSION,
@@ -122,6 +127,12 @@ EXTENSION_FAMILIES: tuple[ContractFamily, ...] = (
         "Typed, qualified statements with evidence, review decisions, identities, and conflicts.",
         StatementSet,
         STATEMENTS_SCHEMA_VERSION,
+    ),
+    ContractFamily(
+        PASSAGE_CATALOG_SCHEMA_ID,
+        "Admitted source passages with original text, aliases, provenance, and evidence references.",
+        PassageCatalog,
+        PASSAGE_CATALOG_SCHEMA_VERSION,
     ),
 )
 
