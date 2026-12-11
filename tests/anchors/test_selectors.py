@@ -11,6 +11,7 @@ from kn_ontology.anchors.selectors import (
     RecordResolver,
     TextResolver,
     convert_interval,
+    json_lines_records,
     json_records,
 )
 from kn_ontology.contracts.anchors import (
@@ -155,6 +156,34 @@ def test_record_tables_without_stable_keys_are_refused(rows: object, code: str) 
     assert _code(lambda: resolver.resolve(_records(_record("a"), rows))) == code
     broken = _target(b"{not json", _record("a"), "records.json")
     assert _code(lambda: resolver.resolve(broken)) == "undecodable"
+
+
+def test_json_lines_records_resolve_like_a_json_array() -> None:
+    resolver = RecordResolver(json_lines_records("id"))
+    lines = b'{"id": "a", "note": "x\xe2\x80\xa8y"}\r\n\n{"id": "b", "hours": null}\n{"hours": 2}\n'
+    target = _target(lines, _record("a", "note"), "records.jsonl")
+    assert resolver.resolve(target).value == "x\u2028y"
+    assert resolver.resolve(_target(lines, _record("b"), "records.jsonl")).value == {
+        "id": "b",
+        "hours": None,
+    }
+    assert _code(lambda: resolver.resolve(_target(lines, _record("c"), "r.jsonl"))) == (
+        "unknown-record"
+    )
+
+
+@pytest.mark.parametrize(
+    ("data", "code"),
+    [
+        (b'{"id": "a"}\n{"id": "a"}\n', "ambiguous-key"),
+        (b'{"id": "a"}\n["a"]\n', "undecodable"),
+        (b'{"id": "a"}\n{not json\n', "undecodable"),
+        (b'{"id": "\xff"}\n', "undecodable"),
+    ],
+)
+def test_json_lines_records_refuse_unkeyable_lines(data: bytes, code: str) -> None:
+    resolver = RecordResolver(json_lines_records("id"))
+    assert _code(lambda: resolver.resolve(_target(data, _record("a"), "r.jsonl"))) == code
 
 
 def test_a_resolver_refuses_a_selector_kind_it_does_not_serve() -> None:

@@ -1,0 +1,96 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R 6 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 1569 >>
+stream
+BT /F1 10 Tf 14 TL 72 740 Td
+(PUMP P-7 INSPECTION REPORT) '
+() '
+(North Reservoir pumping station, duty pump P-7. Inspection carried out on 2 March 2026 by) '
+(maintenance crew B during the morning shift. The pump was running at full load on the duty) '
+(line when the readings were taken, and the standby pump P-8 was isolated for the whole) '
+(visit. The station log showed 1,912 running hours since the last bearing change and no trips) '
+(in the previous thirty days. Ambient temperature in the pump hall was 14  degC at the start of) '
+(the inspection.) '
+() '
+(1 Findings) '
+() '
+(The drive-end bearing ran at 71  degC under full load, above the 65  degC alert threshold.) '
+(Vibration velocity at the drive end measured 4.2 mm/s, within the 7.1 mm/s limit. The non-) '
+(drive-end bearing ran at 58  degC and its vibration velocity was 2.1 mm/s. The mechanical seal) '
+(showed no visible leakage and the coupling guard was secure. Lubricant in the drive-end) '
+(housing was darker than the reference sample, and a faint burnt odour was noticed at the) '
+(housing vent. The motor current was 41 A against a rated current of 46 A.) '
+() '
+(The suction pressure gauge read 1.8 bar and the discharge gauge read 6.4 bar. Both gauges) '
+(were within their calibration dates. No unusual noise was heard at the volute or along the) '
+(discharge pipework. The base frame bolts were checked and none were loose. The crew compared) '
+(these readings with the operator's commissioning sheet and found the discharge pressure) '
+(unchanged since the last inspection.) '
+() '
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 1829 >>
+stream
+BT /F1 10 Tf 14 TL 72 740 Td
+(Electrical checks were made at the motor terminal box and the local control panel.) '
+(Insulation resistance of the motor windings measured 180 megohm at 500 V, well above the) '
+(acceptance value. The earth bonding strap on the base frame was intact and its fixing was) '
+(tight. Terminal covers were in place and the cable glands showed no signs of moisture. The) '
+(local stop button and the remote stop from the control room both tripped the motor) '
+(correctly. The anti-condensation heater was off, as expected while the motor was running.) '
+(Cooling air to the motor was unobstructed and the fan cowl was clean. Paint on the discharge) '
+(flange showed light surface rust, which does not affect operation but should be cleaned at) '
+(the next outage. The coupling alignment was last checked in November 2025, when the recorded) '
+(offset was 0.05 mm. The suction strainer was cleaned in January 2026 and the differential) '
+(pressure across it was normal during this visit. Spare bearings of the correct type are held) '
+(in the station store.) '
+() '
+(2 Actions) '
+() '
+(Replace the drive-end bearing during the April outage and confirm shaft alignment before) '
+(restart. Take a lubricant sample from the drive-end housing for laboratory analysis before) '
+(the outage. Re-measure vibration after the replacement and record the value in the) '
+(maintenance log. Until the outage, check the bearing temperature every shift and stop the) '
+(pump if it exceeds 80  degC. Keep the standby pump P-8 ready for a changeover at short notice.) '
+() '
+(The crew lead signed this report on 2 March 2026. The next routine inspection is due in June) '
+(2026.) '
+() '
+(Measurement   Value   Limit) '
+(Drive-end bearing temperature   71  degC   65  degC) '
+(Vibration velocity   4.2 mm/s   7.1 mm/s) '
+ET
+endstream
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000218 00000 n 
+0000000344 00000 n 
+0000001965 00000 n 
+0000002091 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+3972
+%%EOF

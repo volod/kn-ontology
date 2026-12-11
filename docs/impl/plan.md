@@ -17,29 +17,7 @@ own repositories. See the [release stages](../design/spec.md#release-stages).
 
 ## Agent Implementation Tasks
 
-### Structured and media producer pilots -- `structured-and-media-pilots`
-
-#### stage-2-evaluate-arxiv-int-adapter (optional)
-
-- Serves: `structured-and-media-pilots` -- [Structured and media producer pilots](../design/spec.md#structured-and-media-producer-pilots)
-- Agent status: CLEAR
-- Research: yes
-- Dependencies: A pinned, redistributable arxiv-int corpus artifact or a fixture from its public
-  anchor and rendition contracts. The trial uses the
-  [passage catalog](current/passage-index.md#building-the-catalog). Statements use the
-  [domain profile validator](current/domain-profiles.md#validating).
-- User-visible outcome: arxiv-int can decide whether to expose its evidence through the shared
-  interface without duplicating its archive or evidence model.
-- Scope boundary: A small interchange trial. arxiv-int owns archive operations, the ODCS registry,
-  relational database, canonical facts, and existing search.
-- Data and artifact paths: `tests/` and `$DATA_DIR/stage-2/<run-id>/arxiv-int/`.
-- Execution path: Try two occurrences of the same archived file and a second rendition with an
-  updated extractor fingerprint. Compare native anchors to returned citations.
-- Acceptance gates: Preserve path/occurrence identity, shared content ID, rendition identity, and
-  resolvable source spans. Record any native selector that cannot be represented. Material lineage
-  loss is a valid negative result and leaves the consumer's native interface in place.
-- Documentation target: [Current-state areas](current.md#areas) for an adopted handoff or the
-  [closed-research register](future-research.md) for a negative result.
+No agent implementation tasks are open.
 
 ## Human-Assisted Tasks
 

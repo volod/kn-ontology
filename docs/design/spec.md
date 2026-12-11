@@ -369,6 +369,8 @@ unverified video admissions, scenario isolation, and the integrity of original p
 A missing timebase, qualifier, or compatible input contract blocks the affected projection only.
 arxiv-int is the next portfolio candidate for the passage and lineage interface. A fixture must
 retain both archive occurrence and content/rendition identity before recommending shared artifacts.
+Each exported citation names the extraction it was cut from, because arxiv-int's chunk IDs derive
+from content alone.
 
 ## Capability Registry
 
@@ -396,7 +398,7 @@ to its current implementation. Registry order determines scheduling priority.
 | 17 | `knowledge-coverage` | shipped | Planted gaps, explicit unknowns, and curator-labeled evaluation | [Coverage profiles](../impl/current/coverage-profiles.md) |
 | 18 | `ramble-knowledge-spaces` | shipped | Review and filter evidence-backed ideas across two synthetic sessions | [Ramble Session pilot](../impl/current/ramble-session.md) |
 | 19 | `nadra-corpus-organization` | shipped | Index a mixed corpus, traverse maps, and measure gap triage | [Nadra books and texts pilot](../impl/current/nadra.md) |
-| 20 | `structured-and-media-pilots` | shipped | Replay timestamped and structured artifacts from two producer domains | [ss-video observation pilot](../impl/current/ss-video.md), [fl-op plan revision pilot](../impl/current/fl-op.md) |
+| 20 | `structured-and-media-pilots` | shipped | Replay timestamped and structured artifacts from two producer domains | [ss-video observation pilot](../impl/current/ss-video.md), [fl-op plan revision pilot](../impl/current/fl-op.md), [arxiv-int interchange trial](../impl/current/arxiv-int.md) |
 
 ## Documentation and planning integrity
 

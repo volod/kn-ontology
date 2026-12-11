@@ -62,7 +62,10 @@ compare case-insensitively as whole tags. An English passage with a French alias
 with the French phrase while filtering for English.
 
 The baseline normalizes case and Unicode and compares letter and digit tokens, retaining
-combining marks attached to those tokens. A passage is a candidate if its text or aliases match
+combining marks attached to those tokens. Invisible format characters inside a word, such as
+a soft hyphen kept by a PDF text layer, are skipped, so `mainte` and `nance` around a soft
+hyphen match `maintenance`. A zero-width space still separates words. Hits return the original
+characters. A passage is a candidate if its text or aliases match
 a query term. Ranking prefers more distinct query terms matched, then an exact alias token
 sequence, then a contiguous text phrase, then more distinct query terms matched in the text.
 Remaining ties follow source ID and source order. Hits include the original passage,
@@ -112,9 +115,10 @@ edited identities, and byte equality after reorder and replay. It also checks re
 against a clean rebuild and narrows a previously broader catalog to verify admission during reuse.
 The run requires a new or empty output folder.
 
-The [search tests](../../../tests/passages/test_search.py) cover lexical scoring, filters, and
-reuse. The [build tests](../../../tests/passages/test_build.py) cover stale inputs, unreadable
-text, and retry. The [contract test](../../../tests/contracts/test_passages.py) checks
+The [search tests](../../../tests/passages/test_search.py) cover lexical scoring, filters,
+format characters inside words, and reuse. The
+[build tests](../../../tests/passages/test_build.py) cover stale inputs, unreadable text, and
+retry. The [contract test](../../../tests/contracts/test_passages.py) checks
 the opt-in schema and catalog round-trip. The
 [task record](../records/0011-corpus-index-and-maps-stage-2-index-source-passages.md) holds the
 acceptance evidence.

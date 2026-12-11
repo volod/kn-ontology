@@ -1,0 +1,117 @@
+{
+  "collection": "arxiv-int:corpus",
+  "inventory": {
+    "files": [
+      {
+        "path": "source-occurrences.jsonl",
+        "sha256": "1fd9a94815335d42694ebd5bf3177a0ba513ba62646b0c0ebb8f935f9816cfb6"
+      },
+      {
+        "path": "source-occurrences.metadata.jsonl",
+        "sha256": "1ce806d8c2c079ed167bf8c0c4e1889c9875dbaed7f85fd50f06270c0df456b0"
+      }
+    ],
+    "root": "inventory",
+    "scan_id": "run-6f1c3a9d2b7e4f0a8c5d1e2f3a4b5c6d"
+  },
+  "producer_commit": "10ae006781577f783e1332906256aa57f7045d3b",
+  "renditions": [
+    {
+      "chunker_id": "bd7eff1dfdbf6e238dea628aa18c61d0",
+      "extraction_snapshot": "4b2e8f1a9c3d47e6b5a0f1e2d3c4b5a6",
+      "extractor": "docling",
+      "files": [
+        {
+          "path": "chunk/chunks.jsonl",
+          "sha256": "0b03dd526c2f12dd2132026938e84e64621a4d60fe252b249043b9c40d74dbbc"
+        },
+        {
+          "path": "chunk/chunks.metadata.jsonl",
+          "sha256": "19a5296503a805556495c8567942f4261f8f65c5dec08932f25d833828cff2d7"
+        },
+        {
+          "path": "extract/documents.jsonl",
+          "sha256": "555e8a2e450d29524d67e15ee12367b336eda80ebf23ade64071c8af07cf3e64"
+        },
+        {
+          "path": "extract/documents.metadata.jsonl",
+          "sha256": "ffa9162e8997a36b0d6f9735bdfe88bc35604d53a4923f4b1dbb39983deefd53"
+        },
+        {
+          "path": "extract/occurrences.jsonl",
+          "sha256": "368ac5c574daefc7ee33dcdc4f4b20a86c14d58e8bc24184247e159edf6a58da"
+        },
+        {
+          "path": "extract/spans.jsonl",
+          "sha256": "7af0611b854a80ff140cb09dac883b9e03007b3b3c583209c6cf46988cb1568b"
+        },
+        {
+          "path": "extract/spans.metadata.jsonl",
+          "sha256": "14b779af5bfda04af6cdf97af36a9df07e36e432641bc16224bd2da144bcb3c3"
+        },
+        {
+          "path": "extract/text/388183eee55d62643671f0077335d06c0a13c18703b0aca82530c61bc7f7fef5.txt",
+          "sha256": "8e63b04ef6cd07805a0e29fcf9896b28df8af8a8f8a5b564daca0e16b97a4a47"
+        },
+        {
+          "path": "normalize/canonical/9c7a59ff2b2a0019a2c8206d3e42a25cebfb4f87dd39d9990cbef11486ea27c3.txt",
+          "sha256": "7e7eb71bfd7f1353414b92ecddcd9c43d5fdd475edfd4d141421a07d5b058083"
+        }
+      ],
+      "generation_id": "run-6f1c3a9d2b7e4f0a8c5d1e2f3a4b5c6d",
+      "name": "docling-2.31.0",
+      "normalizer_id": "498f6bd79f7dacec55d1bc8d01a9dcbe",
+      "root": "renditions/docling-2.31.0",
+      "tool_version": "Docling version: 2.31.0"
+    },
+    {
+      "chunker_id": "bd7eff1dfdbf6e238dea628aa18c61d0",
+      "extraction_snapshot": "c7d8e9f0a1b24c3d8e5f6a7b8c9d0e1f",
+      "extractor": "docling",
+      "files": [
+        {
+          "path": "chunk/chunks.jsonl",
+          "sha256": "be632196358d4e5cd5f076fdcdbcb5e2304abd66ee0b7228aaf514ba49919c40"
+        },
+        {
+          "path": "chunk/chunks.metadata.jsonl",
+          "sha256": "a2f6ecc29957e080be675e76c7fe9b1af0a18d524198eb2d50eec332629b8d71"
+        },
+        {
+          "path": "extract/documents.jsonl",
+          "sha256": "5ed67b4c8a1163e08e8fc37fb9dcc35827d83b6a4be985e3216db3eed4ecad58"
+        },
+        {
+          "path": "extract/documents.metadata.jsonl",
+          "sha256": "4af8f339956011bbbf17f41e7ab51fa4b79e5f18db9a01e616272c0230043a3c"
+        },
+        {
+          "path": "extract/occurrences.jsonl",
+          "sha256": "368ac5c574daefc7ee33dcdc4f4b20a86c14d58e8bc24184247e159edf6a58da"
+        },
+        {
+          "path": "extract/spans.jsonl",
+          "sha256": "274d5c5d78efa0f2d31fa549ae49897523779248df8c048bfe719a61167ca9b9"
+        },
+        {
+          "path": "extract/spans.metadata.jsonl",
+          "sha256": "7a5afca0398f5708dea1ac5b5198780e7de3fa661de14d1c10fcf9bbbc1d093e"
+        },
+        {
+          "path": "extract/text/388183eee55d62643671f0077335d06c0a13c18703b0aca82530c61bc7f7fef5.txt",
+          "sha256": "1dfcf00b111c9e8f699c129cc0306c2dd8f0226ef2793a5922af6653ff272dcd"
+        },
+        {
+          "path": "normalize/canonical/9c7a59ff2b2a0019a2c8206d3e42a25cebfb4f87dd39d9990cbef11486ea27c3.txt",
+          "sha256": "3b165e66a8a6b14297aff24ef60af0e13535e9aaef2a65bf0badc77ca7406106"
+        }
+      ],
+      "generation_id": "run-9a7b5c3d1e2f40618293a4b5c6d7e8f9",
+      "name": "docling-2.33.0",
+      "normalizer_id": "498f6bd79f7dacec55d1bc8d01a9dcbe",
+      "root": "renditions/docling-2.33.0",
+      "tool_version": "Docling version: 2.33.0"
+    }
+  ],
+  "schema_version": "kn-ontology.arxiv-int-archive.v1"
+}

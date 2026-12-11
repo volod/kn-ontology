@@ -17,7 +17,7 @@ export MYPY_CACHE_DIR := $(DATA_ROOT)/cache/mypy
 .PHONY: help bootstrap venv lock run evaluate-linear-knowledge-ordering replay-source-snapshots \
 	resolve-evidence-anchors validate-domain-profiles index-source-passages project-knowledge-maps \
 	measure-graph-evidence-retrieval evaluate-coverage-profiles prototype-ramble-session-space pilot-nadra-books-and-texts \
-	pilot-ss-video-observations pilot-fl-op-plan-revisions doctor \
+	pilot-ss-video-observations pilot-fl-op-plan-revisions evaluate-arxiv-int-adapter doctor \
 	format format-check lint typecheck test coverage \
 	complexity-gate shell-lint-gate lint-md lint-doc-links lint-spec-plan plan-status generate-contracts check-contracts \
 	check-compatibility check-compatibility-clean-env \
@@ -92,6 +92,12 @@ pilot-fl-op-plan-revisions: ## Replay the fl-op planning fixture under DATA_DIR/
 		"$(PY)" -m kn_ontology.devtools.fl_op.run \
 		--archive "$(PROJECT_ROOT)/tests/fixtures/fl-op" \
 		--out "$(if $(filter file,$(origin DATA_DIR)),$$DATA_DIR,$(DATA_ROOT))/stage-2/$(RUN_ID)/fl-op"
+
+evaluate-arxiv-int-adapter: ## Run the arxiv-int interchange trial under DATA_DIR/stage-2/RUN_ID
+	@source "$(PROJECT_ROOT)/scripts/shared/common.sh"; kno_load_env; \
+		"$(PY)" -m kn_ontology.devtools.arxiv_int.run \
+		--archive "$(PROJECT_ROOT)/tests/fixtures/arxiv-int" \
+		--out "$(if $(filter file,$(origin DATA_DIR)),$$DATA_DIR,$(DATA_ROOT))/stage-2/$(RUN_ID)/arxiv-int"
 
 doctor: ## Verify required tools, files, and the installed package
 	@command -v git >/dev/null

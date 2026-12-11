@@ -81,9 +81,11 @@ does not validate gets the digest of its JSON payload as its ID.
   `MediaEvidence` is the seek range that covers the whole selected interval. An end beyond the
   stream's duration is `out-of-range`.
 - `RecordResolver(records)` asks the producer's record catalog for a table keyed by stable key.
-  `json_records(key_field)` reads a JSON array of objects. An object without a non-empty string
-  key cannot be selected, and two objects with one key make the artifact `ambiguous-key`. Without
-  a field, the evidence value is the whole record.
+  `json_records(key_field)` reads a JSON array of objects, and `json_lines_records(key_field)`
+  reads one object per line, splitting only at line feeds and skipping blank lines. An object
+  without a non-empty string key cannot be selected, and two objects with one key make the
+  artifact `ambiguous-key`. A row that is not an object or not JSON makes it `undecodable`.
+  Without a field, the evidence value is the whole record.
 
 ## Evidence record
 
@@ -120,8 +122,9 @@ bytes were identical. The run fails on an output folder that is not empty.
 stale reference and its retained revision, the four statuses, a denied reference that reads no
 artifact, substituted and tampered bytes, a missing resolver, order-independent batches without
 withheld content, and malformed and abbreviated payloads. `tests/anchors/test_selectors.py`
-covers multibyte text, timebase conversions including NTSC, media and record failures, and
-selector kinds that a resolver does not serve. `tests/contracts/test_anchors.py` validates a
-resolved record against the exported schema and refuses inconsistent records.
+covers multibyte text, timebase conversions including NTSC, media and record failures, JSON
+Lines records, and selector kinds that a resolver does not serve.
+`tests/contracts/test_anchors.py` validates a resolved record against the exported schema and
+refuses inconsistent records.
 `tests/devtools/test_anchor_resolution.py` runs the planted resolution.
 [Evidence anchor record](../records/0009-snapshot-provenance-stage-2-resolve-evidence-anchors.md).

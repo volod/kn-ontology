@@ -36,3 +36,5 @@ change. Write behavior, modules, commands, and durable findings at the narrowest
   the exact interval of an archived clip.
 - [fl-op plan revision pilot](current/fl-op.md) traces resource assignments and conditions
   to exact fields in historical planning artifacts.
+- [arxiv-int interchange trial](current/arxiv-int.md) opens archived passages through
+  occurrence, content, and rendition identities and records which native selectors cross.

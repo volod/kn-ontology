@@ -33,5 +33,6 @@ decision. A record can name a plan task by ID because plan headings disappear on
 | 0016 | `stage-2-pilot-nadra-books-and-texts` | [0016-nadra-corpus-organization-stage-2-pilot-nadra-books-and-texts](0016-nadra-corpus-organization-stage-2-pilot-nadra-books-and-texts.md) |
 | 0017 | `stage-2-pilot-ss-video-observations` | [0017-structured-and-media-pilots-stage-2-pilot-ss-video-observations](0017-structured-and-media-pilots-stage-2-pilot-ss-video-observations.md) |
 | 0018 | `stage-2-pilot-fl-op-plan-revisions` | [0018-structured-and-media-pilots-stage-2-pilot-fl-op-plan-revisions](0018-structured-and-media-pilots-stage-2-pilot-fl-op-plan-revisions.md) |
+| 0019 | `stage-2-evaluate-arxiv-int-adapter` | [0019-structured-and-media-pilots-stage-2-evaluate-arxiv-int-adapter](0019-structured-and-media-pilots-stage-2-evaluate-arxiv-int-adapter.md) |
 
-Next unused sequence is `0019`.
+Next unused sequence is `0020`.
