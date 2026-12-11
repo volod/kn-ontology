@@ -28,3 +28,5 @@ change. Write behavior, modules, commands, and durable findings at the narrowest
   and review evidence from a scoped passage catalog.
 - [Coverage profiles](current/coverage-profiles.md) checks scoped evidence against explicit
   expectations and retains findings and curator decisions across snapshots.
+- [Ramble Session pilot](current/ramble-session.md) follows ideas, dissent, and a revised decision
+  back to original turns across two synthetic sessions.

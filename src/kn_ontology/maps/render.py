@@ -7,6 +7,7 @@ from kn_ontology.contracts.anchors import TextSelector
 from kn_ontology.contracts.catalog import json_bytes
 from kn_ontology.contracts.knowledge_map import KnowledgeMap, MapEdge, MapEvidence, MapNode
 from kn_ontology.contracts.statement_set import ReviewDecision
+from kn_ontology.contracts.statements import Statement
 from kn_ontology.vault.metadata import ascii_markdown
 
 _TITLES = {
@@ -94,9 +95,23 @@ def _edge(row: MapEdge, nodes: dict[str, MapNode], claims: dict[str, str]) -> It
             f"  - {_text(item.name)} = {_text(item.value)}"
             for item in reviewed.statement.qualifiers
         )
+        yield from _times(reviewed.statement)
         yield from _decisions(row.claim.decisions)
         if reviewed.superseded_by is not None:
             yield f"  - [Replacement statement](#{claims[reviewed.superseded_by]})"
+
+
+def _times(statement: Statement) -> Iterator[str]:
+    for label, interval in (
+        ("Event time", statement.event_time),
+        ("Effective time", statement.effective),
+    ):
+        if interval is not None:
+            start = _text(interval.start) if interval.start is not None else "unbounded"
+            end = _text(interval.end) if interval.end is not None else "unbounded"
+            yield f"  - {label} [{start}, {end})"
+    if statement.recorded_at is not None:
+        yield f"  - Recorded at {_text(statement.recorded_at)}"
 
 
 def _evidence(row: MapEvidence) -> str:

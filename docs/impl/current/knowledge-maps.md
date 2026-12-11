@@ -62,6 +62,8 @@ when supplied. Use the [evidence resolver](evidence-anchors.md) to open a cited 
 The same admitted concept has the same node ID across views. A statement edge keeps its link
 when its review state changes. Markdown uses these IDs and the evidence reference IDs as
 fragment links. Passage text is rendered inline in the source view. JSON retains the exact text.
+Markdown statement edges show event and effective intervals and recording time when supplied.
+The [Ramble Session pilot](ramble-session.md) shows dated review and project and status filters.
 
 ## Reviewed passage expansion
 

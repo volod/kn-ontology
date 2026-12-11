@@ -17,27 +17,6 @@ own repositories. See the [release stages](../design/spec.md#release-stages).
 
 ## Agent Implementation Tasks
 
-### Ramble Session knowledge spaces -- `ramble-knowledge-spaces`
-
-#### stage-2-prototype-ramble-session-space
-
-- Serves: `ramble-knowledge-spaces` -- [Ramble Session knowledge spaces](../design/spec.md#ramble-session-knowledge-spaces)
-- Agent status: CLEAR
-- Dependencies: The [knowledge map projections](current/knowledge-maps.md). Use synthetic
-  transcript turns for the first pilot while the consumer defines its native transcript interface.
-- User-visible outcome: A user can explore ideas, decisions, dissent, and unresolved questions
-  across sessions and see the original speaker turns.
-- Scope boundary: Reusable transcript fixture, profile, evidence and review paths, and map demo.
-  Ramble Session owns recording, transcription, extraction, and long-running workflow.
-- Data and artifact paths: `tests/`, `docs/`, and `$DATA_DIR/stage-2/<run-id>/ramble/`.
-- Execution path: Supply two overlapping sessions, an explicit later decision, a conflicting idea,
-  and a homonym. Review candidates and render topic, project, time, and status views.
-- Acceptance gates: The planted questions about what changed and which evidence supports it are
-  answerable from both the direct and filtered views. Resolve each citation to the correct turn.
-  Retain dissent, unresolved questions, and superseded decisions. Keep label-only merges and
-  uncited model suggestions out of the accepted view.
-- Documentation target: Add a Ramble Session example under [current-state areas](current.md#areas).
-
 ### Nadra corpus organization -- `nadra-corpus-organization`
 
 #### stage-2-pilot-nadra-books-and-texts

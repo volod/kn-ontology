@@ -75,6 +75,10 @@ its inputs, paired citations, and metrics under `$DATA_DIR/stage-2/<run-id>/retr
 [coverage fixture](../impl/current/coverage-profiles.md#planted-run) and saves
 its reports and review under `$DATA_DIR/stage-2/<run-id>/coverage/`.
 
+`make prototype-ramble-session-space RUN_ID=<run-id>` publishes the
+[Ramble Session example](../impl/current/ramble-session.md) under
+`$DATA_DIR/stage-2/<run-id>/ramble/`.
+
 `make check-contracts` compares the committed schemas to the library catalog. Use
 `make generate-contracts` after an intentional contract change and review the resulting diff.
 A new record family goes in `EXTENSION_FAMILIES`, never in the released `FAMILIES`.
