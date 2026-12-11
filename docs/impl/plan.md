@@ -17,29 +17,6 @@ own repositories. See the [release stages](../design/spec.md#release-stages).
 
 ## Agent Implementation Tasks
 
-### Corpus indexing and knowledge maps -- `corpus-index-and-maps`
-
-#### stage-2-measure-graph-evidence-retrieval (optional)
-
-- Serves: `corpus-index-and-maps` -- [Corpus indexing and knowledge maps](../design/spec.md#corpus-indexing-and-knowledge-maps)
-- Agent status: RUN NEEDED
-- Research: yes
-- Dependencies: A standalone, redistributable fixture with labeled single- and multi-hop evidence.
-  Use the [scoped passage index and map traversal](current/knowledge-maps.md).
-- User-visible outcome: Maintainers know when reviewed graph expansion helps readers get to the
-  evidence within the same retrieval budget.
-- Scope boundary: A standalone comparison of library passage retrieval and graph expansion.
-  Consumer benchmarks own embeddings, rerankers, answer generation, and application defaults.
-- Data and artifact paths: `$DATA_DIR/stage-2/<run-id>/retrieval-eval/` holds the frozen config,
-  corpus digest, queries, metrics, and per-query citations.
-- Execution path: Run lexical search and reviewed graph expansion at fixed `k=10` with the same
-  passage budget. Freeze the held-out split, cost ceiling, and decision rule before scoring.
-- Acceptance gates: Report recall@10, all required spans@10, citation validity, latency, and paired
-  per-query results. Adoption needs a held-out evidence gain within the cost ceiling and no new
-  invalid citations. A valid negative retains baseline retrieval and records why.
-- Documentation target: [Current-state areas](current.md#areas) for adopted behavior or the
-  [closed-research register](future-research.md) for a negative result.
-
 ### Knowledge coverage and gaps -- `knowledge-coverage`
 
 #### stage-2-evaluate-coverage-profiles

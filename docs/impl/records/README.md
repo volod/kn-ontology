@@ -27,5 +27,6 @@ decision. A record can name a plan task by ID because plan headings disappear on
 | 0010 | `stage-2-define-profiles-and-statements` | [0010-domain-profiles-stage-2-define-profiles-and-statements](0010-domain-profiles-stage-2-define-profiles-and-statements.md) |
 | 0011 | `stage-2-index-source-passages` | [0011-corpus-index-and-maps-stage-2-index-source-passages](0011-corpus-index-and-maps-stage-2-index-source-passages.md) |
 | 0012 | `stage-2-project-knowledge-maps` | [0012-corpus-index-and-maps-stage-2-project-knowledge-maps](0012-corpus-index-and-maps-stage-2-project-knowledge-maps.md) |
+| 0013 | `stage-2-measure-graph-evidence-retrieval` | [0013-corpus-index-and-maps-stage-2-measure-graph-evidence-retrieval](0013-corpus-index-and-maps-stage-2-measure-graph-evidence-retrieval.md) |
 
-Next unused sequence is `0013`.
+Next unused sequence is `0014`.

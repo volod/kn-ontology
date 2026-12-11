@@ -4,7 +4,7 @@ A producer supplies the passages a reader may search. The index searches exact s
 and normalized aliases together and gives each hit a [text evidence reference](evidence-anchors.md)
 into the [source snapshot](source-snapshots.md). The
 [specification](../../design/spec.md#corpus-indexing-and-knowledge-maps) describes retrieval
-and the planned knowledge maps.
+and the knowledge maps.
 
 ## Building the catalog
 
@@ -96,7 +96,8 @@ declaration follows every query. Diagnostics carry only scoped IDs, the passage 
 known, and a code. Omitted sources and spans contribute no text, aliases, hits, or counts.
 
 [Knowledge maps](knowledge-maps.md#audience-scope-and-facets) use the same catalog and lexical
-ranking with passage selection from profile facets.
+ranking with passage selection from profile facets. To add evidence from the reviewed topic
+map, use [reviewed passage expansion](knowledge-maps.md#reviewed-passage-expansion).
 
 ## Planted run
 

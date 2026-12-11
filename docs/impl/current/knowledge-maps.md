@@ -63,6 +63,41 @@ The same admitted concept has the same node ID across views. A statement edge ke
 when its review state changes. Markdown uses these IDs and the evidence reference IDs as
 fragment links. Passage text is rendered inline in the source view. JSON retains the exact text.
 
+## Reviewed passage expansion
+
+Create `kn_ontology.maps.retrieval.ReviewedExpansion(projection)` once and call
+`search(query)` for up to ten `ReviewedPassageHit` rows. Each row carries an original
+passage and its exact source reference. A graph hit also carries the seed passage ID,
+root concept node ID, and node or edge ID that cited it in the topic view. Use the same
+[evidence resolver](evidence-anchors.md) to open either kind of hit.
+
+Expansion keeps the first six lexical hits. It uses concepts cited by the first two
+lexical hits as seeds, up to two distinct concepts in lexical rank and node ID order.
+For each seed, it collects node evidence in breadth-first order, then edge evidence in edge
+ID order, with limits of two hops, 12 nodes, and 20 edges. It inserts up to four new exact
+references and fills spare slots from the lexical results. Expansion reads the same
+audience and facet scope as `projection.index`. Supply the intended scope at projection
+time. Queries without a lexical seed return the lexical hits. The
+[lexical index](passage-index.md#searching) also supports per-query source and language filters.
+
+### Retrieval evaluation
+
+`make measure-graph-evidence-retrieval RUN_ID=<run-id>` compares both methods on 129 passages
+from 32 admitted synthetic sources. It freezes the configuration, scoped catalog and topic map
+digests, and the query split with required reference IDs before searching. The run writes these
+inputs, aggregate metrics, ranked citations, and paired query timings under
+`$DATA_DIR/stage-2/<run-id>/retrieval-eval/`. Supply a new or empty output directory.
+
+Expansion met the adoption rule on six held-out questions. It lifted macro recall@10 from
+77.8% to 91.7% and returned every required span for five questions, up from four. Two multi-hop
+questions gained evidence through a reviewed path. One lost a required lexical citation when
+a graph addition filled the last slot. Both methods resolved all 60 held-out citations.
+Measured query p95 was 57 microseconds for lexical search and 74 microseconds with expansion.
+The benchmark measures warm search on the synthetic fixture. The ordinary lexical search entry
+point remains the default. See the
+[task record](../records/0013-corpus-index-and-maps-stage-2-measure-graph-evidence-retrieval.md)
+for the limits, setup costs, and per-query outcomes.
+
 ## Planted run
 
 `make project-knowledge-maps RUN_ID=<run-id>` builds all views over two Markdown books and a

@@ -67,6 +67,10 @@ packaged synthetic Markdown. See the [library interface](../impl/current/product
 [knowledge map views](../impl/current/knowledge-maps.md#planted-run) under
 `$DATA_DIR/stage-2/<run-id>/maps/`.
 
+`make measure-graph-evidence-retrieval RUN_ID=<run-id>` runs the
+[retrieval evaluation](../impl/current/knowledge-maps.md#retrieval-evaluation) and saves
+its inputs, paired citations, and metrics under `$DATA_DIR/stage-2/<run-id>/retrieval-eval/`.
+
 `make check-contracts` compares the committed schemas to the library catalog. Use
 `make generate-contracts` after an intentional contract change and review the resulting diff.
 A new record family goes in `EXTENSION_FAMILIES`, never in the released `FAMILIES`.
