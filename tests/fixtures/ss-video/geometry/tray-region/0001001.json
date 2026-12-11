@@ -1,0 +1,38 @@
+{
+  "schema_version": "ss-video.geometry-sample.v1",
+  "mission_id": "mission-tile-tray",
+  "sample_id": "sample-tray",
+  "subject_id": "tray-region",
+  "t_sec": 1.001,
+  "frame": "tabletop_xy",
+  "center_m": [
+    0.57,
+    0.36,
+    0.02
+  ],
+  "extent_m": [
+    0.38,
+    0.34,
+    0.06
+  ],
+  "quaternion_xyzw": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+  ],
+  "depth_m": null,
+  "pose_position_m": null,
+  "metric_scale": "metric",
+  "calibration_id": "synthetic-grid",
+  "covariance_diag": [
+    0.0001,
+    0.0001,
+    0.0001
+  ],
+  "residual_m": 0.0,
+  "observation_count": 1,
+  "scale_confidence": 1.0,
+  "dynamic": false,
+  "embedding_ref": null
+}

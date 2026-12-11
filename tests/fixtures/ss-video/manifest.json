@@ -1,0 +1,91 @@
+{
+  "schema_version": "ss-video.analysis4d-manifest.v1",
+  "mission_id": "mission-tile-tray",
+  "profile": "fast",
+  "coordinate_frame": {
+    "name": "tabletop_xy",
+    "metric_scale": "metric",
+    "calibration_id": "synthetic-grid"
+  },
+  "created_at": "2026-04-08T00:00:00Z",
+  "artifacts": [
+    {
+      "path": "tracks.jsonl",
+      "kind": "tracks",
+      "schema_version": "ss-video.track.v1",
+      "sha256": "sha256:06e3c8e8e1a3c1eddc550f416243d39b326d98ab2fee5ad4797e33a1968cf245",
+      "bytes": 1210
+    },
+    {
+      "path": "graph-deltas.jsonl",
+      "kind": "graph_deltas",
+      "schema_version": "ss-video.graph-delta.v1",
+      "sha256": "sha256:027e79ac4e7caf9e69af7bff0099e854210a68978700c4efea0357592289a4e1",
+      "bytes": 975
+    },
+    {
+      "path": "proposals.jsonl",
+      "kind": "proposals",
+      "schema_version": "ss-video.proposal.v1",
+      "sha256": "sha256:2b316ea66e307163bef995ca75ef4d31f71f3b8dc5cf43a4402bbe9047c769c4",
+      "bytes": 1063
+    },
+    {
+      "path": "qa.jsonl",
+      "kind": "qa",
+      "schema_version": "ss-video.qa.v1",
+      "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "timeline.json",
+      "kind": "timeline",
+      "schema_version": "ss-video.scene-timeline.v1",
+      "sha256": "sha256:02cfb2b022a4a78dfc4a6dbcbc0f9e9eb0fe544eadeb63e3e83c90f7c53ef524",
+      "bytes": 1371
+    },
+    {
+      "path": "geometry/tile-node/0001001.json",
+      "kind": "geometry",
+      "schema_version": "ss-video.geometry-sample.v1",
+      "sha256": "sha256:2cac240d34985d386dbbd329aa26c1ff46a4e4aab4a4e8ee22b99b70255e03d6",
+      "bytes": 651
+    },
+    {
+      "path": "geometry/tray-region/0001001.json",
+      "kind": "geometry",
+      "schema_version": "ss-video.geometry-sample.v1",
+      "sha256": "sha256:bfe3c60bd3391b9bc1d037de3cffad3a60fa38a77166befdcfa6d54fb6b4d0e2",
+      "bytes": 653
+    }
+  ],
+  "models": [],
+  "degradations": [
+    {
+      "code": "provider_unavailable",
+      "stage": "strict_verifier",
+      "detail": "Synthetic replay uses the unavailable reviewer."
+    }
+  ],
+  "stages": [
+    {
+      "stage": "strict_verifier",
+      "queue_delay_sec": 0.0,
+      "inference_time_sec": 0.0,
+      "processed_frames": 3,
+      "skipped_frames": 0,
+      "trigger_reason": "fixture",
+      "model": null,
+      "degradation_flags": [
+        "provider_unavailable"
+      ],
+      "queue_depth": 0
+    }
+  ],
+  "keyframes_sec": [
+    0.0,
+    1.001,
+    2.002
+  ],
+  "supersedes_sha256": null
+}

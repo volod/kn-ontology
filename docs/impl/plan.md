@@ -19,24 +19,6 @@ own repositories. See the [release stages](../design/spec.md#release-stages).
 
 ### Structured and media producer pilots -- `structured-and-media-pilots`
 
-#### stage-2-pilot-ss-video-observations
-
-- Serves: `structured-and-media-pilots` -- [Structured and media producer pilots](../design/spec.md#structured-and-media-producer-pilots)
-- Agent status: CLEAR
-- Dependencies: A pinned, offline ss-video artifact format and a synthetic or openly reusable
-  benign scene fixture. Cross-service publication would require the consumer's ss-common contract.
-  Statements use the [domain profile validator](current/domain-profiles.md#validating).
-- User-visible outcome: An analyst can trace a verified timeline statement to its video interval.
-- Scope boundary: A read-only semantic projection over archived observations. The existing
-  ss-video verifier, track identity, event scheduling, and service contracts remain authoritative.
-- Data and artifact paths: `tests/` and `$DATA_DIR/stage-2/<run-id>/ss-video/`.
-- Execution path: Adapt a small verified scene relation plus an unresolved model proposal under
-  a pinned timeline schema. Reference their intervals by source revision and stream timebase.
-- Acceptance gates: Exact seek range and scoped track ID survive serialization and replay.
-  Unverified proposals stay out of the verified view. Missing timebase, wrong stream or revision,
-  and out-of-range intervals have distinct diagnostics. The source artifact digest stays intact.
-- Documentation target: Add a media handoff under [current-state areas](current.md#areas).
-
 #### stage-2-pilot-fl-op-plan-revisions
 
 - Serves: `structured-and-media-pilots` -- [Structured and media producer pilots](../design/spec.md#structured-and-media-producer-pilots)

@@ -31,5 +31,6 @@ decision. A record can name a plan task by ID because plan headings disappear on
 | 0014 | `stage-2-evaluate-coverage-profiles` | [0014-knowledge-coverage-stage-2-evaluate-coverage-profiles](0014-knowledge-coverage-stage-2-evaluate-coverage-profiles.md) |
 | 0015 | `stage-2-prototype-ramble-session-space` | [0015-ramble-knowledge-spaces-stage-2-prototype-ramble-session-space](0015-ramble-knowledge-spaces-stage-2-prototype-ramble-session-space.md) |
 | 0016 | `stage-2-pilot-nadra-books-and-texts` | [0016-nadra-corpus-organization-stage-2-pilot-nadra-books-and-texts](0016-nadra-corpus-organization-stage-2-pilot-nadra-books-and-texts.md) |
+| 0017 | `stage-2-pilot-ss-video-observations` | [0017-structured-and-media-pilots-stage-2-pilot-ss-video-observations](0017-structured-and-media-pilots-stage-2-pilot-ss-video-observations.md) |
 
-Next unused sequence is `0017`.
+Next unused sequence is `0018`.

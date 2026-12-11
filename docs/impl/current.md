@@ -32,3 +32,5 @@ change. Write behavior, modules, commands, and durable findings at the narrowest
   back to original turns across two synthetic sessions.
 - [Nadra books and texts pilot](current/nadra.md) searches a mixed corpus, follows reviewed
   cross-source paths, and tracks coverage gaps across an update.
+- [ss-video observation pilot](current/ss-video.md) opens a verified timeline statement at
+  the exact interval of an archived clip.

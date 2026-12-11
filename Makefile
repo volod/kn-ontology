@@ -16,7 +16,8 @@ export MYPY_CACHE_DIR := $(DATA_ROOT)/cache/mypy
 
 .PHONY: help bootstrap venv lock run evaluate-linear-knowledge-ordering replay-source-snapshots \
 	resolve-evidence-anchors validate-domain-profiles index-source-passages project-knowledge-maps \
-	measure-graph-evidence-retrieval evaluate-coverage-profiles prototype-ramble-session-space pilot-nadra-books-and-texts doctor \
+	measure-graph-evidence-retrieval evaluate-coverage-profiles prototype-ramble-session-space pilot-nadra-books-and-texts \
+	pilot-ss-video-observations doctor \
 	format format-check lint typecheck test coverage \
 	complexity-gate shell-lint-gate lint-md lint-doc-links lint-spec-plan plan-status generate-contracts check-contracts \
 	check-compatibility check-compatibility-clean-env \
@@ -79,6 +80,12 @@ pilot-nadra-books-and-texts: ## Replay the Nadra books and texts pilot under DAT
 	@source "$(PROJECT_ROOT)/scripts/shared/common.sh"; kno_load_env; \
 		"$(PY)" -m kn_ontology.devtools.nadra.run \
 		--out "$(if $(filter file,$(origin DATA_DIR)),$$DATA_DIR,$(DATA_ROOT))/stage-2/$(RUN_ID)/nadra"
+
+pilot-ss-video-observations: ## Replay a verified ss-video fixture under DATA_DIR/stage-2/RUN_ID
+	@source "$(PROJECT_ROOT)/scripts/shared/common.sh"; kno_load_env; \
+		"$(PY)" -m kn_ontology.devtools.ss_video.run \
+		--fixture "$(PROJECT_ROOT)/tests/fixtures/ss-video" \
+		--out "$(if $(filter file,$(origin DATA_DIR)),$$DATA_DIR,$(DATA_ROOT))/stage-2/$(RUN_ID)/ss-video"
 
 doctor: ## Verify required tools, files, and the installed package
 	@command -v git >/dev/null
