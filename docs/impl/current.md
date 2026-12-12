@@ -26,3 +26,15 @@ change. Write behavior, modules, commands, and durable findings at the narrowest
   aliases and opens each result at its exact source span.
 - [Knowledge maps](current/knowledge-maps.md) projects concepts, sources, cross-source alignments,
   and review evidence from a scoped passage catalog.
+- [Coverage profiles](current/coverage-profiles.md) checks scoped evidence against explicit
+  expectations and retains findings and curator decisions across snapshots.
+- [Ramble Session pilot](current/ramble-session.md) follows ideas, dissent, and a revised decision
+  back to original turns across two synthetic sessions.
+- [Nadra books and texts pilot](current/nadra.md) searches a mixed corpus, follows reviewed
+  cross-source paths, and tracks coverage gaps across an update.
+- [ss-video observation pilot](current/ss-video.md) opens a verified timeline statement at
+  the exact interval of an archived clip.
+- [fl-op plan revision pilot](current/fl-op.md) traces resource assignments and conditions
+  to exact fields in historical planning artifacts.
+- [arxiv-int interchange trial](current/arxiv-int.md) opens archived passages through
+  occurrence, content, and rendition identities and records which native selectors cross.

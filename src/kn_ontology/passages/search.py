@@ -10,6 +10,10 @@ from kn_ontology.contracts.snapshot import Completeness
 from kn_ontology.ontology.terms import concept_key
 
 DEFAULT_LIMIT = 10
+# Invisible format characters, such as a soft hyphen, sit inside a word. A zero-width space is
+# also a format character, but it marks a word boundary.
+_FORMAT = "Cf"
+_WORD_BREAK = "\u200b"
 
 
 @dataclass(frozen=True, slots=True)
@@ -149,11 +153,18 @@ class PassageIndex:
 
 
 def _words(text: str) -> tuple[str, ...]:
-    """Keep combining marks attached to the letter or digit they modify."""
+    """Keep combining marks attached to the letter or digit they modify.
+
+    Invisible format characters inside a word, such as a soft hyphen that a PDF text layer
+    keeps, are skipped. A zero-width space still separates words.
+    """
     words: list[str] = []
     token: list[str] = []
     for char in concept_key(text):
-        if char.isalnum() or (token and unicodedata.category(char).startswith("M")):
+        category = unicodedata.category(char)
+        if category == _FORMAT and char != _WORD_BREAK:
+            continue
+        if char.isalnum() or (token and category.startswith("M")):
             token.append(char)
         elif token:
             words.append("".join(token))

@@ -61,7 +61,7 @@ def project_knowledge_maps(
     add_sources(
         source,
         scope,
-        (passage for partition in scoped_catalog.partitions for passage in partition.passages),
+        scoped_catalog.passages(),
         concepts,
         accepted,
     )

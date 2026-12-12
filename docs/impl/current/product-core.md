@@ -4,10 +4,8 @@ Install the `kn-ontology` distribution and import `kn_ontology`. The wheel ships
 the record models, and synthetic fixtures. `project_info()` reports the installed identity.
 The [README](../../../README.md#install-and-try) shows a Git install and a Python example.
 
-The first published Git tag is `v1.0.0` and its installed distribution reports `0.1.0`. book-ocr
-pins that tag and imports the package. The KN Event Horizon and loc-lm-bench dependency locks
-include the same kn-ontology commit through book-ocr.
-[Initial release and clean install record](../records/0005-project-identity-publish-initial-release.md).
+The [release notes](../../release-notes.md) list each Git ref, its distribution version, and
+the record families it supports.
 
 ## Evidence and contracts
 
@@ -37,51 +35,56 @@ and [corpus graph](../../../schemas/kn-ontology.corpus-graph/1.0.0.schema.json).
 
 ### Release compatibility
 
-`FAMILIES` is the released binding. Its order and members, the default `schema_exports()`
-selection, and the five `1.0.0` schema bytes stay fixed so a consumer that composes its catalog
-from `FAMILIES` keeps the same five schemas. Later record families join `EXTENSION_FAMILIES`
-with their own schema IDs or versions. A consumer opts in explicitly, for example with
-`schema_exports(FAMILIES + EXTENSION_FAMILIES)`. `published_families()` lists both groups, and
-the repository commits a schema for each. `schema_exports` refuses two families that would export
-one path, so an extension cannot replace a released schema. The extensions are the
-[source snapshot](source-snapshots.md#manifest) manifest, `kn-ontology.source-snapshot` `1.0.0`,
-the [evidence anchor](evidence-anchors.md#evidence-record) record,
-`kn-ontology.evidence-anchors` `1.0.0`, and the [domain profile](domain-profiles.md#profiles)
-and [statement](domain-profiles.md#statement-record) records, `kn-ontology.domain-profile` and
-`kn-ontology.statements` `1.0.0`.
+`FAMILIES` is the default binding. Its order and members, the default `schema_exports()`
+selection, and the five schema bytes stay fixed within a major release, so a consumer that
+composes its catalog from `FAMILIES` keeps the same five schemas. Other record families join
+`EXTENSION_FAMILIES` with their own schema IDs or versions. A consumer opts in explicitly, for
+example with `schema_exports(FAMILIES + EXTENSION_FAMILIES)`. `published_families()` lists both
+groups, and the repository commits a schema for each. `schema_exports` refuses two families that
+would export one path, so an extension cannot replace a default schema. Each extension is version
+`1.0.0`:
+
+| Family | Record |
+| --- | --- |
+| `kn-ontology.source-snapshot` | [Source snapshot](source-snapshots.md#manifest) manifest |
+| `kn-ontology.evidence-anchors` | [Evidence anchor](evidence-anchors.md#evidence-record) record |
+| `kn-ontology.domain-profile` | [Domain profile](domain-profiles.md#profiles) |
+| `kn-ontology.statements` | [Statement record](domain-profiles.md#statement-record) |
+| `kn-ontology.passage-catalog` | [Passage catalog](passage-index.md#reuse-and-export) |
+| `kn-ontology.knowledge-map` | [Knowledge map](knowledge-maps.md#traversal-and-exports) |
+| `kn-ontology.coverage-profile`, `kn-ontology.coverage-report`, `kn-ontology.coverage-review` | [Coverage profile, report, and review](coverage-profiles.md) |
 
 book-ocr pins one exact kn-ontology ref, and KN Event Horizon and loc-lm-bench inherit it. An
 application that imports the extended Python API in the same environment must resolve that same
-ref. If book-ocr pins an older ref, move book-ocr's pin first or exchange records between
-separate environments. Each extended release names its Git ref, distribution version, the record
-family versions it supports, and any migration. The release baseline is not regenerated to accept
-a regression. A changed released behavior needs an explicit versioned migration.
+ref. If book-ocr pins another ref, move book-ocr's pin first or exchange records between
+separate environments. Each release names its Git ref, distribution version, the record family
+versions it supports, and any removal or migration. The baseline is not regenerated to accept a
+regression. Only a new major release replaces it.
 
-The [release baseline](../../../tests/compatibility/release-v1.0.0.json) is a capture of the
-`v1.0.0` tag from a clean runtime-only install. `devtools.compatibility` produces and compares
-these captures:
+The [release baseline](../../../tests/compatibility/release-v2.0.0.json) captures `2.0.0` from a
+clean runtime-only install. `devtools.compatibility` produces and compares these captures:
 
 - **surface** lists each product module's own public names. It records their kinds, class
   members, constructor and function parameters, enum and literal values, and constant values.
   `devtools` is not part of it.
 - **catalog** records the `FAMILIES` order, IDs, versions, descriptions, and models, and the
   digest of every default export.
+- **extensions** records each `EXTENSION_FAMILIES` entry by schema ID with its version,
+  description, and model, and the digest of every extension schema.
 - **outputs** records concept IDs, every ontology evidence span with its page and note locators,
   and digests of each record family, the SKOS Turtle, lexicon flags, every vault file in all four
   profiles, and the corpus graph. These come from both planted sources with a reviewer-accepted
   reference mapping and producer-neutral vault conventions. It also records the profile
   validator's findings on each rendered vault three ways: intact (none), with no source anchors,
   and checked under another book name. That pins which notes the validator reads and what it
-  reports. The findings were added to the baseline by recapturing `v1.0.0` with the extended
-  probe; every earlier entry was unchanged.
+  reports.
 
 Additions are compatible. These include a new module, name, member, enum member, literal value,
 parameter with a default, extension family, or output. The check reports anything else, such as
 a removed or retyped name, a narrowed call, a reordered positional parameter, or a changed
-constant. It also reports a changed `FAMILIES` entry or default export, a committed schema file
-whose bytes differ from the release, and a changed concept ID, locator, or output digest.
-The installed version constant `contracts.KN_ONTOLOGY_VERSION` may change with a release.
-[Release compatibility record](../records/0006-release-compatibility-stage-2-lock-release-compatibility.md).
+constant. It also reports a changed `FAMILIES` entry or default export, a changed extension
+family or schema, a committed schema file whose bytes differ from the baseline, and a changed
+concept ID, locator, or output digest. `project_info().version` reports the installed version.
 
 ## Schemes and graphs
 
@@ -147,8 +150,7 @@ differs from the note title and citation. For open-ontologies, it also reports a
 whose citation differs. The concept and taxonomy property comparisons leave out these two
 properties, so each citation problem produces one finding, and any other undeclared property
 is still refused. Neither name collides with a property that one of the four profiles defines,
-such as `type`, `iri`, `tags`, or the ontomark links. No profile therefore needed the
-specification's fallback of keeping the citation in the note body.
+such as `type`, `iri`, `tags`, or the ontomark links.
 [Source citation record](../records/0007-source-citation-stage-2-carry-source-citations.md).
 
 ## Verification
@@ -158,8 +160,9 @@ specification's fallback of keeping the citation in the note body.
 `make check-compatibility` compares the installed library and the committed schema files to the
 release baseline. Both run in `make ci`. `make check-compatibility-clean-env` builds a wheel,
 installs it with runtime dependencies only in a new environment, and runs the same check there.
-`scripts/release-compatibility.sh capture <ref>` captures a released ref the same way. Both write
-under `$DATA_DIR/stage-2/<run-id>/compatibility/`.
+`make capture-release REF=<tag>` captures a released ref the same way, and
+`make capture-release-candidate` captures a wheel of the working tree. Each writes under
+`$DATA_DIR/compatibility/<run-id>/`.
 
 Run `make ci` for the required checks and `make quality` for the release gate, which adds coverage
 with branch measurement enabled and a 90% floor, Markdown lint, and source and wheel builds.

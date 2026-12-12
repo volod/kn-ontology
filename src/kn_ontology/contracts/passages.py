@@ -156,6 +156,10 @@ class PassageCatalog(ArtifactContract):
     partitions: tuple[PassagePartition, ...]
     diagnostics: tuple[PassageDiagnostic, ...]
 
+    def passages(self) -> list[Passage]:
+        """Every passage, partition by partition in source order."""
+        return [row for partition in self.partitions for row in partition.passages]
+
     @model_validator(mode="after")
     def _check_sources(self) -> Self:
         sources = [row.source_id for row in self.partitions]

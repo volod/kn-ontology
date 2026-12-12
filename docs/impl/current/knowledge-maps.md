@@ -62,6 +62,43 @@ when supplied. Use the [evidence resolver](evidence-anchors.md) to open a cited 
 The same admitted concept has the same node ID across views. A statement edge keeps its link
 when its review state changes. Markdown uses these IDs and the evidence reference IDs as
 fragment links. Passage text is rendered inline in the source view. JSON retains the exact text.
+Markdown statement edges show event and effective intervals and recording time when supplied.
+The [Ramble Session pilot](ramble-session.md) shows dated review and project and status filters.
+
+## Reviewed passage expansion
+
+Create `kn_ontology.maps.retrieval.ReviewedExpansion(projection)` once and call
+`search(query)` for up to ten `ReviewedPassageHit` rows. Each row carries an original
+passage and its exact source reference. A graph hit also carries the seed passage ID,
+root concept node ID, and node or edge ID that cited it in the topic view. Use the same
+[evidence resolver](evidence-anchors.md) to open either kind of hit.
+
+Expansion keeps the first six lexical hits. It uses concepts cited by the first two
+lexical hits as seeds, up to two distinct concepts in lexical rank and node ID order.
+For each seed, it collects node evidence in breadth-first order, then edge evidence in edge
+ID order, with limits of two hops, 12 nodes, and 20 edges. It inserts up to four new exact
+references and fills spare slots from the lexical results. Expansion reads the same
+audience and facet scope as `projection.index`. Supply the intended scope at projection
+time. Queries without a lexical seed return the lexical hits. The
+[lexical index](passage-index.md#searching) also supports per-query source and language filters.
+
+### Retrieval evaluation
+
+`make measure-graph-evidence-retrieval RUN_ID=<run-id>` compares both methods on 129 passages
+from 32 admitted synthetic sources. It freezes the configuration, scoped catalog and topic map
+digests, and the query split with required reference IDs before searching. The run writes these
+inputs, aggregate metrics, ranked citations, and paired query timings under
+`$DATA_DIR/retrieval-eval/<run-id>/`. Supply a new or empty output directory.
+
+Expansion met the adoption rule on six held-out questions. It lifted macro recall@10 from
+77.8% to 91.7% and returned every required span for five questions, up from four. Two multi-hop
+questions gained evidence through a reviewed path. One lost a required lexical citation when
+a graph addition filled the last slot. Both methods resolved all 60 held-out citations.
+Measured query p95 was 57 microseconds for lexical search and 74 microseconds with expansion.
+The benchmark measures warm search on the synthetic fixture. The ordinary lexical search entry
+point remains the default. See the
+[task record](../records/0013-corpus-index-and-maps-stage-2-measure-graph-evidence-retrieval.md)
+for the limits, setup costs, and per-query outcomes.
 
 ## Planted run
 
@@ -71,6 +108,6 @@ closing edge changes review state, narrower audience input, and passage partitio
 checks that each citation opens the original span and that the review view preserves uncertainty.
 
 The command writes JSON and Markdown per view, sample queries, and `report.json` under
-`$DATA_DIR/stage-2/<run-id>/maps/`. Use a new or empty output directory. The
+`$DATA_DIR/maps/<run-id>/`. Use a new or empty output directory. The
 [task record](../records/0012-corpus-index-and-maps-stage-2-project-knowledge-maps.md) holds the
 acceptance evidence.

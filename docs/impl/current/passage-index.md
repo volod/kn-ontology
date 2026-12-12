@@ -4,7 +4,7 @@ A producer supplies the passages a reader may search. The index searches exact s
 and normalized aliases together and gives each hit a [text evidence reference](evidence-anchors.md)
 into the [source snapshot](source-snapshots.md). The
 [specification](../../design/spec.md#corpus-indexing-and-knowledge-maps) describes retrieval
-and the planned knowledge maps.
+and the knowledge maps.
 
 ## Building the catalog
 
@@ -50,6 +50,7 @@ input or repeating an identical alias does not change it. A subset, changed sele
 alias rebuilds that partition. Partitions with failed passages are retried on the next build.
 A reused partition skips artifact reads. Omit `reuse` when rechecking the backing store.
 
+`PassageCatalog.passages()` lists every passage in partition order.
 `build.catalog_bytes(catalog)` writes canonical ASCII JSON. `PassageCatalog` is the opt-in
 `kn-ontology.passage-catalog` family, version `1.0.0`, with a
 [committed schema](../../../schemas/kn-ontology.passage-catalog/1.0.0.schema.json).
@@ -62,7 +63,10 @@ compare case-insensitively as whole tags. An English passage with a French alias
 with the French phrase while filtering for English.
 
 The baseline normalizes case and Unicode and compares letter and digit tokens, retaining
-combining marks attached to those tokens. A passage is a candidate if its text or aliases match
+combining marks attached to those tokens. Invisible format characters inside a word, such as
+a soft hyphen kept by a PDF text layer, are skipped, so `mainte` and `nance` around a soft
+hyphen match `maintenance`. A zero-width space still separates words. Hits return the original
+characters. A passage is a candidate if its text or aliases match
 a query term. Ranking prefers more distinct query terms matched, then an exact alias token
 sequence, then a contiguous text phrase, then more distinct query terms matched in the text.
 Remaining ties follow source ID and source order. Hits include the original passage,
@@ -96,7 +100,8 @@ declaration follows every query. Diagnostics carry only scoped IDs, the passage 
 known, and a code. Omitted sources and spans contribute no text, aliases, hits, or counts.
 
 [Knowledge maps](knowledge-maps.md#audience-scope-and-facets) use the same catalog and lexical
-ranking with passage selection from profile facets.
+ranking with passage selection from profile facets. To add evidence from the reviewed topic
+map, use [reviewed passage expansion](knowledge-maps.md#reviewed-passage-expansion).
 
 ## Planted run
 
@@ -105,15 +110,16 @@ then revises one book and carries the plain text forward in a partial snapshot. 
 includes nested sections, two independent passages named `Sensor`, French and Ukrainian aliases,
 and both a withheld book and a withheld span within an admitted book.
 
-The run writes sample catalogs and queries under `$DATA_DIR/stage-2/<run-id>/passages/`. The
+The run writes sample catalogs and queries under `$DATA_DIR/passages/<run-id>/`. The
 `report.json` checks top hits, exact anchors, scoped counts, filtered diagnostics, retained and
 edited identities, and byte equality after reorder and replay. It also checks reused partitions
 against a clean rebuild and narrows a previously broader catalog to verify admission during reuse.
 The run requires a new or empty output folder.
 
-The [search tests](../../../tests/passages/test_search.py) cover lexical scoring, filters, and
-reuse. The [build tests](../../../tests/passages/test_build.py) cover stale inputs, unreadable
-text, and retry. The [contract test](../../../tests/contracts/test_passages.py) checks
+The [search tests](../../../tests/passages/test_search.py) cover lexical scoring, filters,
+format characters inside words, and reuse. The
+[build tests](../../../tests/passages/test_build.py) cover stale inputs, unreadable text, and
+retry. The [contract test](../../../tests/contracts/test_passages.py) checks
 the opt-in schema and catalog round-trip. The
 [task record](../records/0011-corpus-index-and-maps-stage-2-index-source-passages.md) holds the
 acceptance evidence.

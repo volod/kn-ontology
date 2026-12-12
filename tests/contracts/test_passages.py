@@ -53,3 +53,11 @@ def test_a_catalog_refuses_duplicate_partitions(catalog: PassageCatalog) -> None
     payload["partitions"].insert(0, payload["partitions"][0])
     with pytest.raises(ValidationError, match="distinct source IDs"):
         PassageCatalog.model_validate_json(json.dumps(payload))
+
+
+def test_passages_lists_every_partition_in_source_order(catalog: PassageCatalog) -> None:
+    rows = catalog.passages()
+    assert [row.passage_id for row in rows] == [
+        row.passage_id for part in catalog.partitions for row in part.passages
+    ]
+    assert len({row.reference.source_id for row in rows}) == len(catalog.partitions) > 1

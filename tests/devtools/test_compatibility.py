@@ -7,7 +7,12 @@ import pytest
 
 from kn_ontology.contracts import catalog
 from kn_ontology.contracts.base import ArtifactContract
-from kn_ontology.contracts.catalog import FAMILIES, ContractFamily, schema_exports
+from kn_ontology.contracts.catalog import (
+    EXTENSION_FAMILIES,
+    FAMILIES,
+    ContractFamily,
+    schema_exports,
+)
 from kn_ontology.devtools.compatibility import outputs
 from kn_ontology.devtools.compatibility.check import BASELINE_RELATIVE, load_capture
 from kn_ontology.devtools.compatibility.compare import compare, schema_file_findings
@@ -62,7 +67,6 @@ def test_surface_breaks_are_reported(baseline: dict[str, Any]) -> None:
     surface[EVIDENCE]["FlagReason"]["literal"].remove("near-miss")
     surface[ASSEMBLE]["assemble_ontology"] = {"kind": "class", "members": []}
     surface["kn_ontology.metadata"]["DISTRIBUTION_NAME"]["value"] = "renamed"
-    surface["kn_ontology.contracts"]["KN_ONTOLOGY_VERSION"]["value"] = "0.2.0"
     del surface["kn_ontology.port"]["EvidenceSource"]
     assert sorted(compare(baseline, current)) == sorted(
         [
@@ -121,9 +125,10 @@ def test_only_sections_the_release_holds_are_compared(baseline: dict[str, Any]) 
     assert compare(baseline, {"identity": {}}) == [
         "surface: missing from the capture",
         "catalog: missing from the capture",
+        "extensions: missing from the capture",
         "outputs: missing from the capture",
     ]
-    assert compare({"identity": {"version": "0.1.0"}}, {}) == []
+    assert compare({"identity": {"version": "2.0.0"}}, {}) == []
 
 
 def _catalog_with(
@@ -169,10 +174,27 @@ def test_committed_schema_files_keep_their_release_bytes(
     assert schema_file_findings(baseline, tmp_path) == []
     (tmp_path / ONTOLOGY_SCHEMA).write_bytes(b"{}\n")
     (tmp_path / "kn-ontology.knowledge-graph/1.0.0.schema.json").unlink()
+    (tmp_path / "kn-ontology.passage-catalog/1.0.0.schema.json").write_bytes(b"{}\n")
     assert schema_file_findings(baseline, tmp_path) == [
         "schemas/kn-ontology.knowledge-graph/1.0.0.schema.json: released schema file is missing",
         f"schemas/{ONTOLOGY_SCHEMA}: bytes differ from the release",
+        "schemas/kn-ontology.passage-catalog/1.0.0.schema.json: bytes differ from the release",
     ]
+
+
+def test_a_new_extension_is_compatible_and_a_changed_one_is_not(
+    baseline: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    released = {"extensions": baseline["extensions"]}
+    monkeypatch.setattr(outputs, "EXTENSION_FAMILIES", (*EXTENSION_FAMILIES, EXTENSION))
+    assert compare(released, {"extensions": outputs.extensions()}) == []
+    first = EXTENSION_FAMILIES[0]
+    changed = (replace(first, model=ExampleRecord), *EXTENSION_FAMILIES[1:])
+    monkeypatch.setattr(outputs, "EXTENSION_FAMILIES", changed)
+    findings = compare(released, {"extensions": outputs.extensions()})
+    path = f"{first.schema_id}/{first.version}.schema.json"
+    assert f"extensions.families.{first.schema_id}.model" in " ".join(findings)
+    assert any(row.startswith(f"extensions.exports.{path}:") for row in findings)
 
 
 def test_extensions_are_opt_in_and_never_replace_a_released_schema(

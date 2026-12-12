@@ -1,0 +1,15 @@
+{
+  "clip_sha256": "dc938ada5252ffc7f79ff0d19996f09e3507a26d773f8380cffabc0615a2995b",
+  "duration": 90090,
+  "manifest_sha256": "10970d059813b549ec53ec4885610dd79dda820ec9fca03a5e39b4bf97f5d948",
+  "mission_id": "mission-tile-tray",
+  "producer_commit": "703e3c943dbc960a16cbc859680172c5a7ba5255",
+  "schema_version": "kn-ontology.ss-video-media-binding.v1",
+  "source_id": "ss-video:tile-tray",
+  "start_pts": 0,
+  "stream": "0",
+  "timebase": {
+    "denominator": 30000,
+    "numerator": 1
+  }
+}

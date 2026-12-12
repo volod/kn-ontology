@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from kn_ontology.contracts.anchors import CODE_STATUS
-from kn_ontology.devtools import anchor_resolution
+from kn_ontology.devtools import anchor_resolution, runner
 
 
 def test_the_planted_run_matches_every_case_and_replays(tmp_path: Path) -> None:
@@ -29,4 +29,4 @@ def test_main_refuses_a_folder_that_already_holds_output(
     fresh = tmp_path / "run"
     monkeypatch.setattr(sys, "argv", ["anchor_resolution", "--out", str(fresh)])
     assert anchor_resolution.main() == 0
-    assert (fresh / anchor_resolution.REPORT_NAME).is_file()
+    assert (fresh / runner.REPORT_NAME).is_file()

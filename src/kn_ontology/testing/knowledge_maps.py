@@ -144,11 +144,7 @@ def _record(
     accept_cycle: bool,
     reverse: bool,
 ) -> StatementSet:
-    refs = {
-        (part.source_id, row.key): row.reference
-        for part in catalog.partitions
-        for row in part.passages
-    }
+    refs = {(row.reference.source_id, row.key): row.reference for row in catalog.passages()}
     pulse, thermal = refs[PULSE, "intro"], refs[THERMAL, "intro"]
     setting, warning = refs[PULSE, "setting"], refs[NOTES, "warning"]
     objects = [

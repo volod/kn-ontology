@@ -1,0 +1,318 @@
+{
+  "texts": [
+    {
+      "label": "section_header",
+      "text": "PUMP P-7 INSPECTION REPORT",
+      "prov": [
+        {
+          "page_no": 1,
+          "bbox": {
+            "l": 72.0,
+            "t": 740.0,
+            "r": 540.0,
+            "b": 726.0,
+            "coord_origin": "BOTTOMLEFT"
+          }
+        }
+      ]
+    },
+    {
+      "label": "text",
+      "text": "North Reservoir pumping station, duty pump P-7. Inspection carried out on 2 March 2026 by maintenance crew B during the morning shift. The pump was running at full load on the duty line when the readings were taken, and the standby pump P-8 was isolated for the whole visit. The station log showed 1,912 running hours since the last bearing change and no trips in the previous thirty days. Ambient temperature in the pump hall was 14\u00a0\u00b0C at the start of the inspection.",
+      "prov": [
+        {
+          "page_no": 1,
+          "bbox": {
+            "l": 72.0,
+            "t": 712.0,
+            "r": 540.0,
+            "b": 628.0,
+            "coord_origin": "BOTTOMLEFT"
+          }
+        }
+      ]
+    },
+    {
+      "label": "section_header",
+      "text": "1 Findings",
+      "prov": [
+        {
+          "page_no": 1,
+          "bbox": {
+            "l": 72.0,
+            "t": 614.0,
+            "r": 540.0,
+            "b": 600.0,
+            "coord_origin": "BOTTOMLEFT"
+          }
+        }
+      ]
+    },
+    {
+      "label": "text",
+      "text": "The drive-end bearing ran at 71\u00a0\u00b0C under full load, above the 65\u00a0\u00b0C alert threshold. Vibration velocity at the drive end measured 4.2 mm/s, within the 7.1 mm/s limit. The non-drive-end bearing ran at 58\u00a0\u00b0C and its vibration velocity was 2.1 mm/s. The mechanical seal showed no visible leakage and the coupling guard was secure. Lubricant in the drive-end housing was darker than the reference sample, and a faint burnt odour was noticed at the housing vent. The motor current was 41 A against a rated current of 46 A.",
+      "prov": [
+        {
+          "page_no": 1,
+          "bbox": {
+            "l": 72.0,
+            "t": 586.0,
+            "r": 540.0,
+            "b": 502.0,
+            "coord_origin": "BOTTOMLEFT"
+          }
+        }
+      ]
+    },
+    {
+      "label": "text",
+      "text": "The suction pressure gauge read 1.8 bar and the discharge gauge read 6.4 bar. Both gauges were within their calibration dates. No unusual noise was heard at the volute or along the discharge pipework. The base frame bolts were checked and none were loose. The crew compared these readings with the operator's commissioning sheet and found the discharge pressure unchanged since the last inspection.",
+      "prov": [
+        {
+          "page_no": 1,
+          "bbox": {
+            "l": 72.0,
+            "t": 488.0,
+            "r": 540.0,
+            "b": 418.0,
+            "coord_origin": "BOTTOMLEFT"
+          }
+        }
+      ]
+    },
+    {
+      "label": "text",
+      "text": "Electrical checks were made at the motor terminal box and the local control panel. Insulation resistance of the motor windings measured 180 megohm at 500 V, well above the acceptance value. The earth bonding strap on the base frame was intact and its fixing was tight. Terminal covers were in place and the cable glands showed no signs of moisture. The local stop button and the remote stop from the control room both tripped the motor correctly. The anti-condensation heater was off, as expected while the motor was running. Cooling air to the motor was unobstructed and the fan cowl was clean. Paint on the discharge flange showed light surface rust, which does not affect operation but should be cleaned at the next outage. The coupling alignment was last checked in November 2025, when the recorded offset was 0.05 mm. The suction strainer was cleaned in January 2026 and the differential pressure across it was normal during this visit. Spare bearings of the correct type are held in the station store.",
+      "prov": [
+        {
+          "page_no": 2,
+          "bbox": {
+            "l": 72.0,
+            "t": 740.0,
+            "r": 540.0,
+            "b": 572.0,
+            "coord_origin": "BOTTOMLEFT"
+          }
+        }
+      ]
+    },
+    {
+      "label": "section_header",
+      "text": "2 Actions",
+      "prov": [
+        {
+          "page_no": 2,
+          "bbox": {
+            "l": 72.0,
+            "t": 558.0,
+            "r": 540.0,
+            "b": 544.0,
+            "coord_origin": "BOTTOMLEFT"
+          }
+        }
+      ]
+    },
+    {
+      "label": "text",
+      "text": "Replace the drive-end bearing during the April outage and confirm shaft alignment before restart. Take a lubricant sample from the drive-end housing for laboratory analysis before the outage. Re-measure vibration after the replacement and record the value in the mainte\u00adnance log. Until the outage, check the bearing temperature every shift and stop the pump if it exceeds 80\u00a0\u00b0C. Keep the standby pump P-8 ready for a changeover at short notice.",
+      "prov": [
+        {
+          "page_no": 2,
+          "bbox": {
+            "l": 72.0,
+            "t": 530.0,
+            "r": 540.0,
+            "b": 460.0,
+            "coord_origin": "BOTTOMLEFT"
+          }
+        }
+      ]
+    },
+    {
+      "label": "text",
+      "text": "The crew lead signed this report on 2 March 2026. The next routine inspection is due in June 2026.",
+      "prov": [
+        {
+          "page_no": 2,
+          "bbox": {
+            "l": 72.0,
+            "t": 446.0,
+            "r": 540.0,
+            "b": 418.0,
+            "coord_origin": "BOTTOMLEFT"
+          }
+        }
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "data": {
+        "table_cells": [
+          {
+            "text": "Measurement",
+            "start_row_offset_idx": 0,
+            "start_col_offset_idx": 0,
+            "column_header": true,
+            "prov": [
+              {
+                "page_no": 2,
+                "bbox": {
+                  "l": 72.0,
+                  "t": 404.0,
+                  "r": 292.0,
+                  "b": 390.0,
+                  "coord_origin": "BOTTOMLEFT"
+                }
+              }
+            ]
+          },
+          {
+            "text": "Value",
+            "start_row_offset_idx": 0,
+            "start_col_offset_idx": 1,
+            "column_header": true,
+            "prov": [
+              {
+                "page_no": 2,
+                "bbox": {
+                  "l": 300.0,
+                  "t": 404.0,
+                  "r": 410.0,
+                  "b": 390.0,
+                  "coord_origin": "BOTTOMLEFT"
+                }
+              }
+            ]
+          },
+          {
+            "text": "Limit",
+            "start_row_offset_idx": 0,
+            "start_col_offset_idx": 2,
+            "column_header": true,
+            "prov": [
+              {
+                "page_no": 2,
+                "bbox": {
+                  "l": 420.0,
+                  "t": 404.0,
+                  "r": 530.0,
+                  "b": 390.0,
+                  "coord_origin": "BOTTOMLEFT"
+                }
+              }
+            ]
+          },
+          {
+            "text": "Drive-end bearing temperature",
+            "start_row_offset_idx": 1,
+            "start_col_offset_idx": 0,
+            "column_header": false,
+            "prov": [
+              {
+                "page_no": 2,
+                "bbox": {
+                  "l": 72.0,
+                  "t": 390.0,
+                  "r": 292.0,
+                  "b": 376.0,
+                  "coord_origin": "BOTTOMLEFT"
+                }
+              }
+            ]
+          },
+          {
+            "text": "71\u00a0\u00b0C",
+            "start_row_offset_idx": 1,
+            "start_col_offset_idx": 1,
+            "column_header": false,
+            "prov": [
+              {
+                "page_no": 2,
+                "bbox": {
+                  "l": 300.0,
+                  "t": 390.0,
+                  "r": 410.0,
+                  "b": 376.0,
+                  "coord_origin": "BOTTOMLEFT"
+                }
+              }
+            ]
+          },
+          {
+            "text": "65\u00a0\u00b0C",
+            "start_row_offset_idx": 1,
+            "start_col_offset_idx": 2,
+            "column_header": false,
+            "prov": [
+              {
+                "page_no": 2,
+                "bbox": {
+                  "l": 420.0,
+                  "t": 390.0,
+                  "r": 530.0,
+                  "b": 376.0,
+                  "coord_origin": "BOTTOMLEFT"
+                }
+              }
+            ]
+          },
+          {
+            "text": "Vibration velocity",
+            "start_row_offset_idx": 2,
+            "start_col_offset_idx": 0,
+            "column_header": false,
+            "prov": [
+              {
+                "page_no": 2,
+                "bbox": {
+                  "l": 72.0,
+                  "t": 376.0,
+                  "r": 292.0,
+                  "b": 362.0,
+                  "coord_origin": "BOTTOMLEFT"
+                }
+              }
+            ]
+          },
+          {
+            "text": "4.2 mm/s",
+            "start_row_offset_idx": 2,
+            "start_col_offset_idx": 1,
+            "column_header": false,
+            "prov": [
+              {
+                "page_no": 2,
+                "bbox": {
+                  "l": 300.0,
+                  "t": 376.0,
+                  "r": 410.0,
+                  "b": 362.0,
+                  "coord_origin": "BOTTOMLEFT"
+                }
+              }
+            ]
+          },
+          {
+            "text": "7.1 mm/s",
+            "start_row_offset_idx": 2,
+            "start_col_offset_idx": 2,
+            "column_header": false,
+            "prov": [
+              {
+                "page_no": 2,
+                "bbox": {
+                  "l": 420.0,
+                  "t": 376.0,
+                  "r": 530.0,
+                  "b": 362.0,
+                  "coord_origin": "BOTTOMLEFT"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

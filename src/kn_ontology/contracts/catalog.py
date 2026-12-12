@@ -21,6 +21,15 @@ from kn_ontology.contracts.corpus_graph import (
     CORPUS_GRAPH_SCHEMA_ID,
     CorpusKnowledgeGraph,
 )
+from kn_ontology.contracts.coverage import (
+    COVERAGE_PROFILE_SCHEMA_ID,
+    COVERAGE_REPORT_SCHEMA_ID,
+    COVERAGE_REVIEW_SCHEMA_ID,
+    COVERAGE_SCHEMA_VERSION,
+    CoverageProfile,
+    CoverageReport,
+    CoverageReview,
+)
 from kn_ontology.contracts.graph import (
     GRAPH_SCHEMA_ID,
     GRAPH_SCHEMA_VERSION,
@@ -144,6 +153,24 @@ EXTENSION_FAMILIES: tuple[ContractFamily, ...] = (
         "Scoped graph projections with local evidence links, facet counts, and review history.",
         KnowledgeMap,
         KNOWLEDGE_MAP_SCHEMA_VERSION,
+    ),
+    ContractFamily(
+        COVERAGE_PROFILE_SCHEMA_ID,
+        "Scoped coverage expectations.",
+        CoverageProfile,
+        COVERAGE_SCHEMA_VERSION,
+    ),
+    ContractFamily(
+        COVERAGE_REPORT_SCHEMA_ID,
+        "Evidence and findings for one coverage evaluation.",
+        CoverageReport,
+        COVERAGE_SCHEMA_VERSION,
+    ),
+    ContractFamily(
+        COVERAGE_REVIEW_SCHEMA_ID,
+        "Adjudication pinned to an original coverage finding.",
+        CoverageReview,
+        COVERAGE_SCHEMA_VERSION,
     ),
 )
 

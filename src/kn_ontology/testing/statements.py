@@ -103,24 +103,27 @@ class Claim:
     effective: tuple[str | None, str | None] | None = None
     method: str = "extraction"
     agent: str | None = None
+    event_time: tuple[str | None, str | None] | None = None
 
 
 def bind(profile: DomainProfile, producer: str, claim: Claim) -> Statement:
     """The claim as a statement of ``profile`` with its derived ID."""
-    effective = None
-    if claim.effective is not None:
-        effective = TimeInterval(start=claim.effective[0], end=claim.effective[1])
     body = StatementBody(
         profile=profile_ref(profile),
         subject=claim.subject,
         property=claim.property,
         value=claim.value,
         qualifiers=[Qualifier(name=k, value=v) for k, v in sorted(claim.qualifiers.items())],
-        effective=effective,
+        effective=_interval(claim.effective),
+        event_time=_interval(claim.event_time),
         evidence=sorted_evidence(list(claim.evidence)),
         provenance=Provenance(producer=producer, method=claim.method, agent=claim.agent),
     )
     return make_statement(body)
+
+
+def _interval(bounds: tuple[str | None, str | None] | None) -> TimeInterval | None:
+    return None if bounds is None else TimeInterval(start=bounds[0], end=bounds[1])
 
 
 def decide(

@@ -27,5 +27,12 @@ decision. A record can name a plan task by ID because plan headings disappear on
 | 0010 | `stage-2-define-profiles-and-statements` | [0010-domain-profiles-stage-2-define-profiles-and-statements](0010-domain-profiles-stage-2-define-profiles-and-statements.md) |
 | 0011 | `stage-2-index-source-passages` | [0011-corpus-index-and-maps-stage-2-index-source-passages](0011-corpus-index-and-maps-stage-2-index-source-passages.md) |
 | 0012 | `stage-2-project-knowledge-maps` | [0012-corpus-index-and-maps-stage-2-project-knowledge-maps](0012-corpus-index-and-maps-stage-2-project-knowledge-maps.md) |
+| 0013 | `stage-2-measure-graph-evidence-retrieval` | [0013-corpus-index-and-maps-stage-2-measure-graph-evidence-retrieval](0013-corpus-index-and-maps-stage-2-measure-graph-evidence-retrieval.md) |
+| 0014 | `stage-2-evaluate-coverage-profiles` | [0014-knowledge-coverage-stage-2-evaluate-coverage-profiles](0014-knowledge-coverage-stage-2-evaluate-coverage-profiles.md) |
+| 0015 | `stage-2-prototype-ramble-session-space` | [0015-ramble-knowledge-spaces-stage-2-prototype-ramble-session-space](0015-ramble-knowledge-spaces-stage-2-prototype-ramble-session-space.md) |
+| 0016 | `stage-2-pilot-nadra-books-and-texts` | [0016-nadra-corpus-organization-stage-2-pilot-nadra-books-and-texts](0016-nadra-corpus-organization-stage-2-pilot-nadra-books-and-texts.md) |
+| 0017 | `stage-2-pilot-ss-video-observations` | [0017-structured-and-media-pilots-stage-2-pilot-ss-video-observations](0017-structured-and-media-pilots-stage-2-pilot-ss-video-observations.md) |
+| 0018 | `stage-2-pilot-fl-op-plan-revisions` | [0018-structured-and-media-pilots-stage-2-pilot-fl-op-plan-revisions](0018-structured-and-media-pilots-stage-2-pilot-fl-op-plan-revisions.md) |
+| 0019 | `stage-2-evaluate-arxiv-int-adapter` | [0019-structured-and-media-pilots-stage-2-evaluate-arxiv-int-adapter](0019-structured-and-media-pilots-stage-2-evaluate-arxiv-int-adapter.md) |
 
-Next unused sequence is `0013`.
+Next unused sequence is `0020`.

@@ -1,0 +1,29 @@
+{
+  "producer_commit": "1f452ecaeded92c6bbbd4a86de9ded1ea7444e60",
+  "revisions": [
+    {
+      "plan": {
+        "path": "revisions/000/plan.json",
+        "sha256": "1566dfb9ce90090a32b54e512eea5294a089921a8fb1441bd1e1b6dba942c511"
+      },
+      "snapshot": {
+        "path": "revisions/000/snapshot.json",
+        "sha256": "b3f16f02eb8d41f9513b6462311110796c3862d4c70ee563670c34876c1a2941"
+      }
+    },
+    {
+      "observation_id": "survey-0735",
+      "plan": {
+        "path": "revisions/001/plan.json",
+        "sha256": "4235473cdbcded0d2c70bcb0ef264039182ca6b63507225ea1766aca670beaa1"
+      },
+      "snapshot": {
+        "path": "revisions/001/snapshot.json",
+        "sha256": "532dba042fdbe410d3dc0cc544aa7bcead94e57292b1c4a7a7f9b9f9d616440c"
+      }
+    }
+  ],
+  "scenario_id": "swale-earthworks",
+  "schema_version": "kn-ontology.fl-op-archive.v1",
+  "task_id": "cut-swale"
+}

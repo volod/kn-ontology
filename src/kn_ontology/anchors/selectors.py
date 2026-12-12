@@ -6,7 +6,8 @@
   and the end rounds up, so the returned seek range covers the whole selected interval. The
   producer's stream catalog says which streams an artifact holds, with their timebase and length.
 - **Record** finds one record by its stable producer key in the table the producer's record
-  catalog reads from the artifact; `json_records` reads a JSON array of objects.
+  catalog reads from the artifact; `json_records` reads a JSON array of objects and
+  `json_lines_records` reads one object per line.
 """
 
 import json
@@ -169,16 +170,43 @@ def json_records(key_field: str) -> RecordCatalog:
             rows = json.loads(target.data.decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError) as error:
             raise AnchorFailure("undecodable", f"{place} is not JSON") from error
-        if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+        if not isinstance(rows, list):
             raise AnchorFailure("undecodable", f"{place} is not a JSON array of objects")
-        found: dict[str, Mapping[str, JsonValue]] = {}
-        for row in rows:
-            key = row.get(key_field)
-            if not isinstance(key, str) or not key:
-                continue
-            if key in found:
-                raise AnchorFailure("ambiguous-key", f"{place} holds two records keyed {key}")
-            found[key] = row
-        return found
+        return _keyed(place, rows, key_field)
 
     return table
+
+
+def json_lines_records(key_field: str) -> RecordCatalog:
+    """Read an artifact holding one JSON object per line, keyed as ``json_records`` keys them.
+
+    Blank lines are skipped. A line that is not a JSON object makes the artifact undecodable.
+    """
+
+    def table(target: AnchorTarget) -> RecordTable:
+        place = target.reference.artifact
+        try:
+            # JSON Lines separates records by LF only: a JSON string may hold U+2028 raw.
+            lines = target.data.decode("utf-8").split("\n")
+            rows = [json.loads(line) for line in lines if line.strip()]
+        except (UnicodeDecodeError, json.JSONDecodeError) as error:
+            raise AnchorFailure("undecodable", f"{place} is not JSON Lines") from error
+        return _keyed(place, rows, key_field)
+
+    return table
+
+
+def _keyed(place: str, rows: list[JsonValue], key_field: str) -> RecordTable:
+    """Records by their non-empty string key; a record without one cannot be selected."""
+    objects = [row for row in rows if isinstance(row, dict)]
+    if len(objects) != len(rows):
+        raise AnchorFailure("undecodable", f"{place} holds a record that is not an object")
+    found: dict[str, Mapping[str, JsonValue]] = {}
+    for row in objects:
+        key = row.get(key_field)
+        if not isinstance(key, str) or not key:
+            continue
+        if key in found:
+            raise AnchorFailure("ambiguous-key", f"{place} holds two records keyed {key}")
+        found[key] = row
+    return found

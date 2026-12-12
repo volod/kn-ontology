@@ -1,0 +1,360 @@
+{
+  "$defs": {
+    "ConceptRule": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "concept",
+          "title": "Kind",
+          "type": "string"
+        },
+        "object_id": {
+          "$ref": "#/$defs/ObjectID"
+        }
+      },
+      "required": [
+        "kind",
+        "object_id"
+      ],
+      "title": "ConceptRule",
+      "type": "object"
+    },
+    "Expectation": {
+      "additionalProperties": false,
+      "properties": {
+        "criterion": {
+          "$ref": "#/$defs/Rule"
+        },
+        "expectation_id": {
+          "$ref": "#/$defs/Name"
+        },
+        "question": {
+          "$ref": "#/$defs/NonEmpty"
+        },
+        "rationale": {
+          "$ref": "#/$defs/NonEmpty"
+        },
+        "relevance": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Relevance",
+          "type": "integer"
+        },
+        "required_tags": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Name"
+          },
+          "title": "Required Tags",
+          "type": "array"
+        }
+      },
+      "required": [
+        "expectation_id",
+        "question",
+        "rationale",
+        "criterion"
+      ],
+      "title": "Expectation",
+      "type": "object"
+    },
+    "IdentityRule": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "identity",
+          "title": "Kind",
+          "type": "string"
+        },
+        "members": {
+          "items": {
+            "$ref": "#/$defs/ObjectID"
+          },
+          "minItems": 2,
+          "title": "Members",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "members"
+      ],
+      "title": "IdentityRule",
+      "type": "object"
+    },
+    "LiteralValue": {
+      "additionalProperties": false,
+      "description": "A literal; the profile's datatype decides which JSON type and unit it may have.",
+      "properties": {
+        "kind": {
+          "const": "literal",
+          "title": "Kind",
+          "type": "string"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "kind",
+        "value"
+      ],
+      "title": "LiteralValue",
+      "type": "object"
+    },
+    "Name": {
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+      "type": "string"
+    },
+    "NonEmpty": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "ObjectID": {
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*:[a-z0-9]+(?:[._/-][a-z0-9]+)*$",
+      "type": "string"
+    },
+    "ObjectValue": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "object",
+          "title": "Kind",
+          "type": "string"
+        },
+        "object_id": {
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*:[a-z0-9]+(?:[._/-][a-z0-9]+)*$",
+          "title": "Object Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "object_id"
+      ],
+      "title": "ObjectValue",
+      "type": "object"
+    },
+    "PassageRule": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "passage",
+          "title": "Kind",
+          "type": "string"
+        },
+        "query": {
+          "$ref": "#/$defs/NonEmpty"
+        }
+      },
+      "required": [
+        "kind",
+        "query"
+      ],
+      "title": "PassageRule",
+      "type": "object"
+    },
+    "ProfileRef": {
+      "additionalProperties": false,
+      "description": "The namespace, version, and content digest of the profile a statement follows.",
+      "properties": {
+        "namespace": {
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+          "title": "Namespace",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "version": {
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "namespace",
+        "version",
+        "sha256"
+      ],
+      "title": "ProfileRef",
+      "type": "object"
+    },
+    "Qualifier": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "value": {
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "value"
+      ],
+      "title": "Qualifier",
+      "type": "object"
+    },
+    "RelationRule": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "relation",
+          "title": "Kind",
+          "type": "string"
+        },
+        "property": {
+          "$ref": "#/$defs/Name"
+        },
+        "qualifiers": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Qualifier"
+          },
+          "title": "Qualifiers",
+          "type": "array"
+        },
+        "subject": {
+          "$ref": "#/$defs/ObjectID"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "literal": "#/$defs/LiteralValue",
+                  "object": "#/$defs/ObjectValue"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/ObjectValue"
+                },
+                {
+                  "$ref": "#/$defs/LiteralValue"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "required": [
+        "kind",
+        "subject",
+        "property"
+      ],
+      "title": "RelationRule",
+      "type": "object"
+    },
+    "Rule": {
+      "discriminator": {
+        "mapping": {
+          "concept": "#/$defs/ConceptRule",
+          "identity": "#/$defs/IdentityRule",
+          "passage": "#/$defs/PassageRule",
+          "relation": "#/$defs/RelationRule"
+        },
+        "propertyName": "kind"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ConceptRule"
+        },
+        {
+          "$ref": "#/$defs/RelationRule"
+        },
+        {
+          "$ref": "#/$defs/IdentityRule"
+        },
+        {
+          "$ref": "#/$defs/PassageRule"
+        }
+      ]
+    }
+  },
+  "$id": "urn:kn-ontology:artifact-contract:kn-ontology.coverage-profile:1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "domain": {
+      "$ref": "#/$defs/ProfileRef"
+    },
+    "expectations": {
+      "items": {
+        "$ref": "#/$defs/Expectation"
+      },
+      "minItems": 1,
+      "title": "Expectations",
+      "type": "array"
+    },
+    "namespace": {
+      "$ref": "#/$defs/Name"
+    },
+    "schema_id": {
+      "const": "kn-ontology.coverage-profile",
+      "default": "kn-ontology.coverage-profile",
+      "title": "Schema Id",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "version": {
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+      "title": "Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "namespace",
+    "version",
+    "domain",
+    "expectations"
+  ],
+  "title": "CoverageProfile",
+  "type": "object"
+}

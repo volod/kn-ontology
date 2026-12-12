@@ -3,6 +3,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from kn_ontology.contracts.catalog import EXTENSION_FAMILIES
 from kn_ontology.devtools.compatibility import probe
 from kn_ontology.devtools.compatibility.check import BASELINE_RELATIVE, check, load_capture
 from kn_ontology.devtools.compatibility.compare import compare
@@ -50,6 +51,10 @@ def test_baseline_pins_the_released_binding() -> None:
     assert sorted(catalog["default_exports"]) == [
         f"{schema_id}/1.0.0.schema.json" for schema_id in RELEASED_FAMILIES
     ]
+    extensions = baseline["extensions"]
+    assert isinstance(extensions, dict)
+    assert sorted(extensions["families"]) == sorted(row.schema_id for row in EXTENSION_FAMILIES)
+    assert len(extensions["exports"]) == len(EXTENSION_FAMILIES)
     outputs = baseline["outputs"]
     assert isinstance(outputs, dict)
     for slug in ("pulse", "thermal"):

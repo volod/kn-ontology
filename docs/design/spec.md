@@ -165,54 +165,43 @@ Evaluation. Compare a relation-aware ordering with source order on fixtures with
 constraints and first mentions. A valid negative result is that constraints or ambiguous
 mentions prevent a reproducible improvement without changing the source text or inventing links.
 
-## Release stages
-
-Stage 1 is the published `v1.0.0` Git ref. It supplies the standalone Python API and five versioned
-record families. The [release record](../impl/records/0005-project-identity-publish-initial-release.md)
-identifies the tagged commit, installed distribution version, and verification evidence.
-
-Stage 2 adds an evidence and semantics layer that producers can embed in their own workflows.
-Stage 2A automates release compatibility checks in this repository. Stage 2B adds shared interfaces
-for immutable snapshots, qualified statements, maps, and coverage. Stage 2C proves them with the
-video and fleet pilots and the larger Ramble Session and Nadra workflows. Work can overlap once its
-declared inputs are available. See the [repository analysis and design references](stage-2-research.md).
-
-The existing text, SKOS, and review APIs are the compatibility baseline. Stage 2 outputs use
-additive public interfaces and separately versioned artifacts where records cross a process or
-repository boundary. Contract exports and migrations follow the existing catalog workflow.
-kn-ontology owns validation, provenance, and reproducible projections. Producers own extraction,
-source storage, review policy, authorization, search and model runtimes, UI, and operational
-actions. Consumers can bring their own storage without changing the meaning of exported records.
-
 ## Release compatibility and consumer bindings
 
-book-ocr already depends directly on the released library and owns complex-document processing,
-page mapping, and knowledge package assembly. KN Event Horizon and loc-lm-bench receive the library
-through their book-ocr dependency. Other repositories can use book-ocr the same way for complex
-documents. Consumers that only read exported data can pin the supported artifact contracts.
+The library supplies the text, SKOS, and review APIs with five default record families, and an
+evidence and semantics layer that producers embed in their own workflows: snapshots, evidence
+anchors, qualified statements, passages, maps, and coverage. kn-ontology owns validation,
+provenance, and reproducible projections. Producers own extraction, source storage, review policy,
+authorization, search and model runtimes, UI, and operational actions. Consumers can bring their
+own storage without changing the meaning of exported records.
 
-Ship Stage 2 through the same Python distribution. Preserve the released text ports, public
-imports, and stable IDs and locators for identical input. book-ocr composes its catalog from
-`contracts.catalog.FAMILIES`. Preserve the ordered five-family binding, the default
-`schema_exports()` result, and the bytes and IDs of the released `1.0.0` schemas. Expose Stage 2
-records through an explicit extension catalog or opt-in selection. Publish the Git ref,
-distribution version, supported record versions, and migration notes for each extended release.
+book-ocr depends directly on the library and owns complex-document processing, page mapping, and
+knowledge package assembly. KN Event Horizon and loc-lm-bench receive the library through their
+book-ocr dependency. Other repositories can use book-ocr the same way for complex documents.
+Consumers that only read exported data can pin the supported artifact contracts.
+
+Each release ships through the same Python distribution and is compared to the baseline of the
+current major release. Within a major release, preserve public imports, call signatures, stable IDs
+and locators for identical input, the ordered default `FAMILIES` binding that book-ocr composes
+its catalog from, the default `schema_exports()` result, and the bytes of every published schema.
+New record families join the opt-in extension catalog with their own versions. A major release
+may remove or change any of these, and its release notes name each removal and migration. Publish
+the Git ref, distribution version, supported record versions, and changes for each release.
 
 Applications such as KN Event Horizon or Nadra can opt into richer profiles for typed objects,
 scoped relationships, time qualifiers, review, and cross-source identity. The extended model can
 take both book artifacts and other producer inputs, referencing the original evidence and retaining
 its review state. Domain profiles and review policy belong to the application. An application that
 imports the extended Python API directly uses the same resolved kn-ontology ref as book-ocr in a
-shared environment. When book-ocr pins an older exact ref, upgrade that pin before installing both
-in one environment, or exchange compatible records between separate environments.
+shared environment. When book-ocr pins another exact ref, move that pin before installing both in
+one environment, or exchange compatible records between separate environments.
 
-Evaluation. Use producer-neutral fixtures from the released ref to verify that the original
-public imports, catalog selection, five schema bytes, deterministic IDs, locators, and outputs
-survive an additive release. Run a fixture with both the default and extended interfaces and
-confirm that the extended records retain source evidence and review state. A legacy binding
-regression blocks the extended release until the old behavior is restored or an explicit versioned
-migration is agreed. Package-level replay, application scoring, and dependency rollouts are
-verified in the consuming repositories.
+Evaluation. Use producer-neutral fixtures to verify that the public imports, catalog selection,
+schema bytes, deterministic IDs, locators, and outputs of the baseline survive a minor or patch
+release. Run a fixture with both the default and extended interfaces and confirm that the extended
+records retain source evidence and review state. A regression against the baseline blocks the
+release until the behavior is restored or the change waits for the next major release.
+Package-level replay, application scoring, and dependency rollouts are verified in the consuming
+repositories.
 
 ## Snapshot provenance and evidence anchors
 
@@ -367,8 +356,9 @@ Evaluation. Replay one archived clip and two recorded fleet revisions through pr
 adapters with the same library API. Confirm exact timestamp and record resolution, refusal of
 unverified video admissions, scenario isolation, and the integrity of original producer outputs.
 A missing timebase, qualifier, or compatible input contract blocks the affected projection only.
-arxiv-int is the next portfolio candidate for the passage and lineage interface. A fixture must
-retain both archive occurrence and content/rendition identity before recommending shared artifacts.
+arxiv-int can expose archived passages through the passage and lineage interface. An export
+retains archive occurrence and content and rendition identity. Each exported citation names the
+extraction it was cut from, because arxiv-int's chunk IDs derive from content alone.
 
 ## Capability Registry
 
@@ -388,15 +378,15 @@ to its current implementation. Registry order determines scheduling priority.
 | 9 | `markdown-obsidian-views` | shipped | Four rendered profiles and validation against unchanged source links | [Views and lexicon](../impl/current/product-core.md#views-and-lexicon) |
 | 10 | `lexicon-cross-check` | shipped | Source-backed near-miss and consistency findings | [Views and lexicon](../impl/current/product-core.md#views-and-lexicon) |
 | 11 | `linear-knowledge-ordering` | shipped | Compare ordering constraints and first mentions on synthetic fixtures | [Synthetic ordering evaluation](../impl/current/linear-knowledge-ordering.md) |
-| 12 | `release-compatibility` | shipped | Pinned default catalog, schema bytes, and source outputs beside opt-in extensions | [Release compatibility](../impl/current/product-core.md#release-compatibility) |
+| 12 | `release-compatibility` | shipped | Pinned surface, default and extension catalogs, schema bytes, and source outputs of the current major release | [Release compatibility](../impl/current/product-core.md#release-compatibility) |
 | 13 | `source-citation` | shipped | A planted citation on every profile note and the SKOS scheme, a refused mismatch, and unchanged default outputs | [Source citations](../impl/current/product-core.md#source-citations) |
 | 14 | `snapshot-provenance` | shipped | Deterministic replay, revision history, and exact evidence resolution | [Source snapshots](../impl/current/source-snapshots.md) and [evidence anchors](../impl/current/evidence-anchors.md) |
 | 15 | `domain-profiles` | shipped | Shared validation, typed statements, scoped conflicts, and review | [Domain profiles](../impl/current/domain-profiles.md) |
-| 16 | `corpus-index-and-maps` | shipped | Lexical citations, scoped views, and stable map exports | [Passage index](../impl/current/passage-index.md), [knowledge maps](../impl/current/knowledge-maps.md) |
-| 17 | `knowledge-coverage` | planned | Planted gaps, explicit unknowns, and curator-labeled evaluation | - |
-| 18 | `ramble-knowledge-spaces` | planned | Review and filter evidence-backed ideas across two sessions | - |
-| 19 | `nadra-corpus-organization` | planned | Index a mixed corpus, traverse maps, and measure gap triage | - |
-| 20 | `structured-and-media-pilots` | planned | Replay timestamped and structured artifacts from two producer domains | - |
+| 16 | `corpus-index-and-maps` | shipped | Lexical citations, scoped views, stable map exports, and opt-in reviewed expansion | [Passage index](../impl/current/passage-index.md), [knowledge maps](../impl/current/knowledge-maps.md) |
+| 17 | `knowledge-coverage` | shipped | Planted gaps, explicit unknowns, and curator-labeled evaluation | [Coverage profiles](../impl/current/coverage-profiles.md) |
+| 18 | `ramble-knowledge-spaces` | shipped | Review and filter evidence-backed ideas across two synthetic sessions | [Ramble Session pilot](../impl/current/ramble-session.md) |
+| 19 | `nadra-corpus-organization` | shipped | Index a mixed corpus, traverse maps, and measure gap triage | [Nadra books and texts pilot](../impl/current/nadra.md) |
+| 20 | `structured-and-media-pilots` | shipped | Replay timestamped and structured artifacts from two producer domains | [ss-video observation pilot](../impl/current/ss-video.md), [fl-op plan revision pilot](../impl/current/fl-op.md), [arxiv-int interchange trial](../impl/current/arxiv-int.md) |
 
 ## Documentation and planning integrity
 

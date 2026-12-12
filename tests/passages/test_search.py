@@ -2,10 +2,12 @@ from pathlib import Path
 
 import pytest
 
-from kn_ontology.contracts.passages import PassageAlias, SourcePassages
+from kn_ontology.contracts.anchors import TextSelector
+from kn_ontology.contracts.passages import PassageAlias, PassageSpec, SourcePassages
 from kn_ontology.contracts.snapshot import ProvenanceEntry
 from kn_ontology.passages.build import build_passage_catalog, catalog_bytes
 from kn_ontology.passages.search import PassageIndex
+from kn_ontology.snapshot.build import SourceArtifact, SourceInput
 from kn_ontology.snapshot.publish import LocalSnapshotPublisher
 from kn_ontology.testing.passages import (
     NOTES,
@@ -79,3 +81,30 @@ def test_scope_and_alias_changes_invalidate_reuse(tmp_path: Path) -> None:
     assert len(result.hits[0].matched_aliases) == 1
     assert index.search("\u0924").total == 0
     assert index.search(PULSE_ALIASES[0]).total == 0
+
+
+def test_invisible_format_characters_do_not_split_words(tmp_path: Path) -> None:
+    # PDF text layers keep soft hyphens and direction marks inside words. A zero-width space
+    # marks a boundary between words.
+    text = "Record the value in the mainte\u00adnance log. Check the pump\u200bhouse vent\u200e."
+    store = LocalSnapshotPublisher(tmp_path)
+    source = SourceInput("planted:log", (SourceArtifact("log.txt", text.encode()),))
+    snap = store.publish(PLANTED_COLLECTION, [source])
+    spec = PassageSpec(
+        document_id="log",
+        key="all",
+        ordinal=0,
+        language="en",
+        artifact="log.txt",
+        selector=TextSelector(kind="text", char_start=0, char_end=len(text)),
+    )
+    scope = SourcePassages(
+        source_id="planted:log", revision_id=snap.sources[0].revision_id, passages=(spec,)
+    )
+    index = PassageIndex(build_passage_catalog(snap, store, [scope], completeness="complete"))
+    (hit,) = index.search("maintenance log").hits
+    assert hit.text_terms == ("log", "maintenance") and hit.text_phrase
+    assert hit.passage.text == text
+    assert index.search("mainte\u00adnance").hits[0].text_terms == ("maintenance",)
+    assert index.search("pump house vent").hits[0].text_phrase
+    assert index.search("pumphouse").total == 0

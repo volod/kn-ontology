@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from kn_ontology.devtools import profile_statements
+from kn_ontology.devtools import profile_statements, runner
 
 
 def test_the_planted_run_meets_every_check_for_both_profiles(tmp_path: Path) -> None:
@@ -30,4 +30,4 @@ def test_main_refuses_a_folder_that_already_holds_output(
     fresh = tmp_path / "run"
     monkeypatch.setattr(sys, "argv", ["profile_statements", "--out", str(fresh)])
     assert profile_statements.main() == 0
-    assert (fresh / profile_statements.REPORT_NAME).is_file()
+    assert (fresh / runner.REPORT_NAME).is_file()

@@ -70,8 +70,8 @@ Status: accepted.
   Those environments held only runtime dependencies: pydantic 2.14.4, rdflib 7.6.0, and pyyaml
   6.0.4. The probe imported all 60 released product modules and 247 public names. The two
   captures differ only in the interpreter identity line. The 3.12 capture is byte-identical to
-  the committed [baseline](../../../tests/compatibility/release-v1.0.0.json) and was recaptured
-  after the probe split.
+  the committed baseline `tests/compatibility/release-v1.0.0.json`, which release 2.0.0
+  replaced, and was recaptured after the probe split.
 - Clean wheel check: `make check-compatibility-clean-env` on Python 3.12 and 3.13 built the
   working-tree wheel and installed it alone. Both reported `Matches the release-v1.0.0.json
   release baseline.` with empty `findings.json`.

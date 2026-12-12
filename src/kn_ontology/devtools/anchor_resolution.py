@@ -9,9 +9,6 @@ stores, ``current.json`` and ``retained.json`` (shared evidence), ``diagnostics.
 ``report.json``.
 """
 
-import argparse
-import json
-import logging
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -25,6 +22,7 @@ from kn_ontology.anchors.resolve import (
 from kn_ontology.anchors.selectors import text_reference
 from kn_ontology.contracts.anchors import EvidenceAnchor
 from kn_ontology.contracts.snapshot import SourceRevision, SourceSnapshot
+from kn_ontology.devtools import runner
 from kn_ontology.devtools.anchor_cases import Case, planted_cases
 from kn_ontology.devtools.snapshot_replay import reversed_inputs
 from kn_ontology.ontology.assemble import assemble_ontology
@@ -40,8 +38,6 @@ from kn_ontology.testing.snapshots import (
     planted_snapshot_inputs,
 )
 
-LOGGER = logging.getLogger(__name__)
-REPORT_NAME = "report.json"
 CURRENT_NAME = "current.json"
 RETAINED_NAME = "retained.json"
 DIAGNOSTICS_NAME = "diagnostics.json"
@@ -136,14 +132,18 @@ def report(out: Path) -> dict[str, object]:
     (out / RETAINED_NAME).write_bytes(outputs.retained)
     (out / DIAGNOSTICS_NAME).write_bytes(outputs.diagnostics)
     rows = case_rows(resolver, cases)
+    checks = {
+        "all_cases_match": all(row["matches"] for row in rows),
+        "ontology_spans_exact": all(exact),
+        "replay_identical": outputs == replayed,
+    }
     return {
         "collection": PLANTED_COLLECTION,
         "snapshot_id": history[0].snapshot_id,
         "cases": rows,
-        "all_cases_match": all(row["matches"] for row in rows),
         "ontology_spans": len(spans),
-        "ontology_spans_exact": all(exact),
-        "replay_identical": outputs == replayed,
+        **checks,
+        "passed": all(checks.values()),
     }
 
 
@@ -152,22 +152,17 @@ def _opens(resolver: EvidenceResolver, reference: ReferenceInput, text: str) -> 
     return isinstance(outcome, EvidenceAnchor) and outcome.evidence.model_dump().get("text") == text
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, required=True, help="new folder for stores and report")
-    out = parser.parse_args().out
-    if out.exists() and any(out.iterdir()):
-        LOGGER.error("Output folder is not empty: %s", out)
-        return 1
+def run(out: Path) -> dict[str, object]:
+    runner.require_empty(out)
     out.mkdir(parents=True, exist_ok=True)
     result = report(out)
-    payload = json.dumps(result, indent=2, sort_keys=True, ensure_ascii=True) + "\n"
-    (out / REPORT_NAME).write_text(payload, encoding="ascii")
-    LOGGER.info("Wrote %s", out / REPORT_NAME)
-    passed = result["all_cases_match"] and result["ontology_spans_exact"]
-    return 0 if passed and result["replay_identical"] else 1
+    runner.write_report(out, result)
+    return result
+
+
+def main() -> int:
+    return runner.main(__doc__, lambda args: run(args.out))
 
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO, format="%(message)s")
-    raise SystemExit(main())
+    runner.entrypoint(main)

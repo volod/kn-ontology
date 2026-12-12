@@ -9,8 +9,6 @@ reverse order. ``--out DIR`` holds the store, ``<namespace>/`` with the profile,
 diagnostics, and review log, and ``report.json``.
 """
 
-import argparse
-import json
 import logging
 from collections.abc import Sequence
 from pathlib import Path
@@ -19,6 +17,7 @@ from kn_ontology.anchors.resolve import EvidenceResolver
 from kn_ontology.contracts.catalog import json_bytes
 from kn_ontology.contracts.snapshot import SourceRevision
 from kn_ontology.contracts.statement_set import StatementSet
+from kn_ontology.devtools import runner
 from kn_ontology.profiles.build import (
     StatementReport,
     build_statement_set,
@@ -42,7 +41,6 @@ from kn_ontology.testing.session_statements import session_inputs
 from kn_ontology.testing.statements import PlantedInputs
 
 LOGGER = logging.getLogger(__name__)
-REPORT_NAME = "report.json"
 PROFILE_NAME = "profile.json"
 STATEMENTS_NAME = "statements.json"
 DIAGNOSTICS_NAME = "diagnostics.json"
@@ -181,21 +179,17 @@ def _folder(path: Path) -> Path:
     return path
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, required=True, help="new folder for outputs")
-    out = parser.parse_args().out
-    if out.exists() and any(out.iterdir()):
-        LOGGER.error("Output folder is not empty: %s", out)
-        return 1
+def run(out: Path) -> dict[str, object]:
+    runner.require_empty(out)
     out.mkdir(parents=True, exist_ok=True)
     result = report(out)
-    payload = json.dumps(result, indent=2, sort_keys=True, ensure_ascii=True) + "\n"
-    (out / REPORT_NAME).write_text(payload, encoding="ascii")
-    LOGGER.info("Wrote %s", out / REPORT_NAME)
-    return 0 if result["passed"] else 1
+    runner.write_report(out, result)
+    return result
+
+
+def main() -> int:
+    return runner.main(__doc__, lambda args: run(args.out))
 
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO, format="%(message)s")
-    raise SystemExit(main())
+    runner.entrypoint(main)

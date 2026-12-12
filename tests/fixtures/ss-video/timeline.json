@@ -1,0 +1,58 @@
+{
+  "schema_version": "ss-video.scene-timeline.v1",
+  "mission_id": "mission-tile-tray",
+  "profile": "fast",
+  "coordinate_frame": {
+    "name": "tabletop_xy",
+    "metric_scale": "metric",
+    "calibration_id": "synthetic-grid"
+  },
+  "model_manifest_ref": "manifest.json",
+  "degradations": [
+    {
+      "code": "provider_unavailable",
+      "stage": "strict_verifier",
+      "detail": "Synthetic replay uses the unavailable reviewer."
+    }
+  ],
+  "events": [
+    {
+      "event_id": "evt-tile-enters",
+      "type": "entered_region",
+      "summary": "The amber tile entered the tabletop tray.",
+      "start_sec": 1.001,
+      "end_sec": 2.002,
+      "participants": [
+        "tile-node",
+        "tray-region"
+      ],
+      "state_delta_refs": [
+        "delta-contained"
+      ],
+      "location": null,
+      "confidence": 1.0,
+      "verification": {
+        "status": "accepted",
+        "rules": [
+          "contains"
+        ],
+        "vlm_claim_ref": null,
+        "reasons": []
+      },
+      "evidence": [
+        {
+          "frame_id": "mission-tile-tray:video0:30030",
+          "t_sec": 1.001,
+          "track_ids": [
+            "Track.07"
+          ],
+          "mask_ref": null,
+          "geometry_ref": "geometry/tile-node/0001001.json"
+        }
+      ],
+      "supersedes": null
+    }
+  ],
+  "qa_pairs": [],
+  "supersedes_sha256": null
+}

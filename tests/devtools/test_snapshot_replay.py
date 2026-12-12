@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from kn_ontology.devtools import snapshot_replay
+from kn_ontology.devtools import runner, snapshot_replay
 
 
 def test_the_planted_sequence_replays_and_records_each_change_kind(tmp_path: Path) -> None:
@@ -24,4 +24,4 @@ def test_main_refuses_a_folder_that_already_holds_output(
     fresh = tmp_path / "run"
     monkeypatch.setattr(sys, "argv", ["snapshot_replay", "--out", str(fresh)])
     assert snapshot_replay.main() == 0
-    assert (fresh / snapshot_replay.REPORT_NAME).is_file()
+    assert (fresh / runner.REPORT_NAME).is_file()

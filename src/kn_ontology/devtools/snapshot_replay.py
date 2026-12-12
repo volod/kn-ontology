@@ -5,14 +5,12 @@ edit, a citation-only change, a complete build without one source, its return, a
 withdrawal. ``--out DIR`` holds the two stores and ``report.json``.
 """
 
-import argparse
-import json
-import logging
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from kn_ontology.contracts.snapshot import Completeness, ProvenanceEntry, SourceSnapshot
+from kn_ontology.devtools import runner
 from kn_ontology.snapshot.build import SourceInput, snapshot_bytes
 from kn_ontology.snapshot.publish import LocalSnapshotPublisher
 from kn_ontology.testing.snapshots import (
@@ -22,8 +20,6 @@ from kn_ontology.testing.snapshots import (
     planted_snapshot_inputs,
 )
 
-LOGGER = logging.getLogger(__name__)
-REPORT_NAME = "report.json"
 FIRST_CITATION = "Anon. (2020). Thermal probes. Example Press."
 SECOND_CITATION = "Anon. (2021). Thermal probes. 2nd ed. Example Press."
 PROVENANCE = (ProvenanceEntry(kind="extractor", name="planted-markdown", version="1"),)
@@ -74,7 +70,7 @@ def report(out: Path) -> dict[str, object]:
     replayed = publish_all(out / "replay", reversed_inputs)
     publisher = LocalSnapshotPublisher(out / "store")
     first = next(row for row in published[0].sources if row.source_id == PRIMARY_SOURCE_ID)
-    return {
+    result: dict[str, object] = {
         "collection": PLANTED_COLLECTION,
         "steps": [
             {
@@ -92,22 +88,23 @@ def report(out: Path) -> dict[str, object]:
         "history_length": len(publisher.history()),
         "first_revision_body_readable": publisher.artifact(first, BODY).startswith(b"# Pulse"),
     }
+    result["passed"] = (
+        result["replay_identical"] is True and result["first_revision_body_readable"] is True
+    )
+    return result
+
+
+def run(out: Path) -> dict[str, object]:
+    runner.require_empty(out)
+    out.mkdir(parents=True, exist_ok=True)
+    result = report(out)
+    runner.write_report(out, result)
+    return result
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, required=True, help="new folder for stores and report")
-    out = parser.parse_args().out
-    if out.exists() and any(out.iterdir()):
-        LOGGER.error("Output folder is not empty: %s", out)
-        return 1
-    result = report(out)
-    payload = json.dumps(result, indent=2, sort_keys=True, ensure_ascii=True) + "\n"
-    (out / REPORT_NAME).write_text(payload, encoding="ascii")
-    LOGGER.info("Wrote %s", out / REPORT_NAME)
-    return 0 if result["replay_identical"] and result["first_revision_body_readable"] else 1
+    return runner.main(__doc__, lambda args: run(args.out))
 
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO, format="%(message)s")
-    raise SystemExit(main())
+    runner.entrypoint(main)
