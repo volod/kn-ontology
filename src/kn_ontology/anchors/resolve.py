@@ -26,11 +26,12 @@ from kn_ontology.contracts.anchors import (
     EvidenceAnchor,
     EvidenceAnchors,
     EvidenceReference,
-    payload_reference_id,
+    payload_id,
     reference_id,
 )
 from kn_ontology.contracts.catalog import json_bytes
 from kn_ontology.contracts.snapshot import SnapshotArtifact, SourceRevision, SourceSnapshot
+from kn_ontology.keys import admit
 from kn_ontology.snapshot.build import SnapshotIntegrityError
 
 LOGGER = logging.getLogger(__name__)
@@ -126,7 +127,7 @@ class EvidenceResolver:
             try:
                 parsed = read_reference(reference)
             except AnchorFailure as failure:
-                return _diagnostic(_payload_id(reference), failure)
+                return _diagnostic(payload_id(reference), failure)
         key = reference_id(parsed)
         try:
             evidence, current = self._open(parsed, allow_historical)
@@ -145,9 +146,9 @@ class EvidenceResolver:
         for reference in references:
             outcome = self.resolve(reference, allow_historical=allow_historical)
             if isinstance(outcome, EvidenceAnchor):
-                anchors[outcome.reference_id] = outcome
+                admit(anchors, outcome.reference_id, outcome)
             else:
-                diagnostics[outcome.reference_id] = outcome
+                admit(diagnostics, outcome.reference_id, outcome)
         LOGGER.info("Resolved %d references; %d diagnostics", len(anchors), len(diagnostics))
         evidence = EvidenceAnchors(
             collection=self.snapshot.collection,
@@ -223,14 +224,6 @@ def _diagnostic(key: str, failure: AnchorFailure) -> AnchorDiagnostic:
     return AnchorDiagnostic(
         reference_id=key, status=failure.status, code=failure.code, detail=failure.detail
     )
-
-
-def _payload_id(reference: Mapping[str, object]) -> str:
-    """The identity of a payload that is no reference: its JSON digest, or its sorted items'."""
-    try:
-        return payload_reference_id(dict(reference))
-    except (TypeError, ValueError):
-        return payload_reference_id(repr(sorted(reference.items(), key=lambda item: item[0])))
 
 
 def _reference_problem(error: Exception) -> tuple[AnchorCode, str]:

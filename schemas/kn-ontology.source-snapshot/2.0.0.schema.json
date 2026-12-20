@@ -92,7 +92,7 @@
           "type": "string"
         },
         "revision_id": {
-          "pattern": "^rev-[0-9a-f]{64}$",
+          "pattern": "^(?:rev-00a[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$",
           "title": "Revision Id",
           "type": "string"
         },
@@ -159,7 +159,7 @@
         "previous_revision_id": {
           "anyOf": [
             {
-              "pattern": "^rev-[0-9a-f]{64}$",
+              "pattern": "^(?:rev-00a[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$",
               "type": "string"
             },
             {
@@ -172,7 +172,7 @@
         "revision_id": {
           "anyOf": [
             {
-              "pattern": "^rev-[0-9a-f]{64}$",
+              "pattern": "^(?:rev-00a[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$",
               "type": "string"
             },
             {
@@ -229,7 +229,7 @@
           "type": "boolean"
         },
         "revision_id": {
-          "pattern": "^rev-[0-9a-f]{64}$",
+          "pattern": "^(?:rev-00a[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$",
           "title": "Revision Id",
           "type": "string"
         },
@@ -250,7 +250,7 @@
       "type": "object"
     }
   },
-  "$id": "urn:kn-ontology:artifact-contract:kn-ontology.source-snapshot:1.0.0",
+  "$id": "urn:kn-ontology:artifact-contract:kn-ontology.source-snapshot:2.0.0",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "description": "A collection's view, retired sources, build provenance, and changes from the base.",
@@ -258,7 +258,7 @@
     "base": {
       "anyOf": [
         {
-          "pattern": "^snap-[0-9a-f]{64}$",
+          "pattern": "^(?:snap-00b[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$",
           "type": "string"
         },
         {
@@ -315,13 +315,13 @@
       "type": "string"
     },
     "schema_version": {
-      "const": "1.0.0",
-      "default": "1.0.0",
+      "const": "2.0.0",
+      "default": "2.0.0",
       "title": "Schema Version",
       "type": "string"
     },
     "snapshot_id": {
-      "pattern": "^snap-[0-9a-f]{64}$",
+      "pattern": "^(?:snap-00b[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$",
       "title": "Snapshot Id",
       "type": "string"
     },

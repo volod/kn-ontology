@@ -1,15 +1,14 @@
 """An immutable, content-addressed snapshot of a producer's source collection.
 
 A **source revision** is one source's artifacts, named by path with their digests. Its
-``content_sha256`` derives from the artifacts alone and its ``revision_id`` from the logical
-source ID and that content, so an edit creates exactly one new revision and identical input
-always reproduces the same one. A source's citation is display metadata beside the revision: it
-never enters either digest. The ``snapshot_id`` derives from every other manifest field, so a
+``content_sha256`` is a version digest of the artifacts alone and its ``revision_id`` the `rev`
+key of the logical source ID and that content, so an edit creates exactly one new revision and
+identical input always reproduces the same one. A source's citation is display metadata beside
+the revision: it never enters either value. The ``snapshot_id`` is the `snap` key of the
+collection, the base snapshot, and the version digest of every other manifest field, so a
 manifest that was edited after publication no longer validates.
 """
 
-import hashlib
-import json
 from collections.abc import Sequence
 from typing import Literal, Self
 
@@ -17,18 +16,17 @@ from pydantic import Field, model_validator
 
 from kn_ontology.contracts.base import ArtifactContract, StrictRow
 from kn_ontology.contracts.taxonomy import SHA256_PATTERN
+from kn_ontology.keys import issue, key_pattern, version_digest
 from kn_ontology.port import source_citation
 
 SOURCE_SNAPSHOT_SCHEMA_ID: Literal["kn-ontology.source-snapshot"] = "kn-ontology.source-snapshot"
-SOURCE_SNAPSHOT_SCHEMA_VERSION: Literal["1.0.0"] = "1.0.0"
+SOURCE_SNAPSHOT_SCHEMA_VERSION: Literal["2.0.0"] = "2.0.0"
 # A producer namespace, a colon, and the producer's own lowercase key, e.g. ``book-ocr:pulse``.
 LOGICAL_ID_PATTERN = r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*:[a-z0-9]+(?:[._/-][a-z0-9]+)*$"
-REVISION_ID_PATTERN = r"^rev-[0-9a-f]{64}$"
-SNAPSHOT_ID_PATTERN = r"^snap-[0-9a-f]{64}$"
+REVISION_ID_PATTERN = key_pattern("rev")
+SNAPSHOT_ID_PATTERN = key_pattern("snap")
 # Relative POSIX segments that never start with a dot, so `.` and `..` cannot appear.
 ARTIFACT_PATH_PATTERN = r"^[A-Za-z0-9_-][A-Za-z0-9._-]*(?:/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$"
-REVISION_PREFIX = "rev-"
-SNAPSHOT_PREFIX = "snap-"
 
 Completeness = Literal["complete", "partial"]
 ProvenanceKind = Literal["extractor", "profile", "review", "scheme", "other"]
@@ -36,12 +34,6 @@ RetirementReason = Literal["withdrawn", "retired"]
 ChangeKind = Literal["added", "revised", "metadata", "unrefreshed", "withdrawn", "retired"]
 # The change kinds that leave a source in the view, each with the revision it shows.
 IN_VIEW_CHANGES: frozenset[str] = frozenset({"added", "revised", "metadata", "unrefreshed"})
-
-
-def canonical_digest(value: object) -> str:
-    """The SHA-256 of a JSON value's compact, key-sorted, ASCII encoding."""
-    encoded = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
-    return hashlib.sha256(encoded.encode("ascii")).hexdigest()
 
 
 class SnapshotArtifact(StrictRow):
@@ -54,12 +46,12 @@ class SnapshotArtifact(StrictRow):
 
 def content_sha256(artifacts: Sequence[SnapshotArtifact]) -> str:
     """The digest of a revision's content: every artifact path, digest, and size."""
-    return canonical_digest([[row.path, row.sha256, row.size] for row in artifacts])
+    return version_digest([[row.path, row.sha256, row.size] for row in artifacts])
 
 
 def revision_id(source_id: str, content: str) -> str:
     """One source's revision of this content; equal content of two sources stays distinct."""
-    return REVISION_PREFIX + canonical_digest([source_id, content])
+    return issue("rev", {"source_id": source_id, "content": content})
 
 
 class SourceRevision(StrictRow):
@@ -140,7 +132,7 @@ class SourceSnapshot(ArtifactContract):
     """A collection's view, retired sources, build provenance, and changes from the base."""
 
     schema_id: Literal["kn-ontology.source-snapshot"] = SOURCE_SNAPSHOT_SCHEMA_ID
-    schema_version: Literal["1.0.0"] = SOURCE_SNAPSHOT_SCHEMA_VERSION
+    schema_version: Literal["2.0.0"] = SOURCE_SNAPSHOT_SCHEMA_VERSION
     kind: Literal["source-snapshot"] = "source-snapshot"
     snapshot_id: str = Field(pattern=SNAPSHOT_ID_PATTERN)
     collection: str = Field(pattern=LOGICAL_ID_PATTERN)
@@ -166,10 +158,10 @@ class SourceSnapshot(ArtifactContract):
 
 
 def snapshot_id(manifest: dict[str, object]) -> str:
-    """The ID of a dumped manifest: the digest of every field except the ID itself."""
-    return SNAPSHOT_PREFIX + canonical_digest(
-        {key: value for key, value in manifest.items() if key != "snapshot_id"}
-    )
+    """The key of a dumped manifest: its collection, base, and every field except the key."""
+    body = {key: value for key, value in manifest.items() if key != "snapshot_id"}
+    fields = {"collection": body["collection"], "base": body.get("base")}
+    return issue("snap", {**fields, "manifest": version_digest(body)})
 
 
 def _require_sorted[K: (str, tuple[str, str])](name: str, keys: list[K]) -> None:

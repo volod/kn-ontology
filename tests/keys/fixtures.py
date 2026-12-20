@@ -126,3 +126,8 @@ TESTS = (
     ),
 )
 K = KeySpace(CORE.extend(*TESTS), test_mode=True)
+
+
+def example(label):
+    """A well-formed production key of a kind: its registered positive vector."""
+    return next(kind.positive[0].key for kind in CORE.kinds if kind.label == label)

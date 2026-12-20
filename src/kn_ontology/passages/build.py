@@ -25,8 +25,8 @@ from kn_ontology.contracts.snapshot import (
     SnapshotArtifact,
     SnapshotSource,
     SourceSnapshot,
-    canonical_digest,
 )
+from kn_ontology.keys import version_digest
 
 
 def build_passage_catalog(
@@ -142,7 +142,7 @@ def restrict_passage_catalog(
 
 
 def _spec_digest(specs: list[PassageSpec]) -> str:
-    return canonical_digest([row.model_dump(mode="json") for row in specs])
+    return version_digest([row.model_dump(mode="json") for row in specs])
 
 
 def _partition(

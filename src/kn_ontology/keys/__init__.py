@@ -10,9 +10,28 @@ from kn_ontology.contracts.key_registry import Kind, Registry, Value
 from ._canonical import Canonical, _normalize, encode
 from ._codec import KeyErrorDetail, _pack, check_day
 from ._core import CORE
+from ._digests import DIGEST_PATTERN, name_digest, text_digest, version_digest
+from ._digests import key_pattern as _key_pattern
 from ._scalars import digest_text, instant
 
-__all__ = ["CORE", "Identity", "KeyErrorDetail", "KeySpace", "Record"]
+__all__ = [
+    "CORE",
+    "DIGEST_PATTERN",
+    "KEYS",
+    "Identity",
+    "KeyErrorDetail",
+    "KeySpace",
+    "Ledger",
+    "Record",
+    "admit",
+    "check_key",
+    "identify",
+    "issue",
+    "key_pattern",
+    "name_digest",
+    "text_digest",
+    "version_digest",
+]
 
 
 @dataclass(frozen=True)
@@ -198,3 +217,59 @@ def _attributes(
     if not combine:
         raise KeyErrorDetail("attributes.aggregate")
     return combine(prior, row.attributes)
+
+
+KEYS = KeySpace()
+
+
+def identify(label: str, fields: Mapping[str, object]) -> Identity:
+    """The canonical identity and key of a production kind from its projected fields."""
+    return KEYS.derive(label, dict(fields))
+
+
+def issue(label: str, fields: Mapping[str, object]) -> str:
+    """The text key of a production kind from its explicitly projected identifying fields."""
+    return identify(label, fields).text
+
+
+class Ledger:
+    """A dictionary or deduplication boundary: a repeated key must repeat its identity.
+
+    ``admit`` reports whether the key is new. Equal keys with other canonical bytes are a key
+    conflict, never a merge or an overwrite.
+    """
+
+    def __init__(self) -> None:
+        self._seen: dict[str, bytes] = {}
+
+    def admit(self, found: Identity) -> bool:
+        known = self._seen.get(found.text)
+        if known is None:
+            self._seen[found.text] = found.canonical
+            return True
+        if known != found.canonical:
+            raise KeyErrorDetail("identity.conflict")
+        return False
+
+
+def check_key(label: str, key: str, fields: Mapping[str, object]) -> None:
+    """Refuse a record whose key differs from a fresh derivation of its identifying fields."""
+    if issue(label, fields) != key:
+        raise KeyErrorDetail("identity.mismatch")
+
+
+def admit[T](index: dict[str, T], key: str, row: T) -> bool:
+    """Add a keyed row to a dictionary boundary, reporting whether the key is new.
+
+    A repeated key must repeat an equal row: anything else is a key conflict, never a merge or an
+    overwrite.
+    """
+    known = index.setdefault(key, row)
+    if known != row:
+        raise KeyErrorDetail("identity.conflict")
+    return known is row
+
+
+def key_pattern(*labels: str) -> str:
+    """The schema pattern of a field that accepts keys of exactly these production kinds."""
+    return _key_pattern(CORE, *labels)

@@ -26,8 +26,9 @@ from kn_ontology.contracts.catalog import (
     schema_exports,
 )
 from kn_ontology.devtools import anchor_resolution
+from tests.keys.fixtures import example
 
-REFERENCE_ID = "ref-" + "a" * 64
+REFERENCE_ID = example("ref")
 
 
 @pytest.fixture(scope="module")
@@ -45,7 +46,7 @@ def _family() -> Any:
 def test_the_anchor_record_is_an_opt_in_extension_family() -> None:
     family = _family()
     assert family not in FAMILIES and family in published_families()
-    path = f"{EVIDENCE_ANCHORS_SCHEMA_ID}/1.0.0.schema.json"
+    path = f"{EVIDENCE_ANCHORS_SCHEMA_ID}/{family.version}.schema.json"
     assert path not in schema_exports() and path in schema_exports(published_families())
 
 

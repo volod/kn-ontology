@@ -10,10 +10,10 @@ from kn_ontology.contracts.ontology import (
     ProposalReason,
     RelationKind,
     Relationship,
+    relationship_identity,
 )
 from kn_ontology.ontology.book import Book, sorted_evidence
 from kn_ontology.ontology.claims import RelationClaim
-from kn_ontology.ontology.terms import relationship_id
 
 _STRUCTURAL: frozenset[RelationKind] = frozenset({"index-subentry"})
 _CROSS_REFERENCES = frozenset({"glossary-see-also", "index-see-also", "index-see"})
@@ -36,18 +36,24 @@ def accept_relations(book: Book, claims: list[RelationClaim]) -> list[Relationsh
         methods, rows = merged.setdefault((claim.kind, left, right), (set(), []))
         methods.add(claim.method)
         rows.extend(evidence)
-    return [
-        Relationship(
-            relationship_id=relationship_id(book.source, kind, left, right),
-            kind=kind,
-            basis="structural" if kind in _STRUCTURAL else "asserted",
-            subject=left,
-            object=right,
-            method="+".join(sorted(methods)),
-            evidence=sorted_evidence(rows),
+    accepted: list[Relationship] = []
+    for (kind, left, right), (methods, rows) in sorted(merged.items()):
+        found = relationship_identity(book.source, kind, left, right)
+        # Merged by kind and ends, so a repeated key can only be a collision.
+        if not book.ledger.admit(found):
+            raise ValueError(f"relationship key {found.text} names two relationships")
+        accepted.append(
+            Relationship(
+                relationship_id=found.text,
+                kind=kind,
+                basis="structural" if kind in _STRUCTURAL else "asserted",
+                subject=left,
+                object=right,
+                method="+".join(sorted(methods)),
+                evidence=sorted_evidence(rows),
+            )
         )
-        for (kind, left, right), (methods, rows) in sorted(merged.items())
-    ]
+    return accepted
 
 
 def _decide(

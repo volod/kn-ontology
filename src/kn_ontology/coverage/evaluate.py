@@ -14,9 +14,10 @@ from kn_ontology.contracts.coverage import (
 )
 from kn_ontology.contracts.passages import PassageCatalog
 from kn_ontology.contracts.profiles import DomainProfile, profile_ref
-from kn_ontology.contracts.snapshot import SourceSnapshot, canonical_digest
+from kn_ontology.contracts.snapshot import SourceSnapshot
 from kn_ontology.contracts.statement_set import ReviewedStatement, StatementSet
 from kn_ontology.coverage.criteria import CoverageEvidence, Observation, validate_rule
+from kn_ontology.keys import version_digest
 from kn_ontology.maps.scope import admit_inputs
 from kn_ontology.passages.search import PassageIndex
 from kn_ontology.profiles.conflicts import ACTIVE_STATES, find_conflicts
@@ -97,8 +98,8 @@ def evaluate_coverage(
         scope=scope,
         declared_completeness=catalog.declared_completeness,
         completeness="partial" if catalog.diagnostics else catalog.declared_completeness,
-        profile_digest=canonical_digest(profile.model_dump(mode="json")),
-        catalog_digest=canonical_digest(catalog.model_dump(mode="json")),
+        profile_digest=version_digest(profile.model_dump(mode="json")),
+        catalog_digest=version_digest(catalog.model_dump(mode="json")),
     )
     evidence = CoverageEvidence(
         admitted,

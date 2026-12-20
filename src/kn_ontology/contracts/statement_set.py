@@ -1,7 +1,8 @@
 """The reviewed statements of one profile: objects, identities, decisions, and conflicts.
 
 A **review decision** records who decided what about a statement or an identity proposal, when,
-and why. A **reviewed statement** keeps its full evidence and provenance with its state and the
+and why, and names the decision recorded just before it: the log's causal order never depends on
+a timestamp tie or a key value. A **reviewed statement** keeps its full evidence and provenance with its state and the
 decisions that set it, also once it is rejected or superseded. An **identity** groups producer
 objects through an accepted ``exactMatch`` mapping to one pinned reference concept or an
 accepted review proposal; every member keeps its own object record and evidence. A **conflict**
@@ -16,23 +17,22 @@ from pydantic import Field, model_validator
 
 from kn_ontology.contracts.base import ArtifactContract, StrictRow
 from kn_ontology.contracts.profiles import NAME_PATTERN, ConceptRef, ProfileRef
-from kn_ontology.contracts.snapshot import LOGICAL_ID_PATTERN, canonical_digest
+from kn_ontology.contracts.snapshot import LOGICAL_ID_PATTERN
 from kn_ontology.contracts.statements import (
     STATEMENT_ID_PATTERN,
     ProducerObject,
     Statement,
     instant,
+    when,
 )
+from kn_ontology.keys import KEYS, issue, key_pattern
 
 STATEMENTS_SCHEMA_ID: Literal["kn-ontology.statements"] = "kn-ontology.statements"
-STATEMENTS_SCHEMA_VERSION: Literal["1.0.0"] = "1.0.0"
-IDENTITY_ID_PATTERN = r"^idn-[0-9a-f]{64}$"
-DECISION_ID_PATTERN = r"^dec-[0-9a-f]{64}$"
-CONFLICT_ID_PATTERN = r"^cf-[0-9a-f]{64}$"
-TARGET_PATTERN = r"^(?:st|idn)-[0-9a-f]{64}$"
-IDENTITY_PREFIX = "idn-"
-DECISION_PREFIX = "dec-"
-CONFLICT_PREFIX = "cf-"
+STATEMENTS_SCHEMA_VERSION: Literal["2.0.0"] = "2.0.0"
+IDENTITY_ID_PATTERN = key_pattern("idn")
+DECISION_ID_PATTERN = key_pattern("dec")
+CONFLICT_ID_PATTERN = key_pattern("cf")
+TARGET_PATTERN = key_pattern("st", "idn")
 
 Verdict = Literal["accepted", "rejected", "superseded"]
 StatementState = Literal["proposed", "accepted", "rejected", "superseded"]
@@ -50,6 +50,7 @@ class ReviewDecision(StrictRow):
     reviewer: str = Field(min_length=1)
     reason: str = Field(min_length=1)
     decided_at: str
+    previous: str | None = Field(default=None, pattern=DECISION_ID_PATTERN)
 
     @model_validator(mode="after")
     def _check_decision(self) -> Self:
@@ -58,9 +59,23 @@ class ReviewDecision(StrictRow):
             raise ValueError("a supersession, and only a supersession, names its replacement")
         if self.superseded_by == self.target:
             raise ValueError("a statement cannot supersede itself")
-        if self.decision_id != _derived(DECISION_PREFIX, self, "decision_id"):
+        if self.decision_id != decision_id(self.model_dump(mode="json")):
             raise ValueError("decision ID does not match its content")
         return self
+
+
+def decision_id(fields: dict[str, object]) -> str:
+    """Recipe `dec`: the verdict, its provenance, and its causal predecessor."""
+    return issue(
+        "dec",
+        {
+            **{name: fields.get(name) for name in ("target", "verdict", "superseded_by")},
+            "reviewer": fields["reviewer"],
+            "reason": fields["reason"],
+            "decided_at": when(str(fields["decided_at"])),
+            "previous": fields.get("previous"),
+        },
+    )
 
 
 def make_decision(
@@ -71,8 +86,9 @@ def make_decision(
     reason: str,
     decided_at: str,
     superseded_by: str | None = None,
+    previous: str | None = None,
 ) -> ReviewDecision:
-    """A decision with its derived ID."""
+    """A decision with its derived ID, recorded after the decision ``previous``."""
     fields: dict[str, object] = {
         "target": target,
         "verdict": verdict,
@@ -80,10 +96,9 @@ def make_decision(
         "reviewer": reviewer,
         "reason": reason,
         "decided_at": decided_at,
+        "previous": previous,
     }
-    return ReviewDecision.model_validate(
-        {**fields, "decision_id": DECISION_PREFIX + canonical_digest(fields)}
-    )
+    return ReviewDecision.model_validate({**fields, "decision_id": decision_id(fields)})
 
 
 class IdentityProposal(StrictRow):
@@ -101,9 +116,20 @@ class IdentityProposal(StrictRow):
             raise ValueError("identity members must be distinct and sorted")
         if (self.basis == "mapping") != (self.reference is not None):
             raise ValueError("a mapping identity, and only one, names its reference concept")
-        if self.identity_id != _derived(IDENTITY_PREFIX, self, "identity_id"):
+        if self.identity_id != identity_id(self.model_dump(mode="json")):
             raise ValueError("identity ID does not match its content")
         return self
+
+
+def identity_id(fields: dict[str, object]) -> str:
+    """Recipe `idn`: the label, basis, member set, and any reference concept."""
+    names = ("label", "basis", "members", "reference")
+    return issue("idn", {name: fields.get(name) for name in names})
+
+
+def is_identity(key: str) -> bool:
+    """Whether a decision target is an identity proposal rather than a statement."""
+    return KEYS.kind(key).label == "idn"
 
 
 def make_identity(
@@ -116,9 +142,7 @@ def make_identity(
         "members": sorted(set(members)),
         "reference": None if reference is None else reference.model_dump(mode="json"),
     }
-    return IdentityProposal.model_validate(
-        {**fields, "identity_id": IDENTITY_PREFIX + canonical_digest(fields)}
-    )
+    return IdentityProposal.model_validate({**fields, "identity_id": identity_id(fields)})
 
 
 class ReviewedStatement(StrictRow):
@@ -148,20 +172,21 @@ class ConflictFinding(StrictRow):
     def _check_pair(self) -> Self:
         if self.statements != sorted(set(self.statements)):
             raise ValueError("a conflict pairs two distinct statements in sorted order")
-        if self.conflict_id != CONFLICT_PREFIX + canonical_digest(self.statements):
+        if self.conflict_id != conflict_id(self.statements):
             raise ValueError("conflict ID does not match its statements")
         return self
 
 
 def conflict_id(statements: list[str]) -> str:
-    return CONFLICT_PREFIX + canonical_digest(sorted(statements))
+    """Recipe `cf`: the set of the two conflicting statements."""
+    return issue("cf", {"statements": statements})
 
 
 class StatementSet(ArtifactContract):
     """Every admitted object and statement of one profile, with review and conflict state."""
 
     schema_id: Literal["kn-ontology.statements"] = STATEMENTS_SCHEMA_ID
-    schema_version: Literal["1.0.0"] = STATEMENTS_SCHEMA_VERSION
+    schema_version: Literal["2.0.0"] = STATEMENTS_SCHEMA_VERSION
     kind: Literal["statement-set"] = "statement-set"
     profile: ProfileRef
     objects: list[ProducerObject]
@@ -201,10 +226,6 @@ class StatementSet(ArtifactContract):
         if not set(named) <= objects:
             raise ValueError("a statement names an object outside its set")
         _check_decided(row.decisions, decisions, body.statement_id)
-
-
-def _derived(prefix: str, row: StrictRow, id_field: str) -> str:
-    return prefix + canonical_digest(row.model_dump(mode="json", exclude={id_field}))
 
 
 def _sorted_keys(what: str, keys: list[str]) -> set[str]:

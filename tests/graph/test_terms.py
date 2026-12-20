@@ -11,6 +11,7 @@ from kn_ontology.graph.terms import entity_edges, entity_nodes, mention_edges
 from kn_ontology.ontology.assemble import assemble_ontology
 from kn_ontology.ontology.claims import Span, TermClaim
 from kn_ontology.testing import MemoryEvidenceSource, markdown_document, planted_source
+from tests.keys.fixtures import example
 
 
 def test_section_links_keep_printed_mentions_and_entity_definitions() -> None:
@@ -89,7 +90,7 @@ def test_graph_omits_mentions_of_an_ambiguous_headword() -> None:
     ("updates", "error"),
     [
         ({"kind": "structural"}, "relation does not match"),
-        ({"mapping_id": "m-" + "1" * 64}, "only mapped edges"),
+        ({"mapping_id": example("m")}, "only mapped edges"),
         ({"kind": "structural", "relation": "cross-reference"}, "target span"),
         ({"object": "missing"}, "edge endpoints"),
     ],

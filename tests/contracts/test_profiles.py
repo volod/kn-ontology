@@ -32,9 +32,10 @@ from kn_ontology.contracts.statement_set import (
 )
 from kn_ontology.contracts.statements import StatementBody, TimeInterval, instant
 from kn_ontology.devtools import profile_statements
+from kn_ontology.keys._records import OTHER_STATEMENT, STATEMENT
 from kn_ontology.testing.profiles import observation_profile
 
-ST_A, ST_B = "st-" + "a" * 64, "st-" + "b" * 64
+ST_A, ST_B = sorted((STATEMENT, OTHER_STATEMENT))
 
 
 @pytest.fixture(scope="module")
@@ -57,7 +58,7 @@ def test_profile_and_statement_records_are_opt_in_extension_families() -> None:
     for schema_id in (DOMAIN_PROFILE_SCHEMA_ID, STATEMENTS_SCHEMA_ID):
         family = _family(schema_id)
         assert family not in FAMILIES and family in published_families()
-        path = f"{schema_id}/1.0.0.schema.json"
+        path = f"{schema_id}/{family.version}.schema.json"
         assert path not in schema_exports() and path in schema_exports(published_families())
 
 

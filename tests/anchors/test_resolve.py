@@ -200,7 +200,8 @@ def test_unreadable_payloads_are_malformed(
 ) -> None:
     outcome = store.resolver().resolve(payload)
     assert isinstance(outcome, AnchorDiagnostic) and outcome.code == code
-    assert outcome.reference_id.startswith("ref-")
+    # A payload that is no reference keeps a producer-native identifier, never a key.
+    assert outcome.reference_id.startswith("payload-")
 
 
 def test_a_valid_payload_reads_as_the_same_reference(store: Store) -> None:

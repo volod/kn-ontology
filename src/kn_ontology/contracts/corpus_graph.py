@@ -12,10 +12,13 @@ from kn_ontology.contracts.taxonomy import (
     SHA256_PATTERN,
     MappingKind,
 )
+from kn_ontology.keys import Identity, identify, key_pattern
 
 CORPUS_GRAPH_SCHEMA_ID: Literal["kn-ontology.corpus-graph"] = "kn-ontology.corpus-graph"
+CORPUS_GRAPH_SCHEMA_VERSION: Literal["2.0.0"] = "2.0.0"
 BOOK_SLUG_PATTERN = r"^[a-z0-9]+(?:-[a-z0-9]+)*$"
-HUB_ID_PATTERN = r"^(?:reference-[0-9a-f]{64}|review-[a-z0-9]+(?:-[a-z0-9]+)*)$"
+# A reference hub is keyed; a reviewer's hub keeps the decision's logical identifier.
+HUB_ID_PATTERN = "^(?:" + key_pattern("hub")[1:-1] + "|review-[a-z0-9]+(?:-[a-z0-9]+)*)$"
 
 
 class CorpusBook(StrictRow):
@@ -81,10 +84,10 @@ class CorpusHub(StrictRow):
         if len({row.source_sha256 for row in self.members}) < 2:
             raise ValueError("a corpus hub must span distinct source books")
         if self.reference is not None and self.decision is None:
-            if not self.hub_id.startswith("reference-") or any(
+            if hub_identity(self.reference).text != self.hub_id or any(
                 row.mapping_id is None for row in self.members
             ):
-                raise ValueError("reference hubs require accepted mapping memberships")
+                raise ValueError("reference hubs require their key and mapping memberships")
             return self
         if self.decision is None or self.reference is not None:
             raise ValueError("a corpus hub requires exactly one grouping basis")
@@ -103,7 +106,7 @@ class CorpusHub(StrictRow):
 
 class CorpusKnowledgeGraph(ArtifactContract):
     schema_id: Literal["kn-ontology.corpus-graph"] = CORPUS_GRAPH_SCHEMA_ID
-    schema_version: Literal["1.0.0"] = "1.0.0"
+    schema_version: Literal["2.0.0"] = CORPUS_GRAPH_SCHEMA_VERSION
     kind: Literal["corpus-knowledge-graph"] = "corpus-knowledge-graph"
     books: list[CorpusBook] = Field(min_length=2)
     hubs: list[CorpusHub]
@@ -119,3 +122,9 @@ class CorpusKnowledgeGraph(ArtifactContract):
             if any(row.source_sha256 not in books for row in hub.members):
                 raise ValueError("corpus hub names a book outside the corpus")
         return self
+
+
+def hub_identity(reference: CorpusReference) -> Identity:
+    """Recipe `hub`: one reference concept of one pinned scheme edition."""
+    scheme = reference.model_dump(mode="json", exclude={"reference_id"})
+    return identify("hub", {"scheme": scheme, "reference_id": reference.reference_id})

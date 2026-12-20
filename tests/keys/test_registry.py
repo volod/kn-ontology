@@ -30,7 +30,7 @@ def test_manifest():
     )
     validator_for(schema)(schema).validate(CORE.model_dump(mode="json"))
     assert Registry.model_validate_json(CORE.canonical()) == CORE
-    assert CORE.digest == "6f5fa95aa88557a767003f3f45a53ac9606497079905a62a1cbc6c0ea8d1661c"
+    assert CORE.digest == "7136d962675b9cbb23b0aa4aed66123f6ff2ecb76889223142445ce4362f10ff"
     assert CORE.extend(*TESTS).digest == CORE.extend(*reversed(TESTS)).digest != CORE.digest
     with pytest.raises(ValueError, match="unverified"):
         CORE.verify(CORE, "0" * 64)

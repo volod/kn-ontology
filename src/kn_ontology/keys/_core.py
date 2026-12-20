@@ -1,8 +1,11 @@
-"""Initial ontology allocations. Record writers remain on their released codecs."""
+"""kn-ontology allocations: one immutable recipe for each content-keyed record family."""
 
 import json
 
 from kn_ontology.contracts.key_registry import Kind, Member, Negative, Positive, Registry, Value
+
+from ._families import KINDS as FAMILY_KINDS
+from ._records import KINDS as RECORD_KINDS
 
 _SOURCE = "b763a4d1a88d6e9f5f70aa5f94bd8ff40c49c23669c0bcafa5d023d7c9320d76"
 _A = "c-0017d8bcaf008c89bc3c23e49219a61d"
@@ -104,5 +107,7 @@ CORE = Registry(
             },
             "q-00465ce54f0f869bab87c18358abc2d4",
         ),
+        *FAMILY_KINDS,
+        *RECORD_KINDS,
     )
 )

@@ -14,6 +14,7 @@ from kn_ontology.testing.snapshots import (
     PRIMARY_SOURCE_ID,
     planted_snapshot_inputs,
 )
+from tests.keys.fixtures import example
 
 BODY = "passages/pulse-body.md"
 
@@ -107,7 +108,7 @@ def test_altered_or_missing_evidence_is_reported_on_read(tmp_path: Path) -> None
         publisher.current()
     with pytest.raises(SnapshotError, match="not a snapshot ID"):
         publisher.snapshot("../CURRENT")
-    other = "snap-" + "0" * 64
+    other = example("snap")
     with pytest.raises(SnapshotIntegrityError, match="manifest is missing"):
         publisher.snapshot(other)
     (tmp_path / "manifests" / f"{other}.json").write_bytes(snapshot_bytes(first))

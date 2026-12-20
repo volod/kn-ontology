@@ -1,6 +1,5 @@
 """Group published source concepts by pinned reference identity or explicit review."""
 
-import hashlib
 import json
 from collections import defaultdict
 from collections.abc import Sequence
@@ -13,9 +12,11 @@ from kn_ontology.contracts.corpus_graph import (
     CorpusKnowledgeGraph,
     CorpusMembership,
     CorpusReference,
+    hub_identity,
 )
 from kn_ontology.contracts.ontology import BookOntology, Concept
 from kn_ontology.contracts.taxonomy import BookTaxonomyMappings
+from kn_ontology.keys import admit
 from kn_ontology.port import VaultConventions, source_citation
 from kn_ontology.vault.metadata import concept_paths
 from kn_ontology.vault.notes import display
@@ -87,10 +88,8 @@ def _reference_hubs(publications: Sequence[BookPublication]) -> list[CorpusHub]:
                 sha256=scheme.sha256,
                 reference_id=row.reference_id,
             )
-            hub_id = (
-                "reference-" + hashlib.sha256(target.model_dump_json().encode("utf-8")).hexdigest()
-            )
-            targets[hub_id] = target
+            hub_id = hub_identity(target).text
+            admit(targets, hub_id, target)
             labels[hub_id].add(row.reference_label)
             concept = publication.concepts[row.concept_id]
             groups[hub_id].append(

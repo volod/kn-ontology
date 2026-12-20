@@ -6,10 +6,12 @@ reference concepts. A **statement** links a subject object to an object or a lit
 one profile, with qualifiers, evidence references, and producer provenance. Three times keep their
 separate meanings: ``effective`` is when the statement holds, ``event_time`` is when the source
 event happened, and ``recorded_at`` is when the producer recorded it. A statement's ID is the
-digest of everything else it says, so other evidence or provenance makes another statement.
+`st` key of everything else it says, so other evidence or provenance makes another statement.
+A float literal enters the key as the exact decimal of its shortest round-trip text.
 """
 
 from datetime import UTC, date, datetime
+from decimal import Decimal
 from typing import Annotated, Literal, Self
 
 from pydantic import Field, model_validator
@@ -17,11 +19,11 @@ from pydantic import Field, model_validator
 from kn_ontology.contracts.anchors import EvidenceReference, reference_id
 from kn_ontology.contracts.base import StrictRow
 from kn_ontology.contracts.profiles import NAME_PATTERN, ProfileRef
-from kn_ontology.contracts.snapshot import LOGICAL_ID_PATTERN, canonical_digest
+from kn_ontology.contracts.snapshot import LOGICAL_ID_PATTERN
 from kn_ontology.contracts.taxonomy import MappingKind, MappingState
+from kn_ontology.keys import admit, issue, key_pattern
 
-STATEMENT_ID_PATTERN = r"^st-[0-9a-f]{64}$"
-STATEMENT_PREFIX = "st-"
+STATEMENT_ID_PATTERN = key_pattern("st")
 DATE_LENGTH = len("2000-01-01")
 
 
@@ -143,9 +145,49 @@ class Statement(StatementBody):
 
 
 def statement_id(body: StatementBody) -> str:
-    """The digest of the statement's content, without any ID field."""
-    payload = body.model_dump(mode="json", exclude={"statement_id"})
-    return STATEMENT_PREFIX + canonical_digest(payload)
+    """Recipe `st`: everything the statement says, with typed values, times and evidence."""
+    value = body.value
+    projected = (
+        {"type": "object", "value": value.object_id}
+        if isinstance(value, ObjectValue)
+        else {"type": "literal", "value": {"value": _literal(value.value), "unit": value.unit}}
+    )
+    return issue(
+        "st",
+        {
+            "profile": body.profile.model_dump(mode="json"),
+            "subject": body.subject,
+            "property": body.property,
+            "value": projected,
+            "qualifiers": [row.model_dump(mode="json") for row in body.qualifiers],
+            "effective": _interval(body.effective),
+            "event_time": _interval(body.event_time),
+            "recorded_at": when(body.recorded_at),
+            "evidence": [reference_id(row) for row in body.evidence],
+            "provenance": body.provenance.model_dump(mode="json"),
+        },
+    )
+
+
+def when(text: str | None) -> dict[str, str] | None:
+    """A date or an offset datetime as the key recipe's discriminated time."""
+    if text is None:
+        return None
+    return {"type": "date" if len(text) == DATE_LENGTH else "instant", "value": text}
+
+
+def _interval(row: TimeInterval | None) -> dict[str, object] | None:
+    return None if row is None else {"start": when(row.start), "end": when(row.end)}
+
+
+def _literal(value: str | bool | int | float) -> dict[str, object]:
+    if isinstance(value, bool):
+        return {"type": "boolean", "value": value}
+    if isinstance(value, int):
+        return {"type": "integer", "value": value}
+    if isinstance(value, float):
+        return {"type": "decimal", "value": Decimal(repr(value))}
+    return {"type": "string", "value": value}
 
 
 def make_statement(body: StatementBody) -> Statement:
@@ -155,5 +197,7 @@ def make_statement(body: StatementBody) -> Statement:
 
 def sorted_evidence(references: list[EvidenceReference]) -> list[EvidenceReference]:
     """Distinct references in the order a statement keeps them."""
-    unique = {reference_id(row): row for row in references}
+    unique: dict[str, EvidenceReference] = {}
+    for row in references:
+        admit(unique, reference_id(row), row)
     return [unique[key] for key in sorted(unique)]

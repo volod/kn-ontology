@@ -13,8 +13,8 @@ from typing import Annotated, Literal, Self
 from pydantic import Field, model_validator
 
 from kn_ontology.contracts.base import SEMANTIC_VERSION_PATTERN, ArtifactContract, StrictRow
-from kn_ontology.contracts.snapshot import canonical_digest
 from kn_ontology.contracts.taxonomy import SHA256_PATTERN, ReferenceScheme
+from kn_ontology.keys import version_digest
 
 DOMAIN_PROFILE_SCHEMA_ID: Literal["kn-ontology.domain-profile"] = "kn-ontology.domain-profile"
 DOMAIN_PROFILE_SCHEMA_VERSION: Literal["1.0.0"] = "1.0.0"
@@ -187,7 +187,7 @@ def profile_ref(profile: DomainProfile) -> ProfileRef:
     return ProfileRef(
         namespace=profile.namespace,
         version=profile.version,
-        sha256=canonical_digest(profile.model_dump(mode="json")),
+        sha256=version_digest(profile.model_dump(mode="json")),
     )
 
 

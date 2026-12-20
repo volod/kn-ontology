@@ -22,7 +22,7 @@ from kn_ontology.contracts.profiles import (
     Unit,
     profile_ref,
 )
-from kn_ontology.contracts.snapshot import SourceSnapshot, canonical_digest
+from kn_ontology.contracts.snapshot import SourceSnapshot
 from kn_ontology.contracts.statements import (
     ObjectValue,
     ProducerObject,
@@ -43,6 +43,7 @@ from kn_ontology.devtools.fl_op.claims import (
     InputFinding,
     claims,
 )
+from kn_ontology.keys import version_digest
 from kn_ontology.profiles.build import StatementReport, build_statement_set
 
 _SCOPE = ["plan-revision", "scenario", "status"]
@@ -126,7 +127,7 @@ def resolver(scenario: str, snapshot: SourceSnapshot, reader: ArtifactReader) ->
 
 
 def _object(scenario: str, entity: Entity) -> ScopedObject:
-    key = canonical_digest([scenario, entity.kind, entity.native_id])
+    key = version_digest([scenario, entity.kind, entity.native_id])
     return ScopedObject(
         object_id=f"fl-op:{entity.kind}/{key}",
         native_id=entity.native_id,

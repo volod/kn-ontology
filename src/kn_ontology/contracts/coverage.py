@@ -11,15 +11,18 @@ from kn_ontology.contracts.snapshot import (
     LOGICAL_ID_PATTERN,
     SNAPSHOT_ID_PATTERN,
     Completeness,
-    canonical_digest,
 )
 from kn_ontology.contracts.statements import Qualifier, Value, instant
 from kn_ontology.contracts.taxonomy import SHA256_PATTERN
+from kn_ontology.keys import issue, key_pattern, version_digest
 
 COVERAGE_PROFILE_SCHEMA_ID: Literal["kn-ontology.coverage-profile"] = "kn-ontology.coverage-profile"
 COVERAGE_REPORT_SCHEMA_ID: Literal["kn-ontology.coverage-report"] = "kn-ontology.coverage-report"
 COVERAGE_REVIEW_SCHEMA_ID: Literal["kn-ontology.coverage-review"] = "kn-ontology.coverage-review"
-COVERAGE_SCHEMA_VERSION: Literal["1.0.0"] = "1.0.0"
+COVERAGE_PROFILE_SCHEMA_VERSION: Literal["1.0.0"] = "1.0.0"
+# Reports and reviews carry keys of the 3.0.0 scheme; profiles hold none.
+COVERAGE_SCHEMA_VERSION: Literal["2.0.0"] = "2.0.0"
+FINDING_ID_PATTERN = key_pattern("cov")
 
 type Name = Annotated[str, Field(pattern=NAME_PATTERN)]
 type ObjectID = Annotated[str, Field(pattern=LOGICAL_ID_PATTERN)]
@@ -101,7 +104,7 @@ class Expectation(StrictRow):
 
 class CoverageProfile(ArtifactContract):
     schema_id: Literal["kn-ontology.coverage-profile"] = COVERAGE_PROFILE_SCHEMA_ID
-    schema_version: Literal["1.0.0"] = COVERAGE_SCHEMA_VERSION
+    schema_version: Literal["1.0.0"] = COVERAGE_PROFILE_SCHEMA_VERSION
     namespace: Name
     version: str = Field(pattern=SEMANTIC_VERSION_PATTERN)
     domain: ProfileRef
@@ -155,7 +158,7 @@ class Finding(StrictRow):
 
 class CoverageReport(ArtifactContract):
     schema_id: Literal["kn-ontology.coverage-report"] = COVERAGE_REPORT_SCHEMA_ID
-    schema_version: Literal["1.0.0"] = COVERAGE_SCHEMA_VERSION
+    schema_version: Literal["2.0.0"] = COVERAGE_SCHEMA_VERSION
     basis: CoverageBasis
     findings: tuple[Finding, ...] = Field(min_length=1)
 
@@ -167,17 +170,24 @@ class CoverageReport(ArtifactContract):
 
 
 def finding_id(basis: CoverageBasis, finding: Finding) -> str:
-    return "cov-" + canonical_digest(
-        [basis.model_dump(mode="json"), finding.model_dump(mode="json")]
+    """Recipe `cov`: the snapshot, the expectation, and digests of the basis and finding."""
+    return issue(
+        "cov",
+        {
+            "snapshot": basis.snapshot_id,
+            "expectation": finding.expectation.expectation_id,
+            "basis": version_digest(basis.model_dump(mode="json")),
+            "finding": version_digest(finding.model_dump(mode="json")),
+        },
     )
 
 
 class CoverageReview(ArtifactContract):
     schema_id: Literal["kn-ontology.coverage-review"] = COVERAGE_REVIEW_SCHEMA_ID
-    schema_version: Literal["1.0.0"] = COVERAGE_SCHEMA_VERSION
+    schema_version: Literal["2.0.0"] = COVERAGE_SCHEMA_VERSION
     basis: CoverageBasis
     finding: Finding
-    finding_id: str = Field(pattern=r"^cov-[0-9a-f]{64}$")
+    finding_id: str = Field(pattern=FINDING_ID_PATTERN)
     disposition: Disposition
     reviewer: NonEmpty
     reason: NonEmpty

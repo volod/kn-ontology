@@ -22,7 +22,7 @@ from kn_ontology.devtools.project_root import discover_project_root
 ROOT = discover_project_root(Path(__file__).parent)
 ASSEMBLE = "kn_ontology.ontology.assemble"
 EVIDENCE = "kn_ontology.lexicon.evidence"
-ONTOLOGY_SCHEMA = "kn-ontology.ontology/1.0.0.schema.json"
+ONTOLOGY_SCHEMA = "kn-ontology.ontology/2.0.0.schema.json"
 
 
 class ExampleRecord(ArtifactContract):
@@ -173,12 +173,12 @@ def test_committed_schema_files_keep_their_release_bytes(
     generate(tmp_path)
     assert schema_file_findings(baseline, tmp_path) == []
     (tmp_path / ONTOLOGY_SCHEMA).write_bytes(b"{}\n")
-    (tmp_path / "kn-ontology.knowledge-graph/1.0.0.schema.json").unlink()
-    (tmp_path / "kn-ontology.passage-catalog/1.0.0.schema.json").write_bytes(b"{}\n")
+    (tmp_path / "kn-ontology.knowledge-graph/2.0.0.schema.json").unlink()
+    (tmp_path / "kn-ontology.passage-catalog/2.0.0.schema.json").write_bytes(b"{}\n")
     assert schema_file_findings(baseline, tmp_path) == [
-        "schemas/kn-ontology.knowledge-graph/1.0.0.schema.json: released schema file is missing",
+        "schemas/kn-ontology.knowledge-graph/2.0.0.schema.json: released schema file is missing",
         f"schemas/{ONTOLOGY_SCHEMA}: bytes differ from the release",
-        "schemas/kn-ontology.passage-catalog/1.0.0.schema.json: bytes differ from the release",
+        "schemas/kn-ontology.passage-catalog/2.0.0.schema.json: bytes differ from the release",
     ]
 
 

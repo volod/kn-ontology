@@ -188,7 +188,7 @@
           "type": "string"
         },
         "concept_id": {
-          "pattern": "^c-[0-9a-f]{16}$",
+          "pattern": "^(?:c-001[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$",
           "title": "Concept Id",
           "type": "string"
         },
@@ -212,7 +212,7 @@
           "type": "string"
         },
         "mapping_id": {
-          "pattern": "^m-[0-9a-f]{64}$",
+          "pattern": "^(?:m-005[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$",
           "title": "Mapping Id",
           "type": "string"
         },
@@ -261,6 +261,11 @@
           ],
           "title": "State",
           "type": "string"
+        },
+        "support_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Support Sha256",
+          "type": "string"
         }
       },
       "required": [
@@ -275,13 +280,14 @@
         "score",
         "book_match",
         "reference_match",
+        "support_sha256",
         "evidence"
       ],
       "title": "TaxonomyMapping",
       "type": "object"
     }
   },
-  "$id": "urn:kn-ontology:artifact-contract:kn-ontology.taxonomy-mappings:1.0.0",
+  "$id": "urn:kn-ontology:artifact-contract:kn-ontology.taxonomy-mappings:2.0.0",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "description": "The complete current alignment, including the review state of each mapping.",
@@ -322,8 +328,8 @@
       "type": "string"
     },
     "schema_version": {
-      "const": "1.0.0",
-      "default": "1.0.0",
+      "const": "2.0.0",
+      "default": "2.0.0",
       "title": "Schema Version",
       "type": "string"
     },

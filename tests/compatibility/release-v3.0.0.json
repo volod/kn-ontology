@@ -1,10 +1,10 @@
 {
   "catalog": {
     "default_exports": {
-      "kn-ontology.corpus-graph/1.0.0.schema.json": "05d24a75717e57cd918a8513b14859d6e0904e041350b1a6d9fdf5882cb49381",
-      "kn-ontology.knowledge-graph/1.0.0.schema.json": "2eb4db2bd07825c5f0c0fe9bf2886aefbccfa74ef0ffb2cf1dc5a8524f5a5c19",
-      "kn-ontology.ontology/1.0.0.schema.json": "a02ed94f5c55368e74b818d4e199e34b02951ecb13a687af789e4115999c31ba",
-      "kn-ontology.taxonomy-mappings/1.0.0.schema.json": "dc08e362744f488f580d433f2b8b056f37ec48c7055a4988ac7b5968fc1f718b",
+      "kn-ontology.corpus-graph/2.0.0.schema.json": "96957bc286d81c7dbb9d2bb173af2543c2431c5a12140f57b9c750b3caa961b7",
+      "kn-ontology.knowledge-graph/2.0.0.schema.json": "2b6997c9da375443c0a88c518d470c6aa3aad01318f628ea96da5ff8ace0aae3",
+      "kn-ontology.ontology/2.0.0.schema.json": "c7e15d7a392127317de9d26173c8ec0211ea2aaeb87475df760626aef3a293b8",
+      "kn-ontology.taxonomy-mappings/2.0.0.schema.json": "230184e9980e2f6b5fe980d70f1d3b9887a1b157690385e50e9509f4a85e4768",
       "kn-ontology.term-candidates/1.0.0.schema.json": "56a6ba817e94036321bbe922efac1deb6566eeb478bd47ae20b703697261b4c3"
     },
     "families": [
@@ -12,25 +12,25 @@
         "description": "Shared reference and reviewer groups with evidence from recovered books.",
         "model": "kn_ontology.contracts.corpus_graph.CorpusKnowledgeGraph",
         "schema_id": "kn-ontology.corpus-graph",
-        "version": "1.0.0"
+        "version": "2.0.0"
       },
       {
         "description": "Evidenced nodes and edges for one book.",
         "model": "kn_ontology.contracts.graph.BookKnowledgeGraph",
         "schema_id": "kn-ontology.knowledge-graph",
-        "version": "1.0.0"
+        "version": "2.0.0"
       },
       {
         "description": "Source-grounded concepts, aliases, relationships, and review proposals of one book.",
         "model": "kn_ontology.contracts.ontology.BookOntology",
         "schema_id": "kn-ontology.ontology",
-        "version": "1.0.0"
+        "version": "2.0.0"
       },
       {
         "description": "Evidence-scoped SKOS mapping proposals and reviewer verdicts for one book.",
         "model": "kn_ontology.contracts.taxonomy.BookTaxonomyMappings",
         "schema_id": "kn-ontology.taxonomy-mappings",
-        "version": "1.0.0"
+        "version": "2.0.0"
       },
       {
         "description": "Typed term and entity proposals with resolved-text evidence from one book.",
@@ -43,14 +43,15 @@
   "extensions": {
     "exports": {
       "kn-ontology.coverage-profile/1.0.0.schema.json": "8f9faedec1dd50b24e66b4b0faee68b9b0f9ce11d417996bd9220d91f865b1cd",
-      "kn-ontology.coverage-report/1.0.0.schema.json": "1e0f61f84eeed5a2beed4411a65daaf17896b65d4769c56a128da99bc8fac14e",
-      "kn-ontology.coverage-review/1.0.0.schema.json": "bfaf660be7d0a2f70fb9482587cc1f35cb22848bd4534dc273d5f76b3182a390",
+      "kn-ontology.coverage-report/2.0.0.schema.json": "5827372c1993f1f25a7d0534755baa506dd2480ac26db51a3189c3489ee9c829",
+      "kn-ontology.coverage-review/2.0.0.schema.json": "b5f6f555348e7160b4377237b51c58fbe1337bd6e2c4daeba27cbe0b455c830f",
       "kn-ontology.domain-profile/1.0.0.schema.json": "82f4359d028d934eb35b59e4a18be3102cae5d650a06ab54bed0992f79e9fbcc",
-      "kn-ontology.evidence-anchors/1.0.0.schema.json": "4e6a395f83c5b17e134f13ff3645568903f8453bdb0ad22e23357bbf56d63477",
-      "kn-ontology.knowledge-map/1.0.0.schema.json": "cdc438442e2a0c1dad234d6e14b6c602afd6cbe9efd66d605d8871a2a7c84e59",
-      "kn-ontology.passage-catalog/1.0.0.schema.json": "9c15ced94724764a0c6d1607e34f31e816db25aeb509071cfd1cef03ca53fc4a",
-      "kn-ontology.source-snapshot/1.0.0.schema.json": "1621878c4f06475c34fb5554f8ea50715054aa947d75e8c66670d6428bc6c09e",
-      "kn-ontology.statements/1.0.0.schema.json": "b74830d8c4210e873429085eeef874977ee6a3840924e268075c05ccc9982f3c"
+      "kn-ontology.evidence-anchors/2.0.0.schema.json": "ef4cdf4484e65f5009e1683963a6de49a5c3f5fc9a4dfe464704bf0e58e07ae2",
+      "kn-ontology.key-registry/1.0.0.schema.json": "10a7abcd6abd02b59d4e3cf1016a09491d24883560e58d74f8cce54d1325e72a",
+      "kn-ontology.knowledge-map/2.0.0.schema.json": "3424716e2c1e9d8967f8b7055131b5dcef3668b96886fceebba4cdc98a4435ba",
+      "kn-ontology.passage-catalog/2.0.0.schema.json": "3c4bd40c3f0cb9f1e9a12fc610612381e75ac3978fc5825fddead5f1bd81e209",
+      "kn-ontology.source-snapshot/2.0.0.schema.json": "926f2d33d2f8faeadb6aa4ec05007e2602ed8e7fa9cd6f2f3f7da4061d78f440",
+      "kn-ontology.statements/2.0.0.schema.json": "1907f20d288c176ad26b8c050bade6587996b3636f6a16997b5e05521cb32277"
     },
     "families": {
       "kn-ontology.coverage-profile": {
@@ -61,12 +62,12 @@
       "kn-ontology.coverage-report": {
         "description": "Evidence and findings for one coverage evaluation.",
         "model": "kn_ontology.contracts.coverage.CoverageReport",
-        "version": "1.0.0"
+        "version": "2.0.0"
       },
       "kn-ontology.coverage-review": {
         "description": "Adjudication pinned to an original coverage finding.",
         "model": "kn_ontology.contracts.coverage.CoverageReview",
-        "version": "1.0.0"
+        "version": "2.0.0"
       },
       "kn-ontology.domain-profile": {
         "description": "A versioned producer profile: object, property, and qualifier types and constraints.",
@@ -76,27 +77,32 @@
       "kn-ontology.evidence-anchors": {
         "description": "Admitted evidence that versioned text, media, and record references resolved to.",
         "model": "kn_ontology.contracts.anchors.EvidenceAnchors",
+        "version": "2.0.0"
+      },
+      "kn-ontology.key-registry": {
+        "description": "Key recipes, allocation history and conformance vectors.",
+        "model": "kn_ontology.contracts.key_registry.Registry",
         "version": "1.0.0"
       },
       "kn-ontology.knowledge-map": {
         "description": "Scoped graph projections with local evidence links, facet counts, and review history.",
         "model": "kn_ontology.contracts.knowledge_map.KnowledgeMap",
-        "version": "1.0.0"
+        "version": "2.0.0"
       },
       "kn-ontology.passage-catalog": {
         "description": "Admitted source passages with original text, aliases, provenance, and evidence references.",
         "model": "kn_ontology.contracts.passages.PassageCatalog",
-        "version": "1.0.0"
+        "version": "2.0.0"
       },
       "kn-ontology.source-snapshot": {
         "description": "Immutable source revisions, artifact digests, provenance, and changes of one collection.",
         "model": "kn_ontology.contracts.snapshot.SourceSnapshot",
-        "version": "1.0.0"
+        "version": "2.0.0"
       },
       "kn-ontology.statements": {
         "description": "Typed, qualified statements with evidence, review decisions, identities, and conflicts.",
         "model": "kn_ontology.contracts.statement_set.StatementSet",
-        "version": "1.0.0"
+        "version": "2.0.0"
       }
     }
   },
@@ -106,21 +112,21 @@
   },
   "outputs": {
     "corpus": {
-      "corpus-graph": "1c9d824e749f938298ab3f34fb2db066f6e5833a808e1f0198ecb2a5477554bb"
+      "corpus-graph": "bf7bc5351e5990cdac5e72fcaa7bc6d1785f7b43d3b4f8fc735d208718ce5098"
     },
     "pulse": {
       "concept-ids": {
-        "c-2aae8f355b42065f": "Pulse probe",
-        "c-4b6116168a0d4bc3": "Timing module",
-        "c-67925ca76286885b": "Sensor"
+        "c-0010be80602f83268ee66671acac0fb7": "Pulse probe",
+        "c-00123bda48ae86dbbef465cf650c4d14": "Timing module",
+        "c-001e4640c5e28fdc812cd2b6a915069a": "Sensor"
       },
       "digests": {
-        "knowledge-graph": "e946111297288859da5ed6c6c6cec25b2dbcc0ac041f07c9602c77071b166554",
-        "lexicon-flags": "767f800471949f480ac0be05033d887d6e2afe1d6bad40235d541fdedd23946a",
-        "ontology": "0c4af0581534e3e75db7c1abfc08856f7b125ec85a5b92f8726abc9897980fe2",
-        "skos": "ea0fc0d1cc386fe76498242caef5f8031f5c1f6f3cd2fe33a55bdfe74862202d",
-        "taxonomy-proposed": "5185880c46ac45cc53bb2c75716aebd7d5ff2a1aa7200e760d573e275239fa78",
-        "taxonomy-reviewed": "35e3bac0795c5056cac64f2527f21739162dcc52188a496df79c414610a6a333",
+        "knowledge-graph": "1605e29354ea9493f38857e67f353bb60364a5147d73340a254f5a53cfa3b36e",
+        "lexicon-flags": "6e87dd5e729072f7eacb1946643648b7ce7b3c3964f4ed020f81ac16f6cf2a72",
+        "ontology": "7eacc677286e3aaf2c95fd723f4f732410edc9650fd289cb91a0bb8cd2c2d928",
+        "skos": "22077b4d5c4aac759f0d5d1c69118520c54b3c8981d0af68f5fc51a417b119d8",
+        "taxonomy-proposed": "1a78e1de0137089d4a9b671c7118fbafe07bf7baa8473459fb7432ca8847fb61",
+        "taxonomy-reviewed": "e0a1d7055baade1335ffa8ff898c730d74bbfec30ee41fccca316cd03913cb4d",
         "term-candidates": "b57c432be761aff6feab56a4d3a22d153b670a642175756050313fc31b6884e5"
       },
       "evidence-locators": {
@@ -389,9 +395,9 @@
       "vault": {
         "core": {
           "04_Concepts.md": "9f13c730233a983b563d4b45f2ce851400f714fa3950163774699cbf8f998d2f",
-          "concepts/pulse-probe.md": "93478855f1988f264b059ac5eae845dc2fdbbdcdf7be14d64c0f67a100f9b04b",
-          "concepts/sensor.md": "3b09fa105e9cf595b9c2197d0c1389e88560c74d0c1ed2c2843dcabd80e2e880",
-          "concepts/timing-module.md": "ef5dc4b1a700f17c2d5c544da01f19cd85dde2c9102ae9a463c50ff548385545",
+          "concepts/pulse-probe.md": "40c274bf85ea78e3ae6606cf3af2518bbdcf2a64de5ced32165de5619d32a337",
+          "concepts/sensor.md": "02ca6b0574e8ea4a318b33388e12c93a6df98b691a475c1215e80ecd9283f8c9",
+          "concepts/timing-module.md": "8d064cc2ba11675191e6d4fcd4eb7657c9617884690ec74ca8bbad9d954e8f16",
           "review/ontology/proposals.md": "c4c5726dba278c746032124dc4418114b9c3e645f019ec57dbe98cfbadab6890",
           "review/ontology/taxonomy-mappings.md": "59e7bc841e7857d66e1f76e3c8cfe4c5a87c125ecaa52533a6e2e3e0fc195eea",
           "review/ontology/term-candidates.md": "cbef4e9df3c958502478dc0fe0a07d666d7bb4929a9d7a56bb2e76e74413849b",
@@ -401,9 +407,9 @@
         },
         "ontomark": {
           "04_Concepts.md": "630c1786fe4a6d388b81f97a73afb8e05e4ac5c7d3531b079913c33cd8d56ba2",
-          "concepts/pulse-probe.md": "f353d964dac9a956e36c1200288e0fc1471d57817bc01c591f39cb443591becb",
-          "concepts/sensor.md": "cdbe9ac68ce1eb8fdd3d83c24d4da01574aade4d81fa5c9c2f57ad86872cd46e",
-          "concepts/timing-module.md": "d49ab2c07cf3048a37ce1c68c0968f980f6aff1857fe502d305cb571c32f5651",
+          "concepts/pulse-probe.md": "426aa2bdf8dcbc1061ef7e22527d5362710bfde012010220f5ab3538b66e28b0",
+          "concepts/sensor.md": "34cf6a264370a72e310b92ac97600fc374801b3db394155e74a4069713b377d4",
+          "concepts/timing-module.md": "f8a012c533c4b7e0c94dde745fb3b9396e48aa340d51febe0a1cf59b02840d62",
           "ontology/classes/Concept.md": "a8eae85a3dcefe552e1637cbdc6ae5162d84cd13fcdd4de898e3d50c2009b18b",
           "ontology/index.md": "39c8507f08c332b1e3bcab07f01619ad5bf587a99fc78865ef169af6bb41d464",
           "ontology/properties/part-of.md": "8b93edf54dda717fea5d077cf617ac2266d8baa3724c2bd6e750f169817bb175",
@@ -417,9 +423,9 @@
         },
         "open-ontologies": {
           "04_Concepts.md": "630c1786fe4a6d388b81f97a73afb8e05e4ac5c7d3531b079913c33cd8d56ba2",
-          "concepts/pulse-probe.md": "7a09d65a46787ec5361808dd4ae876a5abf328ecf843463b67c891b889d86ced",
-          "concepts/sensor.md": "96031a120a05f0c250a807db2721ece63fed25c576c39168f7a68a75ad3de2e8",
-          "concepts/timing-module.md": "fff1379015249e1485355ed3c4848d695ba0604d2f826855be5208bda0904073",
+          "concepts/pulse-probe.md": "c86112c48ac3d12a2bd918aaa57ba5bd7a5ad3e00a2525a90705657cd53b3df6",
+          "concepts/sensor.md": "c81c0bf65792b3ec897bca0f42a59cff14528e97fe590cc0387d03fe97e1245a",
+          "concepts/timing-module.md": "d6f959f23d5c597901625ce8f32616aaea44e930e896f6e9a90abc139685fd8a",
           "ontology/classes/Concept.md": "5300f2dfb1ffd1f0efb69a1194daf93fbc766175d639cac8ed3f00f0e34a4b94",
           "ontology/index.md": "cf9663aa3b5cb1a43d2583fc5499ba9b2869ae7381c4023b34cb0fae37c5ebb0",
           "review/ontology/proposals.md": "c4c5726dba278c746032124dc4418114b9c3e645f019ec57dbe98cfbadab6890",
@@ -431,9 +437,9 @@
         },
         "tag-ontology": {
           "04_Concepts.md": "9f13c730233a983b563d4b45f2ce851400f714fa3950163774699cbf8f998d2f",
-          "concepts/pulse-probe.md": "30eb188bcf7c2561102a30caac6d2daa4e298474f307ded56417bb56de748e5c",
-          "concepts/sensor.md": "b8359570489dc9eb6671ccb3d7154690b42dc12283219cae76ecbd09593aad1c",
-          "concepts/timing-module.md": "482a8c93b5584241e2f8e5e81e1120c15eaff77f54e0ade20296829d44eff1d0",
+          "concepts/pulse-probe.md": "e9fe094da9da2b4a6f5e4ec17758a50d5b8a212e8c8fc644d7b61d020e62e0aa",
+          "concepts/sensor.md": "febc272e04a636530dbf26eb98a609deba9b76507736d5964e386496800332db",
+          "concepts/timing-module.md": "1fdcb2c7b900ea944d9b19c5c6850543da9dbbbced5dbe5de819a1fe3daed2fa",
           "review/ontology/proposals.md": "c4c5726dba278c746032124dc4418114b9c3e645f019ec57dbe98cfbadab6890",
           "review/ontology/taxonomy-mappings.md": "59e7bc841e7857d66e1f76e3c8cfe4c5a87c125ecaa52533a6e2e3e0fc195eea",
           "review/ontology/term-candidates.md": "cbef4e9df3c958502478dc0fe0a07d666d7bb4929a9d7a56bb2e76e74413849b",
@@ -446,16 +452,16 @@
     },
     "thermal": {
       "concept-ids": {
-        "c-915a9dacb7fd5181": "Sensor",
-        "c-ede33bf4d77428ab": "Thermal probe"
+        "c-00136fb29d22823b9b2314c561a294ab": "Thermal probe",
+        "c-001d3113896d8c9b815d68595486beaa": "Sensor"
       },
       "digests": {
-        "knowledge-graph": "c9d9ec8200f638adaae6781511e09b67e806f662f353c5159e533a85870f4ed0",
+        "knowledge-graph": "ac8a500672f3120fbe95ce473df066697bb6540a9a9c67437fe584c96ac77d93",
         "lexicon-flags": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
-        "ontology": "bc32a3ec06e5e90d4f68f446a7c007416b4f813843f197e8bb330936fb52b0af",
-        "skos": "138b3b628edec77fd0e4991a006763c3f40da8938105384d9ff1dffcd668bbb5",
-        "taxonomy-proposed": "420c2818dde8556059df60faa26dc8738e699e56623fceff7df622f8acfef585",
-        "taxonomy-reviewed": "12d9e0397453fa5795c717afee50ad8f78ed7937fa0fc683b526fd870c63f5c2",
+        "ontology": "886e03259729059cde04d7b66c2371cc7da158e8439e9189a21fe697e395bc24",
+        "skos": "09ab7244065a544e369c240522c92a27cdf8d59a94bf3b9018cf9d976b4130f2",
+        "taxonomy-proposed": "78a5dd2ada27abe1466792f50bb0e8f2c149f905b8f222635a4048a1e01fbf88",
+        "taxonomy-reviewed": "aebd2cabc90ba6c607cc3dc97a324f702ac584d376ac01873f5e8e5ff4e13c58",
         "term-candidates": "2d2ae4a5f036239ddb3e4974f6b064390b64edcbf8f5a0eb4efef2d50a69edf4"
       },
       "evidence-locators": {
@@ -678,8 +684,8 @@
       "vault": {
         "core": {
           "04_Concepts.md": "09131118ddccf738a9348fad8c9f0a409e74b2e8c47ef75bd2282f43825fce16",
-          "concepts/sensor.md": "7ee11c593608d0030b888ffff11832ffd06a646e5c9c8aebc9649a3f295486b1",
-          "concepts/thermal-probe.md": "524151ba58bb7f3eaea78ce3c77d56d0564910e5106ad3a78169493a386b2af8",
+          "concepts/sensor.md": "4739f448cb0791c81db0983af3801c1be8b566c13875c2ab9328d69b30744c9b",
+          "concepts/thermal-probe.md": "ee94e0019e0ae7be06ce27baab0f34f40514c07c770d80d7076140f495d91a3d",
           "review/ontology/taxonomy-mappings.md": "b66c8165305482c3e2510ed53f540442fd9d32a30d1a7976de2dc8e0a175c225",
           "review/ontology/term-candidates.md": "26ebd7f63518967dba68a9037cbd04e14a0acaf8c2ef3caed2946dc7945cdba2",
           "taxonomy/native/index.md": "93bd483247db7794f1ac0f5f2f421feed1b7d7e821013dbf069e1b2ccaeca049",
@@ -688,8 +694,8 @@
         },
         "ontomark": {
           "04_Concepts.md": "52bca09c69ad559154316d3bf7397c4917eec2bb56c901a2441dc250e740a25f",
-          "concepts/sensor.md": "cd26f8060ce228666c39e4439632f1a126f95b30594b7404919209e8df125dfa",
-          "concepts/thermal-probe.md": "88e27dec9d392d4e0149052c7bdf1839ef9f3132c386c5c5ec5ce513f3c07b04",
+          "concepts/sensor.md": "45422d3d44e0dabd94f89a17d0ef1dedcf8f61a9fe102c3e3bc8aedb2f7d4922",
+          "concepts/thermal-probe.md": "5033dd8f41679192face0ea1565c97dca13f84125caeb3dd9d695bf5ca966ff7",
           "ontology/classes/Concept.md": "cf03a5e15337f9d1c608cc790283c7979d9cbb40f4d5db515adcec7dc35af5b4",
           "ontology/index.md": "f15ddd4d4d07099c630c94e16d1e9c7b3673f91e990ab38b993cd70c32795db9",
           "ontology/properties/part-of.md": "fc6577b4bbac12d281e0752503dd36e4fa89de1636038382c1f52894bd307c1b",
@@ -702,8 +708,8 @@
         },
         "open-ontologies": {
           "04_Concepts.md": "52bca09c69ad559154316d3bf7397c4917eec2bb56c901a2441dc250e740a25f",
-          "concepts/sensor.md": "55d6a34f9ff07adb4629ff417c2b6ecd0d843c791d9f7df8b490dea9b3e5a2f3",
-          "concepts/thermal-probe.md": "c965ce0032471560dc4a15e3e758c1d28ecd5fde27239da74586353deb1114ae",
+          "concepts/sensor.md": "648ad3532678ae94fecbe9db21a59224314706bf97be5c6642cad70e61be682c",
+          "concepts/thermal-probe.md": "d628bd16e5bae401de3e2371830c326c454614468de32649dcd2b31192face5a",
           "ontology/classes/Concept.md": "b00483e45798325e984b0566eac379e04d661c4bf51e8d55fcfc216779a0dd95",
           "ontology/index.md": "1882ca2dff975eee7f76ee63f614229a40d27be250117e6587049951f7d7366d",
           "review/ontology/taxonomy-mappings.md": "b66c8165305482c3e2510ed53f540442fd9d32a30d1a7976de2dc8e0a175c225",
@@ -714,8 +720,8 @@
         },
         "tag-ontology": {
           "04_Concepts.md": "09131118ddccf738a9348fad8c9f0a409e74b2e8c47ef75bd2282f43825fce16",
-          "concepts/sensor.md": "55439cd867b3a4909fa65ae19a6206803779248b0d12721a60e8c0167f52bdc5",
-          "concepts/thermal-probe.md": "d1d3b4e451b72816a02722794e46997d3186b4c98853e9363c5f49d67eb94c15",
+          "concepts/sensor.md": "c8616429902e2848c8d7cf063a10675910cf8335b11cce7f1e008216da5940a8",
+          "concepts/thermal-probe.md": "f3ea7464bb56a6095501bf847f24487df0dbe8326bab901cba8116eb4e5ca890",
           "review/ontology/taxonomy-mappings.md": "b66c8165305482c3e2510ed53f540442fd9d32a30d1a7976de2dc8e0a175c225",
           "review/ontology/term-candidates.md": "26ebd7f63518967dba68a9037cbd04e14a0acaf8c2ef3caed2946dc7945cdba2",
           "taxonomy/native/index.md": "4bb3a3f1ebd190e76ebb9f9353aa5b411b90bf8a94b5fc5804028702a172e213",
@@ -1120,13 +1126,17 @@
           "withdrawn-source": "stale"
         }
       },
+      "DIAGNOSTIC_TARGET_PATTERN": {
+        "kind": "constant",
+        "value": "^(?:(?:ref-00c[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})|payload-[0-9a-f]{64})$"
+      },
       "EVIDENCE_ANCHORS_SCHEMA_ID": {
         "kind": "constant",
         "value": "kn-ontology.evidence-anchors"
       },
       "EVIDENCE_ANCHORS_SCHEMA_VERSION": {
         "kind": "constant",
-        "value": "1.0.0"
+        "value": "2.0.0"
       },
       "EvidenceAnchor": {
         "kind": "class",
@@ -1213,13 +1223,17 @@
           "KEYWORD_ONLY:end"
         ]
       },
+      "PAYLOAD_ID_PATTERN": {
+        "kind": "constant",
+        "value": "^payload-[0-9a-f]{64}$"
+      },
+      "PAYLOAD_PREFIX": {
+        "kind": "constant",
+        "value": "payload-"
+      },
       "REFERENCE_ID_PATTERN": {
         "kind": "constant",
-        "value": "^ref-[0-9a-f]{64}$"
-      },
-      "REFERENCE_PREFIX": {
-        "kind": "constant",
-        "value": "ref-"
+        "value": "^(?:ref-00c[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$"
       },
       "RecordEvidence": {
         "kind": "class",
@@ -1297,7 +1311,7 @@
           "KEYWORD_ONLY:denominator"
         ]
       },
-      "payload_reference_id": {
+      "payload_id": {
         "kind": "function",
         "parameters": [
           "POSITIONAL_OR_KEYWORD:payload"
@@ -1359,6 +1373,9 @@
       "EXTENSION_FAMILIES": {
         "kind": "constant",
         "value": [
+          {
+            "type": "kn_ontology.contracts.catalog.ContractFamily"
+          },
           {
             "type": "kn_ontology.contracts.catalog.ContractFamily"
           },
@@ -1468,6 +1485,10 @@
         "kind": "constant",
         "value": "kn-ontology.corpus-graph"
       },
+      "CORPUS_GRAPH_SCHEMA_VERSION": {
+        "kind": "constant",
+        "value": "2.0.0"
+      },
       "CorpusBook": {
         "kind": "class",
         "members": [
@@ -1570,13 +1591,23 @@
       },
       "HUB_ID_PATTERN": {
         "kind": "constant",
-        "value": "^(?:reference-[0-9a-f]{64}|review-[a-z0-9]+(?:-[a-z0-9]+)*)$"
+        "value": "^(?:(?:hub-009[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})|review-[a-z0-9]+(?:-[a-z0-9]+)*)$"
+      },
+      "hub_identity": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:reference"
+        ]
       }
     },
     "kn_ontology.contracts.coverage": {
       "COVERAGE_PROFILE_SCHEMA_ID": {
         "kind": "constant",
         "value": "kn-ontology.coverage-profile"
+      },
+      "COVERAGE_PROFILE_SCHEMA_VERSION": {
+        "kind": "constant",
+        "value": "1.0.0"
       },
       "COVERAGE_REPORT_SCHEMA_ID": {
         "kind": "constant",
@@ -1588,7 +1619,7 @@
       },
       "COVERAGE_SCHEMA_VERSION": {
         "kind": "constant",
-        "value": "1.0.0"
+        "value": "2.0.0"
       },
       "ConceptRule": {
         "kind": "class",
@@ -1713,6 +1744,10 @@
           "KEYWORD_ONLY:required_tags=",
           "KEYWORD_ONLY:relevance="
         ]
+      },
+      "FINDING_ID_PATTERN": {
+        "kind": "constant",
+        "value": "^(?:cov-015[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$"
       },
       "Finding": {
         "kind": "class",
@@ -1914,6 +1949,10 @@
           "KEYWORD_ONLY:concept"
         ]
       },
+      "ENTITY_NODE_PATTERN": {
+        "kind": "constant",
+        "value": "^(?:entity-006[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$"
+      },
       "EdgeKind": {
         "kind": "alias",
         "literal": [
@@ -1951,7 +1990,7 @@
       },
       "GRAPH_SCHEMA_VERSION": {
         "kind": "constant",
-        "value": "1.0.0"
+        "value": "2.0.0"
       },
       "GraphEdge": {
         "kind": "class",
@@ -2042,9 +2081,381 @@
           "KEYWORD_ONLY:pdf_start",
           "KEYWORD_ONLY:pdf_end"
         ]
+      },
+      "TERM_NODE_PATTERN": {
+        "kind": "constant",
+        "value": "^(?:c-001[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15}|refc-007[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$"
+      },
+      "entity_identity": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:source_sha256",
+          "POSITIONAL_OR_KEYWORD:term_type",
+          "POSITIONAL_OR_KEYWORD:label",
+          "POSITIONAL_OR_KEYWORD:definition"
+        ]
+      },
+      "node_key": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:source_sha256",
+          "POSITIONAL_OR_KEYWORD:node"
+        ]
+      },
+      "reference_identity": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:scheme_id",
+          "POSITIONAL_OR_KEYWORD:reference_id"
+        ]
+      }
+    },
+    "kn_ontology.contracts.key_recipe": {
+      "Collections": {
+        "kind": "constant",
+        "value": [
+          "array",
+          "set",
+          "multiset"
+        ]
+      },
+      "Kind": {
+        "kind": "class",
+        "members": [
+          "attributes",
+          "authority",
+          "code",
+          "definition",
+          "label",
+          "layout",
+          "meaning",
+          "members",
+          "negative",
+          "owner",
+          "positive",
+          "status",
+          "successors",
+          "time"
+        ],
+        "parameters": [
+          "KEYWORD_ONLY:code",
+          "KEYWORD_ONLY:label",
+          "KEYWORD_ONLY:owner",
+          "KEYWORD_ONLY:meaning",
+          "KEYWORD_ONLY:members",
+          "KEYWORD_ONLY:layout=",
+          "KEYWORD_ONLY:time=",
+          "KEYWORD_ONLY:attributes=",
+          "KEYWORD_ONLY:authority=",
+          "KEYWORD_ONLY:positive",
+          "KEYWORD_ONLY:negative",
+          "KEYWORD_ONLY:status=",
+          "KEYWORD_ONLY:successors="
+        ]
+      },
+      "Label": {
+        "kind": "alias"
+      },
+      "Member": {
+        "kind": "class",
+        "members": [
+          "field_id",
+          "name",
+          "required",
+          "value"
+        ],
+        "parameters": [
+          "KEYWORD_ONLY:name",
+          "KEYWORD_ONLY:field_id",
+          "KEYWORD_ONLY:value",
+          "KEYWORD_ONLY:required="
+        ]
+      },
+      "Name": {
+        "kind": "alias"
+      },
+      "Negative": {
+        "kind": "class",
+        "members": [
+          "category",
+          "raw",
+          "stage"
+        ],
+        "parameters": [
+          "KEYWORD_ONLY:raw",
+          "KEYWORD_ONLY:category",
+          "KEYWORD_ONLY:stage"
+        ]
+      },
+      "Normalizer": {
+        "kind": "alias",
+        "literal": [
+          "nfc",
+          "nfc_casefold",
+          "nfkc_casefold",
+          "concept_label_v1"
+        ]
+      },
+      "Positive": {
+        "kind": "class",
+        "members": [
+          "key",
+          "raw"
+        ],
+        "parameters": [
+          "KEYWORD_ONLY:raw",
+          "KEYWORD_ONLY:key"
+        ]
+      },
+      "Precision": {
+        "kind": "alias",
+        "literal": [
+          "microsecond",
+          "nanosecond"
+        ]
+      },
+      "Text": {
+        "kind": "alias"
+      },
+      "TimePolicy": {
+        "kind": "class",
+        "members": [
+          "append_heavy",
+          "budget",
+          "immutable",
+          "member",
+          "peak_per_day",
+          "precision",
+          "source"
+        ],
+        "parameters": [
+          "KEYWORD_ONLY:member",
+          "KEYWORD_ONLY:source",
+          "KEYWORD_ONLY:precision",
+          "KEYWORD_ONLY:peak_per_day",
+          "KEYWORD_ONLY:budget",
+          "KEYWORD_ONLY:append_heavy",
+          "KEYWORD_ONLY:immutable"
+        ]
+      },
+      "Value": {
+        "kind": "class",
+        "members": [
+          "accepts",
+          "choices",
+          "count",
+          "digits",
+          "item",
+          "members",
+          "normalizer",
+          "prefix",
+          "type"
+        ],
+        "parameters": [
+          "KEYWORD_ONLY:type",
+          "KEYWORD_ONLY:normalizer=",
+          "KEYWORD_ONLY:choices=",
+          "KEYWORD_ONLY:digits=",
+          "KEYWORD_ONLY:prefix=",
+          "KEYWORD_ONLY:item=",
+          "KEYWORD_ONLY:count=",
+          "KEYWORD_ONLY:members=",
+          "KEYWORD_ONLY:accepts="
+        ]
+      },
+      "check_members": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:members"
+        ]
+      }
+    },
+    "kn_ontology.contracts.key_registry": {
+      "Allocation": {
+        "kind": "class",
+        "members": [
+          "first",
+          "last",
+          "owner"
+        ],
+        "parameters": [
+          "KEYWORD_ONLY:first",
+          "KEYWORD_ONLY:last",
+          "KEYWORD_ONLY:owner"
+        ]
+      },
+      "Kind": {
+        "kind": "class",
+        "members": [
+          "attributes",
+          "authority",
+          "code",
+          "definition",
+          "label",
+          "layout",
+          "meaning",
+          "members",
+          "negative",
+          "owner",
+          "positive",
+          "status",
+          "successors",
+          "time"
+        ],
+        "parameters": [
+          "KEYWORD_ONLY:code",
+          "KEYWORD_ONLY:label",
+          "KEYWORD_ONLY:owner",
+          "KEYWORD_ONLY:meaning",
+          "KEYWORD_ONLY:members",
+          "KEYWORD_ONLY:layout=",
+          "KEYWORD_ONLY:time=",
+          "KEYWORD_ONLY:attributes=",
+          "KEYWORD_ONLY:authority=",
+          "KEYWORD_ONLY:positive",
+          "KEYWORD_ONLY:negative",
+          "KEYWORD_ONLY:status=",
+          "KEYWORD_ONLY:successors="
+        ]
+      },
+      "LIMIT": {
+        "kind": "constant",
+        "value": 2048
+      },
+      "Member": {
+        "kind": "class",
+        "members": [
+          "field_id",
+          "name",
+          "required",
+          "value"
+        ],
+        "parameters": [
+          "KEYWORD_ONLY:name",
+          "KEYWORD_ONLY:field_id",
+          "KEYWORD_ONLY:value",
+          "KEYWORD_ONLY:required="
+        ]
+      },
+      "Negative": {
+        "kind": "class",
+        "members": [
+          "category",
+          "raw",
+          "stage"
+        ],
+        "parameters": [
+          "KEYWORD_ONLY:raw",
+          "KEYWORD_ONLY:category",
+          "KEYWORD_ONLY:stage"
+        ]
+      },
+      "Positive": {
+        "kind": "class",
+        "members": [
+          "key",
+          "raw"
+        ],
+        "parameters": [
+          "KEYWORD_ONLY:raw",
+          "KEYWORD_ONLY:key"
+        ]
+      },
+      "Registry": {
+        "kind": "class",
+        "members": [
+          "canonical",
+          "digest",
+          "domain",
+          "extend",
+          "kinds",
+          "normalizers",
+          "ranges",
+          "read",
+          "schema_id",
+          "schema_version",
+          "tables_sha256",
+          "unicode_version",
+          "verify"
+        ],
+        "parameters": [
+          "KEYWORD_ONLY:schema_id=",
+          "KEYWORD_ONLY:schema_version=",
+          "KEYWORD_ONLY:domain=",
+          "KEYWORD_ONLY:unicode_version=",
+          "KEYWORD_ONLY:tables_sha256=",
+          "KEYWORD_ONLY:normalizers=",
+          "KEYWORD_ONLY:ranges=",
+          "KEYWORD_ONLY:kinds"
+        ]
+      },
+      "SCHEMA_ID": {
+        "kind": "constant",
+        "value": "kn-ontology.key-registry"
+      },
+      "TABLES": {
+        "kind": "constant",
+        "value": "f97563afab1a113dcf53aab1c60f471a7c40fd58bcc406d91119f6091307b869"
+      },
+      "TEST_START": {
+        "kind": "constant",
+        "value": 2032
+      },
+      "TimePolicy": {
+        "kind": "class",
+        "members": [
+          "append_heavy",
+          "budget",
+          "immutable",
+          "member",
+          "peak_per_day",
+          "precision",
+          "source"
+        ],
+        "parameters": [
+          "KEYWORD_ONLY:member",
+          "KEYWORD_ONLY:source",
+          "KEYWORD_ONLY:precision",
+          "KEYWORD_ONLY:peak_per_day",
+          "KEYWORD_ONLY:budget",
+          "KEYWORD_ONLY:append_heavy",
+          "KEYWORD_ONLY:immutable"
+        ]
+      },
+      "Value": {
+        "kind": "class",
+        "members": [
+          "accepts",
+          "choices",
+          "count",
+          "digits",
+          "item",
+          "members",
+          "normalizer",
+          "prefix",
+          "type"
+        ],
+        "parameters": [
+          "KEYWORD_ONLY:type",
+          "KEYWORD_ONLY:normalizer=",
+          "KEYWORD_ONLY:choices=",
+          "KEYWORD_ONLY:digits=",
+          "KEYWORD_ONLY:prefix=",
+          "KEYWORD_ONLY:item=",
+          "KEYWORD_ONLY:count=",
+          "KEYWORD_ONLY:members=",
+          "KEYWORD_ONLY:accepts="
+        ]
       }
     },
     "kn_ontology.contracts.knowledge_map": {
+      "EDGE_ID_PATTERN": {
+        "kind": "constant",
+        "value": "^(?:edge-014[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$"
+      },
+      "EvidenceKeys": {
+        "kind": "alias"
+      },
       "FacetCount": {
         "kind": "class",
         "members": [
@@ -2064,7 +2475,7 @@
       },
       "KNOWLEDGE_MAP_SCHEMA_VERSION": {
         "kind": "constant",
-        "value": "1.0.0"
+        "value": "2.0.0"
       },
       "KnowledgeMap": {
         "kind": "class",
@@ -2182,8 +2593,26 @@
           "KEYWORD_ONLY:alignment="
         ]
       },
+      "NODE_ID_PATTERN": {
+        "kind": "constant",
+        "value": "^(?:node-013[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$"
+      },
       "NodeKind": {
         "kind": "alias"
+      },
+      "claim_edge_id": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:statement_id"
+        ]
+      },
+      "edge_id": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:relation",
+          "POSITIONAL_OR_KEYWORD:subject",
+          "POSITIONAL_OR_KEYWORD:target"
+        ]
       },
       "node_id": {
         "kind": "function",
@@ -2219,7 +2648,7 @@
       },
       "CONCEPT_ID_PATTERN": {
         "kind": "constant",
-        "value": "^c-[0-9a-f]{16}$"
+        "value": "^(?:c-001[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$"
       },
       "Concept": {
         "kind": "class",
@@ -2232,6 +2661,7 @@
           "key",
           "label",
           "sense",
+          "sense_sha256",
           "sources"
         ],
         "parameters": [
@@ -2239,6 +2669,7 @@
           "KEYWORD_ONLY:key",
           "KEYWORD_ONLY:label",
           "KEYWORD_ONLY:sense=",
+          "KEYWORD_ONLY:sense_sha256",
           "KEYWORD_ONLY:sources",
           "KEYWORD_ONLY:definition=",
           "KEYWORD_ONLY:aliases=",
@@ -2317,11 +2748,12 @@
       },
       "ONTOLOGY_SCHEMA_VERSION": {
         "kind": "constant",
-        "value": "1.0.0"
+        "value": "2.0.0"
       },
       "OntologyProposal": {
         "kind": "class",
         "members": [
+          "block",
           "candidates",
           "evidence",
           "kind",
@@ -2335,6 +2767,7 @@
         ],
         "parameters": [
           "KEYWORD_ONLY:proposal_id",
+          "KEYWORD_ONLY:block",
           "KEYWORD_ONLY:kind",
           "KEYWORD_ONLY:reason",
           "KEYWORD_ONLY:method",
@@ -2345,6 +2778,10 @@
           "KEYWORD_ONLY:candidates=",
           "KEYWORD_ONLY:evidence"
         ]
+      },
+      "PROPOSAL_ID_PATTERN": {
+        "kind": "constant",
+        "value": "^(?:q-004[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$"
       },
       "ProposalKind": {
         "kind": "alias",
@@ -2363,6 +2800,10 @@
           "ambiguous-alias",
           "ungrounded-endpoint"
         ]
+      },
+      "RELATIONSHIP_ID_PATTERN": {
+        "kind": "constant",
+        "value": "^(?:r-002[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15}|related-003[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$"
       },
       "RelationBasis": {
         "kind": "alias",
@@ -2400,6 +2841,30 @@
           "KEYWORD_ONLY:method",
           "KEYWORD_ONLY:evidence"
         ]
+      },
+      "concept_identity": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:source_sha256",
+          "POSITIONAL_OR_KEYWORD:label",
+          "POSITIONAL_OR_KEYWORD:sense_sha256"
+        ]
+      },
+      "proposal_identity": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:source_sha256",
+          "POSITIONAL_OR_KEYWORD:proposal"
+        ]
+      },
+      "relationship_identity": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:source_sha256",
+          "POSITIONAL_OR_KEYWORD:kind",
+          "POSITIONAL_OR_KEYWORD:subject",
+          "POSITIONAL_OR_KEYWORD:obj"
+        ]
       }
     },
     "kn_ontology.contracts.passages": {
@@ -2409,7 +2874,15 @@
       },
       "PASSAGE_CATALOG_SCHEMA_VERSION": {
         "kind": "constant",
-        "value": "1.0.0"
+        "value": "2.0.0"
+      },
+      "PASSAGE_ID_PATTERN": {
+        "kind": "constant",
+        "value": "^(?:pass-011[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$"
+      },
+      "PASSAGE_REVISION_ID_PATTERN": {
+        "kind": "constant",
+        "value": "^(?:prev-012[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$"
       },
       "Passage": {
         "kind": "class",
@@ -2895,11 +3368,7 @@
       },
       "REVISION_ID_PATTERN": {
         "kind": "constant",
-        "value": "^rev-[0-9a-f]{64}$"
-      },
-      "REVISION_PREFIX": {
-        "kind": "constant",
-        "value": "rev-"
+        "value": "^(?:rev-00a[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$"
       },
       "RetiredSource": {
         "kind": "class",
@@ -2929,11 +3398,7 @@
       },
       "SNAPSHOT_ID_PATTERN": {
         "kind": "constant",
-        "value": "^snap-[0-9a-f]{64}$"
-      },
-      "SNAPSHOT_PREFIX": {
-        "kind": "constant",
-        "value": "snap-"
+        "value": "^(?:snap-00b[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$"
       },
       "SOURCE_SNAPSHOT_SCHEMA_ID": {
         "kind": "constant",
@@ -2941,7 +3406,7 @@
       },
       "SOURCE_SNAPSHOT_SCHEMA_VERSION": {
         "kind": "constant",
-        "value": "1.0.0"
+        "value": "2.0.0"
       },
       "SnapshotArtifact": {
         "kind": "class",
@@ -3036,12 +3501,6 @@
           "KEYWORD_ONLY:changes"
         ]
       },
-      "canonical_digest": {
-        "kind": "function",
-        "parameters": [
-          "POSITIONAL_OR_KEYWORD:value"
-        ]
-      },
       "content_sha256": {
         "kind": "function",
         "parameters": [
@@ -3065,11 +3524,7 @@
     "kn_ontology.contracts.statement_set": {
       "CONFLICT_ID_PATTERN": {
         "kind": "constant",
-        "value": "^cf-[0-9a-f]{64}$"
-      },
-      "CONFLICT_PREFIX": {
-        "kind": "constant",
-        "value": "cf-"
+        "value": "^(?:cf-010[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$"
       },
       "ConflictFinding": {
         "kind": "class",
@@ -3088,19 +3543,11 @@
       },
       "DECISION_ID_PATTERN": {
         "kind": "constant",
-        "value": "^dec-[0-9a-f]{64}$"
-      },
-      "DECISION_PREFIX": {
-        "kind": "constant",
-        "value": "dec-"
+        "value": "^(?:dec-00f[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$"
       },
       "IDENTITY_ID_PATTERN": {
         "kind": "constant",
-        "value": "^idn-[0-9a-f]{64}$"
-      },
-      "IDENTITY_PREFIX": {
-        "kind": "constant",
-        "value": "idn-"
+        "value": "^(?:idn-00e[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$"
       },
       "IdentityBasis": {
         "kind": "alias",
@@ -3139,6 +3586,7 @@
         "members": [
           "decided_at",
           "decision_id",
+          "previous",
           "reason",
           "reviewer",
           "superseded_by",
@@ -3152,7 +3600,8 @@
           "KEYWORD_ONLY:superseded_by=",
           "KEYWORD_ONLY:reviewer",
           "KEYWORD_ONLY:reason",
-          "KEYWORD_ONLY:decided_at"
+          "KEYWORD_ONLY:decided_at",
+          "KEYWORD_ONLY:previous="
         ]
       },
       "ReviewedIdentity": {
@@ -3189,7 +3638,7 @@
       },
       "STATEMENTS_SCHEMA_VERSION": {
         "kind": "constant",
-        "value": "1.0.0"
+        "value": "2.0.0"
       },
       "StatementSet": {
         "kind": "class",
@@ -3227,7 +3676,7 @@
       },
       "TARGET_PATTERN": {
         "kind": "constant",
-        "value": "^(?:st|idn)-[0-9a-f]{64}$"
+        "value": "^(?:st-00d[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15}|idn-00e[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$"
       },
       "Verdict": {
         "kind": "alias",
@@ -3243,6 +3692,24 @@
           "POSITIONAL_OR_KEYWORD:statements"
         ]
       },
+      "decision_id": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:fields"
+        ]
+      },
+      "identity_id": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:fields"
+        ]
+      },
+      "is_identity": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:key"
+        ]
+      },
       "make_decision": {
         "kind": "function",
         "parameters": [
@@ -3251,7 +3718,8 @@
           "KEYWORD_ONLY:reviewer",
           "KEYWORD_ONLY:reason",
           "KEYWORD_ONLY:decided_at",
-          "KEYWORD_ONLY:superseded_by="
+          "KEYWORD_ONLY:superseded_by=",
+          "KEYWORD_ONLY:previous="
         ]
       },
       "make_identity": {
@@ -3350,11 +3818,7 @@
       },
       "STATEMENT_ID_PATTERN": {
         "kind": "constant",
-        "value": "^st-[0-9a-f]{64}$"
-      },
-      "STATEMENT_PREFIX": {
-        "kind": "constant",
-        "value": "st-"
+        "value": "^(?:st-00d[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$"
       },
       "Statement": {
         "kind": "class",
@@ -3451,6 +3915,12 @@
         "parameters": [
           "POSITIONAL_OR_KEYWORD:body"
         ]
+      },
+      "when": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:text"
+        ]
       }
     },
     "kn_ontology.contracts.structure": {
@@ -3505,7 +3975,7 @@
       },
       "MAPPING_ID_PATTERN": {
         "kind": "constant",
-        "value": "^m-[0-9a-f]{64}$"
+        "value": "^(?:m-005[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$"
       },
       "MappingDecision": {
         "kind": "alias",
@@ -3529,7 +3999,8 @@
           "reference_label",
           "reference_match",
           "scheme_id",
-          "score"
+          "score",
+          "support_sha256"
         ],
         "parameters": [
           "KEYWORD_ONLY:mapping_id",
@@ -3544,7 +4015,8 @@
           "KEYWORD_ONLY:book_match",
           "KEYWORD_ONLY:reference_match",
           "KEYWORD_ONLY:book_context=",
-          "KEYWORD_ONLY:reference_context="
+          "KEYWORD_ONLY:reference_context=",
+          "KEYWORD_ONLY:support_sha256"
         ]
       },
       "MappingKind": {
@@ -3590,6 +4062,10 @@
         "kind": "constant",
         "value": "kn-ontology.taxonomy-mappings"
       },
+      "TAXONOMY_SCHEMA_VERSION": {
+        "kind": "constant",
+        "value": "2.0.0"
+      },
       "TaxonomyMapping": {
         "kind": "class",
         "members": [
@@ -3607,7 +4083,8 @@
           "reference_match",
           "scheme_id",
           "score",
-          "state"
+          "state",
+          "support_sha256"
         ],
         "parameters": [
           "KEYWORD_ONLY:mapping_id",
@@ -3623,8 +4100,16 @@
           "KEYWORD_ONLY:reference_match",
           "KEYWORD_ONLY:book_context=",
           "KEYWORD_ONLY:reference_context=",
+          "KEYWORD_ONLY:support_sha256",
           "KEYWORD_ONLY:evidence",
           "KEYWORD_ONLY:state="
+        ]
+      },
+      "mapping_identity": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:scheme",
+          "POSITIONAL_OR_KEYWORD:row"
         ]
       }
     },
@@ -3959,19 +4444,527 @@
           "POSITIONAL_OR_KEYWORD:candidates"
         ]
       },
-      "graph_id": {
-        "kind": "function",
-        "parameters": [
-          "POSITIONAL_OR_KEYWORD:prefix",
-          "VAR_POSITIONAL:parts"
-        ]
-      },
       "mention_edges": {
         "kind": "function",
         "parameters": [
           "POSITIONAL_OR_KEYWORD:source",
           "POSITIONAL_OR_KEYWORD:concepts",
           "POSITIONAL_OR_KEYWORD:sections"
+        ]
+      }
+    },
+    "kn_ontology.keys": {
+      "CORE": {
+        "kind": "constant",
+        "value": {
+          "type": "kn_ontology.contracts.key_registry.Registry"
+        }
+      },
+      "DIGEST_PATTERN": {
+        "kind": "constant",
+        "value": "^[0-9a-f]{64}$"
+      },
+      "Identity": {
+        "kind": "class",
+        "members": [],
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:canonical",
+          "POSITIONAL_OR_KEYWORD:digest",
+          "POSITIONAL_OR_KEYWORD:hash_hex",
+          "POSITIONAL_OR_KEYWORD:day",
+          "POSITIONAL_OR_KEYWORD:text"
+        ]
+      },
+      "KEYS": {
+        "kind": "constant",
+        "value": {
+          "type": "kn_ontology.keys.KeySpace"
+        }
+      },
+      "KeyErrorDetail": {
+        "kind": "class",
+        "members": [],
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:category"
+        ]
+      },
+      "KeySpace": {
+        "kind": "class",
+        "members": [
+          "canonical",
+          "check_dependencies",
+          "derive",
+          "from_canonical",
+          "from_digest",
+          "kind",
+          "parse_input",
+          "reconcile",
+          "reference",
+          "registry",
+          "to_bytes",
+          "to_text"
+        ],
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:registry=",
+          "KEYWORD_ONLY:history=",
+          "KEYWORD_ONLY:test_mode="
+        ]
+      },
+      "Ledger": {
+        "kind": "class",
+        "members": [
+          "admit"
+        ],
+        "parameters": []
+      },
+      "Record": {
+        "kind": "class",
+        "members": [
+          "attributes",
+          "day",
+          "digest",
+          "fields",
+          "writer"
+        ],
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:key",
+          "POSITIONAL_OR_KEYWORD:fields=",
+          "POSITIONAL_OR_KEYWORD:digest=",
+          "POSITIONAL_OR_KEYWORD:day=",
+          "POSITIONAL_OR_KEYWORD:attributes=",
+          "POSITIONAL_OR_KEYWORD:writer="
+        ]
+      },
+      "check_key": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:label",
+          "POSITIONAL_OR_KEYWORD:key",
+          "POSITIONAL_OR_KEYWORD:fields"
+        ]
+      },
+      "identify": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:label",
+          "POSITIONAL_OR_KEYWORD:fields"
+        ]
+      },
+      "issue": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:label",
+          "POSITIONAL_OR_KEYWORD:fields"
+        ]
+      },
+      "key_pattern": {
+        "kind": "function",
+        "parameters": [
+          "VAR_POSITIONAL:labels"
+        ]
+      },
+      "name_digest": {
+        "kind": "function",
+        "parameters": [
+          "VAR_POSITIONAL:parts"
+        ]
+      },
+      "text_digest": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:text"
+        ]
+      },
+      "version_digest": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:value"
+        ]
+      }
+    },
+    "kn_ontology.keys._canonical": {
+      "Canonical": {
+        "kind": "class",
+        "members": [
+          "canonical",
+          "kind",
+          "parse_input",
+          "registry",
+          "to_bytes",
+          "to_text"
+        ],
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:registry",
+          "POSITIONAL_OR_KEYWORD:test_mode="
+        ]
+      },
+      "MAX_DEPTH": {
+        "kind": "constant",
+        "value": 16
+      },
+      "encode": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:value"
+        ]
+      }
+    },
+    "kn_ontology.keys._codec": {
+      "Codec": {
+        "kind": "class",
+        "members": [
+          "kind",
+          "registry",
+          "to_bytes",
+          "to_text"
+        ],
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:registry",
+          "POSITIONAL_OR_KEYWORD:test_mode="
+        ]
+      },
+      "KeyErrorDetail": {
+        "kind": "class",
+        "members": [],
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:category"
+        ]
+      },
+      "check_day": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:kind",
+          "POSITIONAL_OR_KEYWORD:day",
+          "POSITIONAL_OR_KEYWORD:instant="
+        ]
+      }
+    },
+    "kn_ontology.keys._core": {
+      "CORE": {
+        "kind": "constant",
+        "value": {
+          "type": "kn_ontology.contracts.key_registry.Registry"
+        }
+      }
+    },
+    "kn_ontology.keys._digests": {
+      "DIGEST_PATTERN": {
+        "kind": "constant",
+        "value": "^[0-9a-f]{64}$"
+      },
+      "key_pattern": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:registry",
+          "VAR_POSITIONAL:labels"
+        ]
+      },
+      "name_digest": {
+        "kind": "function",
+        "parameters": [
+          "VAR_POSITIONAL:parts"
+        ]
+      },
+      "text_digest": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:text"
+        ]
+      },
+      "version_digest": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:value"
+        ]
+      }
+    },
+    "kn_ontology.keys._families": {
+      "CONCEPT": {
+        "kind": "constant",
+        "value": "c-0017d8bcaf008c89bc3c23e49219a61d"
+      },
+      "KINDS": {
+        "kind": "constant",
+        "value": [
+          {
+            "type": "kn_ontology.contracts.key_recipe.Kind"
+          },
+          {
+            "type": "kn_ontology.contracts.key_recipe.Kind"
+          },
+          {
+            "type": "kn_ontology.contracts.key_recipe.Kind"
+          },
+          {
+            "type": "kn_ontology.contracts.key_recipe.Kind"
+          },
+          {
+            "type": "kn_ontology.contracts.key_recipe.Kind"
+          }
+        ]
+      },
+      "MAPPING": {
+        "kind": "constant",
+        "value": "m-005bc9ab43318776a50da1ad7f11103d"
+      },
+      "MAPPING_KINDS": {
+        "kind": "constant",
+        "value": [
+          "exactMatch",
+          "closeMatch",
+          "broadMatch",
+          "narrowMatch",
+          "relatedMatch"
+        ]
+      },
+      "SOURCE": {
+        "kind": "constant",
+        "value": "b763a4d1a88d6e9f5f70aa5f94bd8ff40c49c23669c0bcafa5d023d7c9320d76"
+      },
+      "TERM_TYPES": {
+        "kind": "constant",
+        "value": [
+          "concept",
+          "parameter",
+          "unit",
+          "symbol",
+          "acronym",
+          "organization",
+          "mission",
+          "spacecraft",
+          "system",
+          "standard"
+        ]
+      }
+    },
+    "kn_ontology.keys._recipe": {
+      "BOOLEAN": {
+        "kind": "constant",
+        "value": {
+          "type": "kn_ontology.contracts.key_recipe.Value"
+        }
+      },
+      "DECIMAL": {
+        "kind": "constant",
+        "value": {
+          "type": "kn_ontology.contracts.key_recipe.Value"
+        }
+      },
+      "DIGEST": {
+        "kind": "constant",
+        "value": {
+          "type": "kn_ontology.contracts.key_recipe.Value"
+        }
+      },
+      "INTEGER": {
+        "kind": "constant",
+        "value": {
+          "type": "kn_ontology.contracts.key_recipe.Value"
+        }
+      },
+      "LARGE_INTEGER": {
+        "kind": "constant",
+        "value": {
+          "type": "kn_ontology.contracts.key_recipe.Value"
+        }
+      },
+      "STRING": {
+        "kind": "constant",
+        "value": {
+          "type": "kn_ontology.contracts.key_recipe.Value"
+        }
+      },
+      "WHEN": {
+        "kind": "constant",
+        "value": {
+          "type": "kn_ontology.contracts.key_recipe.Value"
+        }
+      },
+      "choices": {
+        "kind": "function",
+        "parameters": [
+          "VAR_POSITIONAL:names"
+        ]
+      },
+      "collection": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:kind",
+          "POSITIONAL_OR_KEYWORD:item",
+          "POSITIONAL_OR_KEYWORD:count="
+        ]
+      },
+      "field": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:name",
+          "POSITIONAL_OR_KEYWORD:field_id",
+          "POSITIONAL_OR_KEYWORD:value=",
+          "KEYWORD_ONLY:required="
+        ]
+      },
+      "kind": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:code",
+          "POSITIONAL_OR_KEYWORD:label",
+          "POSITIONAL_OR_KEYWORD:meaning",
+          "POSITIONAL_OR_KEYWORD:members",
+          "POSITIONAL_OR_KEYWORD:example",
+          "POSITIONAL_OR_KEYWORD:key"
+        ]
+      },
+      "obj": {
+        "kind": "function",
+        "parameters": [
+          "VAR_POSITIONAL:members"
+        ]
+      },
+      "ref": {
+        "kind": "function",
+        "parameters": [
+          "VAR_POSITIONAL:labels"
+        ]
+      },
+      "union": {
+        "kind": "function",
+        "parameters": [
+          "VAR_POSITIONAL:members"
+        ]
+      }
+    },
+    "kn_ontology.keys._records": {
+      "KINDS": {
+        "kind": "constant",
+        "value": [
+          {
+            "type": "kn_ontology.contracts.key_recipe.Kind"
+          },
+          {
+            "type": "kn_ontology.contracts.key_recipe.Kind"
+          },
+          {
+            "type": "kn_ontology.contracts.key_recipe.Kind"
+          },
+          {
+            "type": "kn_ontology.contracts.key_recipe.Kind"
+          },
+          {
+            "type": "kn_ontology.contracts.key_recipe.Kind"
+          },
+          {
+            "type": "kn_ontology.contracts.key_recipe.Kind"
+          },
+          {
+            "type": "kn_ontology.contracts.key_recipe.Kind"
+          },
+          {
+            "type": "kn_ontology.contracts.key_recipe.Kind"
+          },
+          {
+            "type": "kn_ontology.contracts.key_recipe.Kind"
+          },
+          {
+            "type": "kn_ontology.contracts.key_recipe.Kind"
+          },
+          {
+            "type": "kn_ontology.contracts.key_recipe.Kind"
+          },
+          {
+            "type": "kn_ontology.contracts.key_recipe.Kind"
+          }
+        ]
+      },
+      "NODE_KINDS": {
+        "kind": "constant",
+        "value": [
+          "concept",
+          "member",
+          "alignment",
+          "literal",
+          "source",
+          "document",
+          "section",
+          "passage"
+        ]
+      },
+      "OTHER_STATEMENT": {
+        "kind": "constant",
+        "value": "st-00d5e618773b8e639c1750e8533fd163"
+      },
+      "PASSAGE": {
+        "kind": "constant",
+        "value": "pass-011973cb1167829db6f1fc7ebd0630d8"
+      },
+      "REFERENCE": {
+        "kind": "constant",
+        "value": "ref-00cc932342588c2c8250084cbbdb3671"
+      },
+      "REVISION": {
+        "kind": "constant",
+        "value": "rev-00a913118be38d768c9619938978bae4"
+      },
+      "SNAPSHOT": {
+        "kind": "constant",
+        "value": "snap-00b857ec13d784c08cf16fc50ad28a83"
+      },
+      "STATEMENT": {
+        "kind": "constant",
+        "value": "st-00d90768acb182c48748c19a8a61e2e3"
+      },
+      "VERDICTS": {
+        "kind": "constant",
+        "value": [
+          "accepted",
+          "rejected",
+          "superseded"
+        ]
+      }
+    },
+    "kn_ontology.keys._scalars": {
+      "MAX_BYTES": {
+        "kind": "constant",
+        "value": 65536
+      },
+      "decimal_text": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:value",
+          "POSITIONAL_OR_KEYWORD:limit"
+        ]
+      },
+      "digest_text": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:value"
+        ]
+      },
+      "instant": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:text",
+          "POSITIONAL_OR_KEYWORD:precision"
+        ]
+      },
+      "normalized": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:text",
+          "POSITIONAL_OR_KEYWORD:rule"
+        ]
+      },
+      "scalar": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:rule",
+          "POSITIONAL_OR_KEYWORD:value"
+        ]
+      },
+      "string": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:value",
+          "POSITIONAL_OR_KEYWORD:normalized="
         ]
       }
     },
@@ -4476,6 +5469,7 @@
           "label",
           "locators",
           "sense",
+          "sense_sha256",
           "sources"
         ],
         "parameters": [
@@ -4483,6 +5477,7 @@
           "POSITIONAL_OR_KEYWORD:key",
           "POSITIONAL_OR_KEYWORD:label",
           "POSITIONAL_OR_KEYWORD:sense",
+          "POSITIONAL_OR_KEYWORD:sense_sha256",
           "POSITIONAL_OR_KEYWORD:sources=",
           "POSITIONAL_OR_KEYWORD:definition=",
           "POSITIONAL_OR_KEYWORD:evidence=",
@@ -4717,13 +5712,6 @@
         "kind": "constant",
         "value": 2
       },
-      "concept_id": {
-        "kind": "function",
-        "parameters": [
-          "POSITIONAL_OR_KEYWORD:source_sha256",
-          "POSITIONAL_OR_KEYWORD:key"
-        ]
-      },
       "concept_key": {
         "kind": "function",
         "parameters": [
@@ -4742,20 +5730,10 @@
           "POSITIONAL_OR_KEYWORD:phrase"
         ]
       },
-      "proposal_id": {
+      "sense_digest": {
         "kind": "function",
         "parameters": [
-          "POSITIONAL_OR_KEYWORD:source_sha256",
-          "VAR_POSITIONAL:parts"
-        ]
-      },
-      "relationship_id": {
-        "kind": "function",
-        "parameters": [
-          "POSITIONAL_OR_KEYWORD:source_sha256",
-          "POSITIONAL_OR_KEYWORD:kind",
-          "POSITIONAL_OR_KEYWORD:subject",
-          "POSITIONAL_OR_KEYWORD:obj"
+          "POSITIONAL_OR_KEYWORD:definition"
         ]
       },
       "singular_key": {
@@ -5001,12 +5979,27 @@
       }
     },
     "kn_ontology.profiles.review": {
+      "DecisionLog": {
+        "kind": "class",
+        "members": [
+          "head",
+          "record"
+        ],
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:head=",
+          "POSITIONAL_OR_KEYWORD:rows="
+        ]
+      },
       "Guard": {
         "kind": "alias"
       },
       "PROPOSED": {
         "kind": "constant",
         "value": "proposed"
+      },
+      "ReviewOrderError": {
+        "kind": "class",
+        "members": []
       },
       "ReviewOutcome": {
         "kind": "class",
@@ -5039,10 +6032,24 @@
           "POSITIONAL_OR_KEYWORD:decisions"
         ]
       },
+      "log_head": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:decisions"
+        ]
+      },
       "read_statement_decisions": {
         "kind": "function",
         "parameters": [
           "POSITIONAL_OR_KEYWORD:store"
+        ]
+      },
+      "replay": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:ordered",
+          "POSITIONAL_OR_KEYWORD:guard=",
+          "POSITIONAL_OR_KEYWORD:initial="
         ]
       },
       "save_statement_decision": {
@@ -5068,10 +6075,6 @@
       "ObjectInput": {
         "kind": "alias"
       },
-      "PAYLOAD_PREFIX": {
-        "kind": "constant",
-        "value": "payload-"
-      },
       "ProfileValidator": {
         "kind": "class",
         "members": [
@@ -5093,12 +6096,6 @@
       },
       "StatementInput": {
         "kind": "alias"
-      },
-      "payload_target": {
-        "kind": "function",
-        "parameters": [
-          "POSITIONAL_OR_KEYWORD:payload"
-        ]
       }
     },
     "kn_ontology.profiles.values": {
@@ -6398,6 +7395,13 @@
           "POSITIONAL_OR_KEYWORD:claim"
         ]
       },
+      "chained": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:decisions",
+          "KEYWORD_ONLY:after="
+        ]
+      },
       "decide": {
         "kind": "function",
         "parameters": [
@@ -6584,6 +7588,18 @@
         "kind": "function",
         "parameters": [
           "POSITIONAL_OR_KEYWORD:props"
+        ]
+      },
+      "key_iri": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:key"
+        ]
+      },
+      "source_iri": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:source_sha256"
         ]
       },
       "wiki": {

@@ -6,11 +6,13 @@ from kn_ontology.contracts.graph import (
     GraphEdge,
     NativeScheme,
     ReferenceConcept,
+    reference_identity,
 )
 from kn_ontology.contracts.ontology import BookOntology
 from kn_ontology.contracts.taxonomy import BookTaxonomyMappings
 from kn_ontology.contracts.term_candidates import BookTermCandidates
-from kn_ontology.graph.terms import entity_nodes, graph_id
+from kn_ontology.graph.terms import entity_nodes
+from kn_ontology.keys import admit
 from kn_ontology.port import EvidenceSource
 
 
@@ -59,8 +61,8 @@ def _mapped(
     for row in alignment.mappings:
         if row.state != "accepted":
             continue
-        node_id = graph_id("reference", row.scheme_id, row.reference_id)
-        targets[node_id] = ConceptNode(
+        node_id = reference_identity(row.scheme_id, row.reference_id).text
+        node = ConceptNode(
             node_id=node_id,
             concept=ReferenceConcept(
                 scheme=schemes[row.scheme_id],
@@ -68,6 +70,7 @@ def _mapped(
                 label=row.reference_label,
             ),
         )
+        admit(targets, node_id, node)
         edges.append(
             GraphEdge(
                 kind="mapped",

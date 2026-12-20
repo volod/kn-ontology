@@ -15,7 +15,7 @@ from kn_ontology.contracts.anchors import (
     RecordSelector,
     TextSelector,
 )
-from kn_ontology.contracts.snapshot import SourceRevision, SourceSnapshot
+from kn_ontology.contracts.snapshot import SourceRevision, SourceSnapshot, revision_id
 from kn_ontology.testing.anchors import (
     MILLISECONDS,
     PLAN_SOURCE_ID,
@@ -37,7 +37,8 @@ SECONDARY_BODY = "passages/thermal-body.md"
 # The sentence the revision appends to the primary body, and the first line of every revision.
 REVISED_SENTENCE = "Pulse probe is a type of Timing module."
 HEADING = "# Pulse probe"
-UNRECORDED_REVISION = "rev-" + "0" * 64
+# A well-formed revision key that no snapshot records.
+UNRECORDED_REVISION = revision_id("planted:unrecorded", "0" * 64)
 
 
 @dataclass(frozen=True)

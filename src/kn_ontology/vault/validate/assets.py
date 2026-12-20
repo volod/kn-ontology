@@ -6,7 +6,13 @@ from rdflib import RDF, SKOS, Graph, URIRef
 from rdflib.exceptions import ParserError
 
 from kn_ontology.contracts.ontology import BookOntology
-from kn_ontology.vault.metadata import ONTOLOGY_IRI, TAG_DICTIONARY, TURTLE_PATH, OntologyProfile
+from kn_ontology.vault.metadata import (
+    TAG_DICTIONARY,
+    TURTLE_PATH,
+    OntologyProfile,
+    key_iri,
+    source_iri,
+)
 from kn_ontology.vault.tags import tag_ontology
 from kn_ontology.vault.taxonomy import VaultTaxonomy
 from kn_ontology.vault.validate.citation import turtle_findings
@@ -53,12 +59,12 @@ def _check_turtle(
     except (OSError, ParserError, SyntaxError, ValueError):
         findings.append(Finding(PROFILE_CHECK, TURTLE_PATH, "missing or invalid SKOS Turtle"))
         return
-    scheme = URIRef(f"{ONTOLOGY_IRI}{record.source_sha256}:native")
+    scheme = URIRef(f"{source_iri(record.source_sha256)}native")
     if (scheme, RDF.type, SKOS.ConceptScheme) not in rdf:
         findings.append(Finding(PROFILE_CHECK, TURTLE_PATH, "missing native SKOS scheme"))
     findings.extend(turtle_findings(rdf, scheme, citation))
     for concept in record.concepts:
-        term = URIRef(f"{ONTOLOGY_IRI}{record.source_sha256}:{concept.concept_id}")
+        term = URIRef(key_iri(concept.concept_id))
         labels = {str(value) for value in rdf.objects(term, SKOS.prefLabel)}
         aliases = {str(value) for value in rdf.objects(term, SKOS.altLabel)}
         if labels != {concept.label} or aliases != {alias.label for alias in concept.aliases}:

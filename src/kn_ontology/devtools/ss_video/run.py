@@ -14,7 +14,7 @@ from kn_ontology.contracts.anchors import (
     RecordEvidence,
 )
 from kn_ontology.contracts.catalog import json_bytes
-from kn_ontology.contracts.snapshot import ProvenanceEntry
+from kn_ontology.contracts.snapshot import ProvenanceEntry, revision_id
 from kn_ontology.contracts.statement_set import StatementSet
 from kn_ontology.devtools import runner
 from kn_ontology.devtools.ss_video.archive import (
@@ -95,7 +95,7 @@ def _control_inputs(reference: EvidenceReference, archive: Archive) -> dict[str,
     return {
         "missing-timebase": {**original, "selector": no_timebase},
         "wrong-stream": {**original, "selector": {**payload, "stream": f"absent-{binding.stream}"}},
-        "wrong-revision": {**original, "revision_id": "rev-" + "0" * 64},
+        "wrong-revision": {**original, "revision_id": revision_id("ss-video:unrecorded", "0" * 64)},
         "interval-past-end": {
             **original,
             "selector": {

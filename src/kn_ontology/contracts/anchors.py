@@ -8,9 +8,10 @@ returns **anchored evidence**, which the producer may share, or a **diagnostic**
 status, which it keeps. The `kn-ontology.evidence-anchors` record holds only admitted evidence.
 """
 
+from collections.abc import Mapping
 from typing import Annotated, Literal, Self
 
-from pydantic import Field, JsonValue, model_validator
+from pydantic import BaseModel, Field, JsonValue, model_validator
 
 from kn_ontology.contracts.base import ArtifactContract, StrictRow
 from kn_ontology.contracts.evidence import EvidenceLocator
@@ -19,14 +20,19 @@ from kn_ontology.contracts.snapshot import (
     LOGICAL_ID_PATTERN,
     REVISION_ID_PATTERN,
     SNAPSHOT_ID_PATTERN,
-    canonical_digest,
 )
 from kn_ontology.contracts.taxonomy import SHA256_PATTERN
+from kn_ontology.keys import issue, key_pattern, version_digest
 
 EVIDENCE_ANCHORS_SCHEMA_ID: Literal["kn-ontology.evidence-anchors"] = "kn-ontology.evidence-anchors"
-EVIDENCE_ANCHORS_SCHEMA_VERSION: Literal["1.0.0"] = "1.0.0"
-REFERENCE_ID_PATTERN = r"^ref-[0-9a-f]{64}$"
-REFERENCE_PREFIX = "ref-"
+EVIDENCE_ANCHORS_SCHEMA_VERSION: Literal["2.0.0"] = "2.0.0"
+REFERENCE_ID_PATTERN = key_pattern("ref")
+# A payload that is no valid key input keeps a producer-native identifier: its JSON digest.
+PAYLOAD_PREFIX = "payload-"
+PAYLOAD_ID_PATTERN = rf"^{PAYLOAD_PREFIX}[0-9a-f]{{64}}$"
+DIAGNOSTIC_TARGET_PATTERN = (
+    "^(?:" + REFERENCE_ID_PATTERN[1:-1] + "|" + PAYLOAD_ID_PATTERN[1:-1] + ")$"
+)
 
 SelectorKind = Literal["text", "media", "record"]
 AnchorStatus = Literal["invalid", "stale", "unresolved", "inaccessible"]
@@ -135,13 +141,50 @@ class EvidenceReference(StrictRow):
 
 
 def reference_id(reference: EvidenceReference) -> str:
-    """The reference's stable identity: the digest of its canonical JSON."""
-    return payload_reference_id(reference.model_dump(mode="json"))
+    """Recipe `ref`: the source, revision, artifact digest, and typed selector."""
+    selector = reference.selector
+    value: dict[str, object]
+    if isinstance(selector, TextSelector):
+        locators = [
+            {"type": row.kind, "value": row.model_dump(mode="json", exclude={"kind"})}
+            for row in selector.locators
+        ]
+        value = {"char_start": selector.char_start, "char_end": selector.char_end}
+        value["locators"] = locators or None
+    elif isinstance(selector, MediaSelector):
+        value = {
+            "stream": selector.stream,
+            "timebase": {
+                "numerator": str(selector.timebase.numerator),
+                "denominator": str(selector.timebase.denominator),
+            },
+            "start": str(selector.start),
+            "end": str(selector.end),
+        }
+    else:
+        value = selector.model_dump(mode="json", exclude={"kind"})
+    return issue(
+        "ref",
+        {
+            "source_id": reference.source_id,
+            "revision": reference.revision_id,
+            "artifact": reference.artifact,
+            "artifact_sha256": reference.artifact_sha256,
+            "selector": {"type": selector.kind, "value": value},
+        },
+    )
 
 
-def payload_reference_id(payload: object) -> str:
-    """The identity of a reference's JSON payload, also for one that does not validate."""
-    return REFERENCE_PREFIX + canonical_digest(payload)
+def payload_id(payload: object) -> str:
+    """The producer-native identifier of an input that is no valid record: its JSON digest."""
+    if isinstance(payload, BaseModel):
+        payload = payload.model_dump(mode="json")
+    if isinstance(payload, Mapping):
+        try:
+            return PAYLOAD_PREFIX + version_digest(dict(payload))
+        except (TypeError, ValueError):
+            payload = sorted(payload.items(), key=lambda item: str(item[0]))
+    return PAYLOAD_PREFIX + version_digest(repr(payload))
 
 
 class TextEvidence(StrictRow):
@@ -199,9 +242,12 @@ class EvidenceAnchor(StrictRow):
 
 
 class AnchorDiagnostic(StrictRow):
-    """Why a reference produced no evidence; kept by the resolving producer, never shared."""
+    """Why a reference produced no evidence; kept by the resolving producer, never shared.
 
-    reference_id: str = Field(pattern=REFERENCE_ID_PATTERN)
+    ``reference_id`` is the reference's key, or the payload's identifier when it is no reference.
+    """
+
+    reference_id: str = Field(pattern=DIAGNOSTIC_TARGET_PATTERN)
     status: AnchorStatus
     code: AnchorCode
     detail: str = Field(min_length=1)
@@ -217,7 +263,7 @@ class EvidenceAnchors(ArtifactContract):
     """The admitted evidence of one collection's references, resolved against one snapshot."""
 
     schema_id: Literal["kn-ontology.evidence-anchors"] = EVIDENCE_ANCHORS_SCHEMA_ID
-    schema_version: Literal["1.0.0"] = EVIDENCE_ANCHORS_SCHEMA_VERSION
+    schema_version: Literal["2.0.0"] = EVIDENCE_ANCHORS_SCHEMA_VERSION
     kind: Literal["evidence-anchors"] = "evidence-anchors"
     collection: str = Field(pattern=LOGICAL_ID_PATTERN)
     snapshot_id: str = Field(pattern=SNAPSHOT_ID_PATTERN)

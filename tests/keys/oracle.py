@@ -11,6 +11,23 @@ CODES = {
     "r": 2,
     "related": 3,
     "q": 4,
+    "m": 5,
+    "entity": 6,
+    "refc": 7,
+    "lex": 8,
+    "hub": 9,
+    "rev": 10,
+    "snap": 11,
+    "ref": 12,
+    "st": 13,
+    "idn": 14,
+    "dec": 15,
+    "cf": 16,
+    "pass": 17,
+    "prev": 18,
+    "node": 19,
+    "edge": 20,
+    "cov": 21,
     "xa": 2032,
     "xt": 2033,
     "xs": 2034,
@@ -140,18 +157,56 @@ FIELDS = {
     "q": "source_sha256 kind reason method label block subject object",
     "xx": "number",
     "xz": "label",
+    "m": "concept scheme reference_id kind method support",
+    "entity": "source_sha256 term_type label definition",
+    "refc": "scheme_id reference_id",
+    "lex": "source_sha256 reason observed expected evidence",
+    "hub": "scheme reference_id",
+    "rev": "source_id content",
+    "snap": "collection manifest",
+    "ref": "source_id revision artifact artifact_sha256 selector",
+    "st": "profile subject property value qualifiers evidence provenance",
+    "idn": "label basis members",
+    "dec": "target verdict reviewer reason decided_at",
+    "cf": "statements",
+    "pass": "source_id document_id key",
+    "prev": "passage text",
+    "node": "kind parts",
+    "edge": "basis",
+    "cov": "snapshot expectation basis finding",
 }
+OPTIONAL = {
+    "xx": {"choice", "deep"},
+    "q": {"relation"},
+    "lex": {"target_page", "context", "confusion", "mapping"},
+    "snap": {"base"},
+    "st": {"effective", "event_time", "recorded_at"},
+    "idn": {"reference"},
+    "dec": {"superseded_by", "previous"},
+}
+# Direct references of the record-family recipes: member and accepted labels.
+TARGETS = {
+    "m": {"concept": ("c",)},
+    "lex": {"mapping": ("m",)},
+    "snap": {"base": ("snap",)},
+    "ref": {"revision": ("rev",)},
+    "dec": {"target": ("st", "idn"), "superseded_by": ("st",), "previous": ("dec",)},
+    "prev": {"passage": ("pass",)},
+    "cov": {"snapshot": ("snap",)},
+}
+SETS = {"st": ("qualifiers", "evidence"), "idn": ("members",), "cf": ("statements",)}
 
 
 def derive(label, raw, day=None):
     row = json.loads(raw, object_pairs_hook=pairs)
     walk(row)
     required = set(FIELDS[label].split())
-    allowed = required | {"xx": {"choice", "deep"}, "q": {"relation"}}.get(label, set())
+    allowed = required | OPTIONAL.get(label, set())
     check(row.keys() <= allowed, "shape.undeclared")
     check(all(row.get(k) is not None for k in required), "absence.required")
     row = {k: v for k, v in row.items() if v is not None}
     transform(label, row)
+    families(label, row)
     canonical = encode(row)
     check(len(canonical) <= 65536, "shape.size")
     if label == "xt":
@@ -234,3 +289,26 @@ def escape(ch):
         return ch
     units = ch.encode("utf-16be").hex()
     return "".join("\\u" + units[i : i + 4] for i in range(0, len(units), 4))
+
+
+def nanos(raw):
+    micro = utc(raw.replace("Z", "+00:00") if raw.endswith("Z") else raw)
+    return micro[:-1] + "000Z"
+
+
+def families(label, row):
+    """Reference kinds, set order and instants of the record-family recipes."""
+    for name, labels in TARGETS.get(label, {}).items():
+        if name in row:
+            check(parse(row[name]) in labels, "reference.kind")
+    for name in SETS.get(label, ()):
+        row[name] = sorted({encode(item): item for item in row[name]}.values(), key=encode)
+    if label == "st":
+        check(all(parse(key) == "ref" for key in row["evidence"]), "reference.kind")
+    if label == "cf":
+        check(len(row["statements"]) == 2, "type.union")
+        check(all(parse(key) == "st" for key in row["statements"]), "reference.kind")
+    if label == "edge" and row["basis"]["type"] == "claim":
+        check(parse(row["basis"]["value"]) == "st", "reference.kind")
+    if label == "dec" and row["decided_at"]["type"] == "instant":
+        row["decided_at"] = {"type": "instant", "value": nanos(row["decided_at"]["value"])}

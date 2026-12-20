@@ -10,24 +10,26 @@ from kn_ontology.contracts.knowledge_map import (
     MapEdge,
     MapEdgeKind,
     MapNode,
+    claim_edge_id,
+    edge_id,
     node_id,
 )
-from kn_ontology.contracts.snapshot import canonical_digest
 from kn_ontology.contracts.statement_set import ReviewDecision, ReviewedIdentity, ReviewedStatement
 from kn_ontology.contracts.statements import LiteralValue, ProducerObject
+from kn_ontology.keys import admit
 from kn_ontology.maps.facets import literal_label
 from kn_ontology.maps.scope import ScopedInputs, endpoints
 
 
 @dataclass
 class Graph:
-    """One projection's assembly state."""
+    """One projection's assembly state. A repeated key must repeat the same record."""
 
     nodes: dict[str, MapNode] = field(default_factory=dict)
     edges: dict[str, MapEdge] = field(default_factory=dict)
 
     def add(self, row: MapNode) -> str:
-        self.nodes[row.node_id] = row
+        admit(self.nodes, row.node_id, row)
         return row.node_id
 
     def link(
@@ -40,12 +42,11 @@ class Graph:
         *,
         claim: MapClaim | None = None,
     ) -> None:
-        identity = (
-            [relation, subject, target]
+        key = (
+            edge_id(relation, subject, target)
             if claim is None
-            else [claim.reviewed.statement.statement_id]
+            else claim_edge_id(claim.reviewed.statement.statement_id)
         )
-        key = "edge-" + canonical_digest(identity)
         row = MapEdge(
             edge_id=key,
             kind=kind,
@@ -55,7 +56,7 @@ class Graph:
             evidence=tuple(sorted(set(evidence))),
             claim=claim,
         )
-        self.edges[key] = row
+        admit(self.edges, key, row)
 
     def references(self) -> set[str]:
         refs = {key for row in self.nodes.values() for key in row.evidence}

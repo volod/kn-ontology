@@ -1,14 +1,23 @@
-"""Audit allocating expressions and contract fields, including legacy helper consumers."""
+"""Audit allocating expressions and contract fields against the declared identifier inventory.
+
+Every site has one declared role and a 3.0.0 disposition: ``registered`` for a key issued through
+a registered recipe of the key module, ``keep`` for a digest, locator or logical identifier whose
+form stays, and ``native`` for a producer-native identifier. A hash primitive outside the key
+module may only compute an integrity digest of exact bytes.
+"""
 
 import ast
 import re
 from collections import Counter
 from pathlib import Path
 
-# Pin calls to old producer helpers as well as primitives. A new caller is a new allowance.
+# Pin hash primitives, key-module derivations and identifier helpers. A new caller is a new site.
+_HASH = re.compile(
+    r"(?:sha\d+|sha3_\d+|blake\w+|md5|shake_\d+|crc32|file_digest|new|hexdigest|digest)"
+)
 _PRIMITIVE = re.compile(
-    r"(?:sha\d+|sha3_\d+|blake\w+|md5|shake_\d+|uuid\d*|UUID|hash|crc32|file_digest|new|"
-    r"hexdigest|digest|canonical_digest|_digest|_derived|\w+_id|_pack|_spec_digest|payload_target|content_sha256)"
+    rf"(?:{_HASH.pattern}|uuid\d*|UUID|hash|_pack|issue|identify|check_key|\w+_identity|"
+    r"version_digest|text_digest|name_digest|\w+_id|content_sha256)"
 )
 _IDENTIFIER = re.compile(
     r"(?:.*_(?:ids?|key|digest|sha256|iri)|id|key|anchor|sha256|target|iri|path|locators?|"
@@ -93,15 +102,26 @@ def scan(package: Path) -> Counter[str]:
     return result
 
 
+DISPOSITIONS = frozenset({"registered", "keep", "native"})
+INTEGRITY = "integrity digest"
+KEY_MODULE = "keys/"
+
+
 def check(package: Path, inventory: Path) -> list[str]:
     allowed: Counter[str] = Counter()
+    findings: list[str] = []
     for row in inventory.read_text(encoding="ascii").splitlines()[1:]:
         site, count, role, disposition = row.split("\t")
         if site in allowed or not role or not disposition or int(count) < 1:
             raise ValueError(f"invalid identifier declaration: {site}")
+        if not set(disposition.split(", ")) <= DISPOSITIONS:
+            findings.append(f"{site}: disposition {disposition!r} is no 3.0.0 disposition")
+        call = site.rsplit(" ", 1)[1]
+        if _HASH.fullmatch(call) and not site.startswith(KEY_MODULE) and role != INTEGRITY:
+            findings.append(f"{site}: hashes a {role} outside the key module")
         allowed[site] = int(count)
     actual = scan(package)
-    return [
+    return findings + [
         f"{site}: expected {allowed[site]}, found {actual[site]}"
         for site in sorted(actual.keys() | allowed.keys())
         if actual[site] != allowed[site]

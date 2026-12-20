@@ -12,6 +12,7 @@ from kn_ontology.passages.build import build_passage_catalog, catalog_bytes
 from kn_ontology.snapshot.publish import LocalSnapshotPublisher
 from kn_ontology.testing.passages import planted_passages
 from kn_ontology.testing.snapshots import PLANTED_COLLECTION
+from tests.keys.fixtures import example
 
 
 @pytest.fixture
@@ -24,7 +25,7 @@ def catalog(tmp_path: Path) -> PassageCatalog:
 
 def test_catalog_schema_is_opt_in_and_validates_the_round_trip(catalog: PassageCatalog) -> None:
     family = next(row for row in EXTENSION_FAMILIES if row.schema_id == PASSAGE_CATALOG_SCHEMA_ID)
-    assert f"{PASSAGE_CATALOG_SCHEMA_ID}/1.0.0.schema.json" not in schema_exports()
+    assert f"{PASSAGE_CATALOG_SCHEMA_ID}/{family.version}.schema.json" not in schema_exports()
     schema = json_schema(family)
     payload = catalog_bytes(catalog)
     validator_for(schema)(schema).validate(json.loads(payload))
@@ -36,7 +37,7 @@ def test_catalog_schema_is_opt_in_and_validates_the_round_trip(catalog: PassageC
     [
         ({"text": "short"}, "length differs"),
         ({"key": "replacement"}, "passage ID differs"),
-        ({"passage_revision_id": "prev-" + "a" * 64}, "revision ID differs"),
+        ({"passage_revision_id": example("prev")}, "revision ID differs"),
     ],
 )
 def test_inconsistent_passages_are_refused(

@@ -10,6 +10,7 @@ from kn_ontology.contracts.knowledge_map import KNOWLEDGE_MAP_SCHEMA_ID, Knowled
 from kn_ontology.maps.project import project_knowledge_maps
 from kn_ontology.maps.render import map_json, map_markdown
 from kn_ontology.testing.knowledge_maps import planted_maps
+from tests.keys.fixtures import example
 
 
 def test_map_is_opt_in_and_every_view_matches_its_schema(tmp_path: Path) -> None:
@@ -32,9 +33,9 @@ def test_map_is_opt_in_and_every_view_matches_its_schema(tmp_path: Path) -> None
 @pytest.mark.parametrize(
     ("target", "field", "value", "error"),
     [
-        ("edges", "object", "invalid", "absent node"),
-        ("edges", "evidence", ["unknown"], "absent evidence"),
-        ("evidence", "reference_id", "unknown", "differs from its reference"),
+        ("edges", "object", example("node"), "absent node"),
+        ("edges", "evidence", [example("ref")], "absent evidence"),
+        ("evidence", "reference_id", example("ref"), "differs from its reference"),
         ("edges", "kind", "bogus", "Input should be"),
     ],
 )

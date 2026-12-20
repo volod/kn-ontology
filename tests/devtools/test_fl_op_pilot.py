@@ -12,10 +12,10 @@ import pytest
 
 from kn_ontology.contracts.anchors import AnchorDiagnostic
 from kn_ontology.contracts.base import JsonObject
-from kn_ontology.contracts.snapshot import canonical_digest
 from kn_ontology.devtools.fl_op.archive import BINDING, COLLECTION, read_archive
 from kn_ontology.devtools.fl_op.project import Projection, project, resolver
 from kn_ontology.devtools.fl_op.run import Explanation, RevisionExplanation, run
+from kn_ontology.keys import version_digest
 from kn_ontology.snapshot.publish import LocalSnapshotPublisher
 
 FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "fl-op"
@@ -46,7 +46,7 @@ def _pack_snapshot(root: Path, change: Callable[[JsonObject], None]) -> None:
     change(snapshot)
     excluded = {"snapshot_hash", "snapshot_id", "generated_at", "schema_version"}
     native = {key: value for key, value in snapshot.items() if key not in excluded}
-    snapshot["snapshot_hash"] = plan["snapshot_hash"] = canonical_digest(
+    snapshot["snapshot_hash"] = plan["snapshot_hash"] = version_digest(
         {"namespace": "snapshot", "namespace_version": "1", "payload": native}
     )
     _replace_native(root, "snapshot", snapshot)

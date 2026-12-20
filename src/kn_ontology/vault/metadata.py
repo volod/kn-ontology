@@ -2,6 +2,7 @@
 
 import json
 import re
+from collections.abc import Iterable
 from enum import StrEnum
 from pathlib import PurePosixPath
 
@@ -110,3 +111,21 @@ def ascii_markdown(text: str) -> str:
 def _yaml_escape(match: re.Match[str]) -> str:
     point = ord(match.group())
     return f"\\u{point:04x}" if point <= 0xFFFF else f"\\U{point:08x}"
+
+
+def key_iri(key: str) -> str:
+    """The IRI of a keyed concept or entity: the namespace and the key's text form."""
+    return ONTOLOGY_IRI + key
+
+
+def source_iri(source_sha256: str) -> str:
+    """The prefix of a source's scheme, class and property IRIs."""
+    return f"{ONTOLOGY_IRI}{source_sha256}:"
+
+
+def case_collisions(paths: Iterable[str]) -> list[str]:
+    """Paths that equal another only by case, which one case-insensitive filesystem merges."""
+    seen: dict[str, list[str]] = {}
+    for path in paths:
+        seen.setdefault(path.casefold(), []).append(path)
+    return sorted(path for group in seen.values() if len(group) > 1 for path in group)

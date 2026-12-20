@@ -6,7 +6,7 @@ from pathlib import PurePosixPath
 from posixpath import relpath
 
 from kn_ontology.contracts.taxonomy import BookTaxonomyMappings, TaxonomyMapping
-from kn_ontology.graph.terms import graph_id
+from kn_ontology.keys import name_digest
 from kn_ontology.layout import MAPPINGS_RELATIVE
 from kn_ontology.port import VaultConventions
 from kn_ontology.vault.metadata import (
@@ -57,8 +57,7 @@ class VaultTaxonomy:
         self.accepted[row.concept_id].append(row)
 
     def _name(self, kind: str, label: str, *identity: str) -> str:
-        digest = graph_id(kind, *identity).split(":")[1]
-        return f"{kind}-{self.vault.slug(label) or kind}-{digest}"
+        return f"{kind}-{self.vault.slug(label) or kind}-{name_digest(*identity)}"
 
     def link(self, row: TaxonomyMapping) -> str:
         return wiki(self.references[_key(row)])

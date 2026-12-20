@@ -14,6 +14,7 @@ from kn_ontology.testing.statements import (
     Claim,
     PlantedInputs,
     bind,
+    chained,
     decide,
     lit,
     obj,
@@ -155,7 +156,7 @@ def observation_inputs(
             "other-profile": foreign_claim,
             "no-evidence": _without_evidence(statements["observed-hours"].model_dump(mode="json")),
         },
-        decisions=decisions,
+        decisions=chained(decisions),
         expected={
             **{name: "accepted" for name in accepted},
             "planned-hours-r1": "superseded",

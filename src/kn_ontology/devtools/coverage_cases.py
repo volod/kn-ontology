@@ -17,9 +17,10 @@ from kn_ontology.contracts.coverage import (
 from kn_ontology.contracts.passages import PassageCatalog, PassageSpec, SourcePassages
 from kn_ontology.contracts.profiles import profile_ref
 from kn_ontology.contracts.snapshot import SourceSnapshot
-from kn_ontology.contracts.statement_set import StatementSet, make_identity
+from kn_ontology.contracts.statement_set import ReviewDecision, StatementSet, make_identity
 from kn_ontology.passages.build import build_passage_catalog
 from kn_ontology.profiles.build import build_statement_set
+from kn_ontology.profiles.review import log_head
 from kn_ontology.snapshot.build import SourceArtifact, SourceInput
 from kn_ontology.testing.knowledge_maps import (
     PREREQUISITE,
@@ -30,7 +31,7 @@ from kn_ontology.testing.knowledge_maps import (
     MapFixture,
 )
 from kn_ontology.testing.passages import planted_passages
-from kn_ontology.testing.statements import Claim, bind, decide, lit, obj
+from kn_ontology.testing.statements import Claim, bind, chained, decide, lit, obj
 
 VERIFIED = "planted:verification"
 UNREADABLE = "planted:unreadable"
@@ -194,7 +195,7 @@ def record(
             fixture.profile, "planted", Claim(WARNING, "status", lit("acknowledged"), warning_ref)
         ),
     ]
-    decisions = list(initial.decisions)
+    new: list[ReviewDecision] = []
     for part in catalog.partitions:
         if part.source_id == VERIFIED:
             statement = bind(
@@ -203,7 +204,7 @@ def record(
                 Claim(SETUP, "status", lit("verified"), [part.passages[0].reference]),
             )
             statements.append(statement)
-            decisions.append(
+            new.append(
                 decide(statement.statement_id, "accepted", "2026-04-04", "Checked inspection notes")
             )
     report = build_statement_set(
@@ -214,7 +215,7 @@ def record(
             *(row.identity for row in initial.identities),
             make_identity("Possible calibration warning match", [WARNING, SETUP]),
         ],
-        decisions=decisions,
+        decisions=[*initial.decisions, *chained(new, after=log_head(initial.decisions))],
     )
     if report.diagnostics:
         raise ValueError(f"Fixture has statement diagnostics: {report.diagnostics}")

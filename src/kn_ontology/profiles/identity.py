@@ -13,6 +13,7 @@ from collections.abc import Iterable, Mapping
 
 from pydantic import ValidationError
 
+from kn_ontology.contracts.anchors import payload_id
 from kn_ontology.contracts.profile_diagnostics import (
     ProfileCode,
     ProfileDiagnostic,
@@ -21,7 +22,6 @@ from kn_ontology.contracts.profile_diagnostics import (
 from kn_ontology.contracts.profiles import ConceptRef
 from kn_ontology.contracts.statement_set import IdentityProposal, StatementState, make_identity
 from kn_ontology.contracts.statements import ProducerObject
-from kn_ontology.profiles.validate import payload_target
 
 ACCEPTED: StatementState = "accepted"
 IdentityInput = IdentityProposal | Mapping[str, object]
@@ -82,7 +82,7 @@ def reviewed_identities(
             )
         except ValidationError as exc:
             detail = str(exc.errors()[0]["msg"])
-            diagnostics.append(profile_diagnostic(payload_target(payload), "malformed", detail))
+            diagnostics.append(profile_diagnostic(payload_id(payload), "malformed", detail))
             continue
         problem = _proposal_problem(row, objects)
         if problem is None:
