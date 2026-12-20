@@ -35,6 +35,8 @@ from kn_ontology.contracts.graph import (
     GRAPH_SCHEMA_VERSION,
     BookKnowledgeGraph,
 )
+from kn_ontology.contracts.key_registry import SCHEMA_ID as KEY_REGISTRY_SCHEMA_ID
+from kn_ontology.contracts.key_registry import Registry
 from kn_ontology.contracts.knowledge_map import (
     KNOWLEDGE_MAP_SCHEMA_ID,
     KNOWLEDGE_MAP_SCHEMA_VERSION,
@@ -171,6 +173,9 @@ EXTENSION_FAMILIES: tuple[ContractFamily, ...] = (
         "Adjudication pinned to an original coverage finding.",
         CoverageReview,
         COVERAGE_SCHEMA_VERSION,
+    ),
+    ContractFamily(
+        KEY_REGISTRY_SCHEMA_ID, "Key recipes, allocation history and conformance vectors.", Registry
     ),
 )
 

@@ -33,6 +33,87 @@ schemas cover [ontology](../../../schemas/kn-ontology.ontology/1.0.0.schema.json
 [knowledge graph](../../../schemas/kn-ontology.knowledge-graph/1.0.0.schema.json),
 and [corpus graph](../../../schemas/kn-ontology.corpus-graph/1.0.0.schema.json).
 
+### Content keys
+
+Use [kn_ontology.keys](../../../src/kn_ontology/keys/__init__.py) for the
+[identifier scheme](../../design/identifiers.md). The opt-in library and
+[registry schema](../../../schemas/kn-ontology.key-registry/1.0.0.schema.json) are available
+alongside the released record codecs. All existing writers still emit their `2.x` identifiers.
+
+```python
+from kn_ontology.keys import CORE, KeySpace, Record
+
+keys = KeySpace()
+example = CORE.kinds[0].positive[0]
+fields = keys.parse_input(example.raw)
+identity = keys.derive("c", fields)
+assert identity.text == example.key
+assert keys.from_canonical("c", identity.canonical) == identity
+assert keys.from_digest("c", identity.digest) == example.key
+binary = keys.to_bytes(example.key)
+assert keys.kind(binary).label == "c"
+assert keys.to_text(binary) == example.key
+assert keys.reconcile([Record(example.key, fields)]) == {example.key: b""}
+```
+
+The [initial recipes](../../../src/kn_ontology/keys/_core.py) all use layout P. Each includes
+`source_sha256`. The concept kind `c` (1) takes the printed label and a full digest of immutable
+sense evidence. The producer supplies the discriminator independently of display order.
+Directed `r` (2) takes the relationship kind and two concept keys in subject and object order.
+Symmetric `related` (3) takes a set of two distinct concept keys. The proposal kind `q` (4)
+identifies a claim by its source block, kind, reason, method, label, optional relation and
+endpoint labels. The core refuses conflicting attributes.
+
+Project the declared members explicitly. Use `canonical(label, fields)` for the validated
+ASCII bytes. Use Python `Decimal` for typed prices or supply a canonical decimal string.
+Collections take lists. A union carries `type` and `value`. A partial date carries `precision`
+(`year` or `month`) and `value`. A scoped reference carries `key` and `scope`. A native reference
+uses separate typed source and native members. Use `parse_input` for JSON so repeated names
+cannot disappear. `KeyErrorDetail.category` and `.stage` identify a refusal.
+
+Only use `from_digest` with a trusted SHA-256 of the exact canonical bytes. A layout T recipe
+requires a retained UTC day or its identifying instant in `time`. Supplying both checks their
+agreement. With fields, `derive` computes that day and checks an optional `day` argument.
+`reference(rule, value, scope=..., fields=...)` checks a direct or scoped reference against
+its declared `Value`, the expected scope and any identifying fields supplied. Use
+`check_dependencies` on the complete key-to-target map, including roots. Existence checks
+against a store remain the caller's responsibility.
+
+`reconcile` validates a batch in input order. Include any authoritative rows first. Supply fields
+or verified retained digests and the required day. It compares canonical bytes when available
+and returns a fresh mapping of key to attribute bytes only when every check passes. Extensions
+can declare first-seen attributes, one named writer, or a named deterministic aggregation
+function supplied via `aggregators`. Use pure aggregation functions. Store transactions and
+writer authorization belong to the caller.
+
+### Allocation history and verification
+
+[Registry](../../../src/kn_ontology/contracts/key_registry.py) snapshots serialize all fields,
+including defaults, vectors, lifecycle metadata, Unicode pins and allocations, as compact
+key-sorted ASCII JSON. Kinds and allocations are in numeric order. Recipe members and vectors
+keep declaration order. Pin `CORE.canonical()` and its full SHA-256 `CORE.digest`. The initial
+digest is `6f5fa95aa88557a767003f3f45a53ac9606497079905a62a1cbc6c0ea8d1661c`.
+
+- Load pinned bytes with `Registry.read(data, digest)`. Combine producers with
+  `CORE.extend(*kinds, allocations=...)`. Pass all prior verified producer snapshots in
+  `KeySpace(merged, history=prior)`. Construction checks the core, historical allocations,
+  kind definitions, recursion and each registration's vectors. Reserve codes 0x7F0 through
+  0x7FF for explicit `test_mode=True` instances.
+- Use `merged.verify(producing, digest)` before ingesting an artifact with a newer reader.
+  Keep retired kinds in the manifest. Their keys still decode and verify.
+- The [Unicode tables](../../../src/kn_ontology/keys/unicode15.json) pin assignment, whitespace,
+  full folding and NFKC_Casefold mappings. Reproduce them with CPython 3.12 and
+  `.venv/bin/python -m kn_ontology.devtools.unicode_tables`. NFC applies only to the pinned
+  repertoire. The table digest is verified on import.
+- The [identifier inventory](../../../tests/keys/inventory.tsv) declares roles and dispositions
+  for the legacy sites, including nested references and rendered names. The
+  [AST check](../../../src/kn_ontology/devtools/identifier_inventory.py) compares call counts
+  by module, enclosing function and helper, plus identifier declarations and rendered paths.
+  A new hash, UUID or legacy helper site needs review. This static check covers the code patterns
+  it recognizes. It cannot infer identity semantics from arbitrary dynamic Python.
+- Run `make ci` for the inventory, vector, conflict, evolution and compatibility checks. The
+  [coverage matrix](identifier-coverage.md) assigns cases by repository and task.
+
 ### Release compatibility
 
 `FAMILIES` is the default binding. Its order and members, the default `schema_exports()`
@@ -53,6 +134,7 @@ would export one path, so an extension cannot replace a default schema. Each ext
 | `kn-ontology.passage-catalog` | [Passage catalog](passage-index.md#reuse-and-export) |
 | `kn-ontology.knowledge-map` | [Knowledge map](knowledge-maps.md#traversal-and-exports) |
 | `kn-ontology.coverage-profile`, `kn-ontology.coverage-report`, `kn-ontology.coverage-review` | [Coverage profile, report, and review](coverage-profiles.md) |
+| `kn-ontology.key-registry` | [Key allocation manifest](#allocation-history-and-verification) |
 
 book-ocr pins one exact kn-ontology ref, and KN Event Horizon and loc-lm-bench inherit it. An
 application that imports the extended Python API in the same environment must resolve that same

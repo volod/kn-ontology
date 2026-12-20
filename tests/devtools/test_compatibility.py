@@ -208,3 +208,20 @@ def test_extensions_are_opt_in_and_never_replace_a_released_schema(
     clash = replace(EXTENSION, schema_id=FAMILIES[2].schema_id, version=FAMILIES[2].version)
     with pytest.raises(ValueError, match="two contract families export"):
         schema_exports((*FAMILIES, clash))
+
+
+def test_surface_accepts_only_appending_to_the_extension_binding():
+    family = {"type": "kn_ontology.contracts.catalog.ContractFamily"}
+
+    def captured(values, name="EXTENSION_FAMILIES"):
+        return {
+            "surface": {
+                "kn_ontology.contracts.catalog": {name: {"kind": "constant", "value": values}}
+            }
+        }
+
+    released = captured([family])
+    assert compare(released, captured([family, family])) == []
+    for bad in ([], [None], [family, None], [None, family]):
+        assert compare(released, captured(bad))
+    assert compare(captured([family], "FAMILIES"), captured([family, family], "FAMILIES"))

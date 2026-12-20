@@ -35,5 +35,6 @@ decision. A record can name a plan task by ID because plan headings disappear on
 | 0018 | `stage-2-pilot-fl-op-plan-revisions` | [0018-structured-and-media-pilots-stage-2-pilot-fl-op-plan-revisions](0018-structured-and-media-pilots-stage-2-pilot-fl-op-plan-revisions.md) |
 | 0019 | `stage-2-evaluate-arxiv-int-adapter` | [0019-structured-and-media-pilots-stage-2-evaluate-arxiv-int-adapter](0019-structured-and-media-pilots-stage-2-evaluate-arxiv-int-adapter.md) |
 | 0020 | `adhoc` key scheme specification | [0020-adhoc-key-scheme-specification](0020-adhoc-key-scheme-specification.md) |
+| 0021 | `key-scheme-core` | [0021-key-scheme-key-scheme-core](0021-key-scheme-key-scheme-core.md) |
 
-Next unused sequence is `0021`.
+Next unused sequence is `0022`.

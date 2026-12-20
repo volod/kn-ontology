@@ -106,8 +106,21 @@ def _member(place: str, old: Mapping[str, object], new: Mapping[str, object]) ->
         if name in now and now[name] != value:
             yield f"{place}.{name}: enum value {value!r} became {now[name]!r}"
     yield from _kept(place, "enum member", list(values), list(now))
-    if "value" in old and old["value"] != new.get("value"):
+    if "value" in old and not _compatible_constant(place, old["value"], new.get("value")):
         yield f"{place}: {_short(old['value'])} -> {_short(new.get('value'))}"
+
+
+def _compatible_constant(place: str, old: object, new: object) -> bool:
+    # The surface encodes only ContractFamily type markers. The extensions section
+    # independently checks each released schema ID, binding, version and export digest.
+    if (
+        place == "kn_ontology.contracts.catalog.EXTENSION_FAMILIES"
+        and isinstance(old, list)
+        and isinstance(new, list)
+    ):
+        marker = {"type": "kn_ontology.contracts.catalog.ContractFamily"}
+        return new[: len(old)] == old and all(value == marker for value in new[len(old) :])
+    return old == new
 
 
 def _kept(place: str, what: str, old: object, new: object) -> Iterator[str]:

@@ -44,7 +44,7 @@ Repository = "https://github.com/volod/kn-ontology"
 where = ["src"]
 
 [tool.setuptools.package-data]
-kn_ontology = ["py.typed"]
+kn_ontology = ["py.typed", "keys/unicode15.json"]
 
 [tool.ruff]
 line-length = 100

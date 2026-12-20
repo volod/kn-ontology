@@ -13,42 +13,6 @@ the [release baseline](current/product-core.md#release-compatibility).
 
 ### Keys, digests, and typed references -- `key-scheme`
 
-#### key-scheme-core
-
-Producers and applications derive record identities with their own hash rules, and a reference
-cannot always show which kind of record it names.
-
-- Serves: `key-scheme` -- [Keys, digests, and typed references](../design/spec.md#keys-digests-and-typed-references)
-- Agent status: CLEAR
-- Dependencies: The [identifier specification](../design/identifiers.md). The measurements and the
-  second model's review are in [record 0020](records/0020-adhoc-key-scheme-specification.md) and KN
-  Event Horizon's `docs/impl/records/0124-adhoc-compact-key-study.md`.
-- User-visible outcome: One public module validates key input recursively and writes the
-  canonical key bytes. It derives a content key in either layout from those bytes or from the
-  identity digest, converts between the text and 16-byte forms, reads the kind, and validates a
-  typed reference. It also applies the conflict rule. A registry contract holds kinds, recipes,
-  normalizers and range allocations, validates producer extensions together with every historical
-  allocation, and has a digest.
-- Scope boundary: The key module, the registry contract in the extension catalog, recipes for the
-  core kinds, typed-reference validation, positive and negative vectors, an independent second
-  implementation used only by tests, and the identifier inventory check. Record families keep their
-  `2.x` identifiers until `key-scheme-families`. No storage, database or serial policy.
-- Data and artifact paths: `src/kn_ontology/`, `src/kn_ontology/contracts/`, `schemas/`,
-  `tests/`.
-- Execution path: Add the failing positive and negative vectors, the canonical-byte and parser
-  refusals, the registry refusals and the ordering check first. Then add the module and the registry
-  snapshot with its canonical serialization and digest. Generate the registry schema with
-  `make generate-contracts`. Add the inventory check: it records every existing `2.x` identity
-  producer with its role and migration disposition, keeps those inventoried derivations as explicit
-  transitional allowances, and refuses any undeclared or new unregistered derivation.
-- Acceptance gates: G1 to G4 of the identifier specification pass for the core kinds. The second
-  implementation reproduces every positive vector, including V1 to V7, and gives the declared
-  rejection category and stage for every negative vector. A coverage matrix maps every corner case
-  to its owning repository and test, and every row owned here passes. Signed and unsigned
-  comparisons order valid keys through kind `0x7FF` identically, and kind `0x800` is refused. The
-  task only adds, so the `2.0.0` compatibility baseline still passes. `make ci` passes.
-- Documentation target: [Evidence and contracts](current/product-core.md#evidence-and-contracts).
-
 #### key-scheme-families
 
 Records mix 64-bit and 256-bit identifiers and five hash encodings, some writers merge records by
@@ -56,10 +20,10 @@ ID before any conflict check, and review order breaks ties by ID.
 
 - Serves: `key-scheme` -- [Keys, digests, and typed references](../design/spec.md#keys-digests-and-typed-references)
 - Agent status: CLEAR
-- Requires: `key-scheme-core`
-- Dependencies: The identifier inventory from `key-scheme-core`, which also covers passages,
-  passage revisions, map nodes and edges, coverage findings, graph reference nodes and diagnostic
-  payloads.
+- Dependencies: The [key module and core recipes](current/product-core.md#content-keys),
+  [coverage matrix](current/identifier-coverage.md) and
+  [identifier inventory](../../tests/keys/inventory.tsv). The inventory covers passages, passage
+  revisions, map nodes and edges, coverage findings, graph reference nodes and diagnostic payloads.
 - User-visible outcome: Every identifier the inventory finds has a role. Every content-keyed family
   has an explicit recipe with typed fields and canonical member names. A concept's source, label,
   and sense are separate fields, and the sense carries an immutable discriminator, so an inserted

@@ -53,8 +53,21 @@ def test_baseline_pins_the_released_binding() -> None:
     ]
     extensions = baseline["extensions"]
     assert isinstance(extensions, dict)
-    assert sorted(extensions["families"]) == sorted(row.schema_id for row in EXTENSION_FAMILIES)
-    assert len(extensions["exports"]) == len(EXTENSION_FAMILIES)
+    released_extensions = [
+        "kn-ontology.source-snapshot",
+        "kn-ontology.evidence-anchors",
+        "kn-ontology.domain-profile",
+        "kn-ontology.statements",
+        "kn-ontology.passage-catalog",
+        "kn-ontology.knowledge-map",
+        "kn-ontology.coverage-profile",
+        "kn-ontology.coverage-report",
+        "kn-ontology.coverage-review",
+    ]
+    assert sorted(extensions["families"]) == sorted(released_extensions)
+    current = [row.schema_id for row in EXTENSION_FAMILIES]
+    assert current[: len(released_extensions)] == released_extensions
+    assert len(extensions["exports"]) == len(released_extensions)
     outputs = baseline["outputs"]
     assert isinstance(outputs, dict)
     for slug in ("pulse", "thermal"):
