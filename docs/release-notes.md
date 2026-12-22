@@ -3,6 +3,56 @@
 Each release names its Git tag, distribution version, and the record families it supports. Install
 a release by pinning its tag in the Git URL shown in the [README](../README.md#install-and-try).
 
+## 3.1.0
+
+Git tag `v3.1.0`, distribution `3.1.0`. Requires Python 3.12 or newer. The runtime dependencies are
+unchanged: pydantic, PyYAML, and rdflib.
+
+A producer that registers its own kinds can now build schema patterns for them and declare archive
+identifiers in its recipes. Every key, record schema, and registry digest of `3.0.0` is unchanged,
+so no record is regenerated.
+
+### New interfaces
+
+- **Patterns for producer kinds.** `keys.key_pattern` takes a producer's merged registry:
+  `key_pattern("bdoc", registry=REGISTRY)`. It accepts producer and core labels together. Without
+  `registry` it covers the core kinds, as before.
+  [Content keys](impl/current/product-core.md#content-keys).
+- **Archive identities.** The recipe type `Value(type="archive", prefix="urn:uuid:")` accepts the
+  UUIDv5 that an archive format froze. It requires the declared prefix, the RFC variant, and
+  lowercase hyphenated text, and refuses anything else as `type.union`. The `opaque` type still
+  accepts only UUIDv7. No kn-ontology kind uses the new type.
+
+### Schema versions
+
+`kn-ontology.key-registry` gains version `1.1.0`, which adds the `archive` recipe type. Version
+`1.0.0` and every other published schema keep their bytes.
+
+A registry declares the lowest version that holds its recipe types, and `Registry.extend` sets it.
+A registry with an `archive` type is `1.1.0`. Every other registry stays `1.0.0` with the same
+bytes and digest, including `CORE`, whose digest is still
+`7136d962675b9cbb23b0aa4aed66123f6ff2ecb76889223142445ce4362f10ff`.
+
+### Behavior to check
+
+- `3.0.0` refuses a `1.1.0` registry snapshot. Upgrade every reader before a producer publishes one.
+- `EXTENSION_FAMILIES` holds two entries with the schema ID `kn-ontology.key-registry`. Select an
+  extension by schema ID and version, not by schema ID alone.
+- `key_pattern` refuses an unregistered label with `KeyErrorDetail`, a `ValueError`, whose category
+  is `registry.unknown_kind`. `3.0.0` raised `KeyError`.
+
+### Documentation
+
+The [identifier specification](design/identifiers.md#migration) no longer promises a migration
+tool or a crosswalk format. kn-ontology ships neither, as `3.0.0` already stated. A producer that
+keeps historical records owns their migration.
+
+### Upgrading from 3.0.0
+
+Change the pin to `v3.1.0`. Move book-ocr's pin first, because KN Event Horizon and loc-lm-bench
+resolve kn-ontology through it. book-ocr can then replace its own `key_pattern` with the shared
+one, and KN Event Horizon can declare archive fetch references with the `archive` type.
+
 ## 3.0.0
 
 Git tag `v3.0.0`, distribution `3.0.0`. Requires Python 3.12 or newer. The runtime dependencies are

@@ -8,11 +8,11 @@ against domain profiles, and search, map, and check the coverage of their passag
 ## Install and try
 
 Requires Python 3.12 or newer. Install a release by pinning its tag in the Git URL. The current
-release is `3.0.0`, tagged `v3.0.0`; the [release notes](docs/release-notes.md) list every
+release is `3.1.0`, tagged `v3.1.0`; the [release notes](docs/release-notes.md) list every
 release and its record families.
 
 ```sh
-python -m pip install "kn-ontology @ git+https://github.com/volod/kn-ontology@v3.0.0"
+python -m pip install "kn-ontology @ git+https://github.com/volod/kn-ontology@v3.1.0"
 ```
 
 ```python

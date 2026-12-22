@@ -167,6 +167,7 @@ The root object has depth 1, each nested object or array adds 1, and scalars add
 | Direct reference | A content key's [text form](#text-form) |
 | Scoped reference | An object with `key` and `scope`. The recipe declares the scope's members. An edition-pinned reference includes its edition identity in scope; a logical reference excludes edition fields |
 | Opaque identifier | Its text form: the owner's prefix, if any, and the lowercase `8-4-4-4-12` UUID |
+| Archive identity | Its text form: the archive's prefix, if any, such as `urn:uuid:`, and the lowercase `8-4-4-4-12` UUID of an RFC-variant UUIDv5. Any other spelling or UUID version is refused |
 | Native reference | Separate typed fields for source and native value |
 | Digest | 64 lowercase hexadecimal characters |
 | Bytes | Never embedded directly; the recipe embeds their integrity digest |
@@ -319,6 +320,9 @@ references, and extension composition.
 - Each artifact pins the snapshot that produced its keys. A reader verifies that snapshot. It may
   use a verified compatible superset, in which every referenced registration has the same immutable
   definition.
+- A snapshot declares the lowest registry schema version that holds its recipe types: `1.1.0` when
+  a recipe has an archive identity, which kn-ontology `3.1.0` and later read, otherwise `1.0.0`. A
+  new recipe type therefore never changes the bytes or digest of a snapshot that does not use it.
 - Adding unrelated kinds or retiring kinds never re-keys existing records. An incompatible or
   unavailable producing snapshot prevents typed ingestion.
 - A changed field, type, normalizer, collection kind, layout, or time policy is a new kind with a
@@ -514,9 +518,12 @@ state, and policy. Missing or changed decision-relevant information makes the de
 Recomputing a digest never manufactures an approval. A historical float field needs a registered
 lossless migration rule or a review.
 
-A release ships a deterministic migration tool and the crosswalk format. Each owner generates
-crosswalks for private records locally from retained artifacts. The release commits crosswalks only
-for its public fixtures.
+kn-ontology ships no migration tool, crosswalk format, or historical reader. It keeps no records of
+earlier releases, so `3.0.0` regenerates every record family
+([record 0022](../impl/records/0022-key-scheme-key-scheme-families.md)). A producer that keeps
+historical records owns their migration: it supplies a deterministic tool and a crosswalk format
+that follow the rules above, and generates crosswalks for private records locally from retained
+artifacts. A producer that regenerates its records instead needs neither.
 
 ## Storage profiles
 
@@ -821,6 +828,7 @@ Engines, codecs, and files:
 | Legacy `.md` identifier where a key is expected | Refused; only the legacy adapter reads it |
 | Two members differing only by case | Refused before writing or extracting |
 | CRLF versus LF in a keyed artifact | Written as LF bytes, so revisions stay stable |
+| Another UUID version, variant, prefix, or letter case where an archive identity is declared | Refused (`type.union`) |
 
 ## Example vectors
 

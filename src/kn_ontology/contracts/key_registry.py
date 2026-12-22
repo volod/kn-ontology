@@ -1,9 +1,13 @@
-"""The v1 allocation ledger. Snapshots include retired definitions and producer ranges."""
+"""The v1 allocation ledger. Snapshots include retired definitions and producer ranges.
+
+A snapshot declares the lowest schema version that holds its recipe types, so a new type never
+changes the bytes or digest of a snapshot that does not use it.
+"""
 
 import hashlib
 import json
 from collections.abc import Iterator
-from typing import Literal, Self
+from typing import Any, Final, Literal, Self
 
 from pydantic import Field, model_validator
 
@@ -31,6 +35,9 @@ __all__ = [
 ]
 
 SCHEMA_ID = "kn-ontology.key-registry"
+BASE_VERSION: Final = "1.0.0"
+ARCHIVE_VERSION: Final = "1.1.0"
+ARCHIVE_TYPE: Final = "archive"
 TEST_START = 0x7F0
 LIMIT = 0x800
 TABLES = "f97563afab1a113dcf53aab1c60f471a7c40fd58bcc406d91119f6091307b869"
@@ -74,6 +81,33 @@ def _targets(value: Value) -> Iterator[str]:
         yield from _targets(m.value)
 
 
+def _types(value: Value) -> Iterator[str]:
+    yield value.type
+    if value.item:
+        yield from _types(value.item)
+    for m in value.members:
+        yield from _types(m.value)
+
+
+def _version(kinds: tuple[Kind, ...]) -> Literal["1.0.0", "1.1.0"]:
+    """The lowest schema version that holds every recipe type in use."""
+    used = {name for k in kinds for m in k.members for name in _types(m.value)}
+    return ARCHIVE_VERSION if ARCHIVE_TYPE in used else BASE_VERSION
+
+
+def narrow_schema(schema: dict[str, Any], version: str) -> None:
+    """Restrict the registry's generated JSON Schema to one published schema version."""
+    field = schema["properties"]["schema_version"]
+    del field["enum"]
+    field["const"] = version
+    if version == BASE_VERSION:
+        schema["$defs"]["Value"]["properties"]["type"]["enum"].remove(ARCHIVE_TYPE)
+    else:
+        # The model defaults to the base version, so a later one is always written out.
+        del field["default"]
+        schema["required"] = sorted((*schema["required"], "schema_version"))
+
+
 def _terminates(value: Value, ready: set[str]) -> bool:
     if value.type in Collections:
         return not value.count or (value.item is not None and _terminates(value.item, ready))
@@ -110,7 +144,7 @@ def _check_recursion(kinds: tuple[Kind, ...], labels: set[str]) -> None:
 
 class Registry(ArtifactContract):
     schema_id: Literal["kn-ontology.key-registry"] = "kn-ontology.key-registry"
-    schema_version: Literal["1.0.0"] = "1.0.0"
+    schema_version: Literal["1.0.0", "1.1.0"] = BASE_VERSION
     domain: Literal["kn-key/v1"] = "kn-key/v1"
     unicode_version: Literal["15.0.0"] = "15.0.0"
     tables_sha256: str = TABLES
@@ -132,6 +166,8 @@ class Registry(ArtifactContract):
         if codes != sorted(codes) or any(owners.get(k.code) != k.owner for k in self.kinds):
             raise ValueError("registry.code_range")
         _dependencies(self.kinds)
+        if self.schema_version != _version(self.kinds):
+            raise ValueError("registry schema version does not match its recipe types")
         return self
 
     def canonical(self) -> bytes:
@@ -152,9 +188,11 @@ class Registry(ArtifactContract):
         return hashlib.sha256(self.canonical()).hexdigest()
 
     def extend(self, *kinds: Kind, allocations: tuple[Allocation, ...] = ()) -> Self:
+        merged = tuple(sorted(self.kinds + kinds, key=lambda k: k.code))
         return type(self)(
+            schema_version=_version(merged),
             ranges=tuple(sorted(self.ranges + allocations, key=lambda r: r.first)),
-            kinds=tuple(sorted(self.kinds + kinds, key=lambda k: k.code)),
+            kinds=merged,
         )
 
     def verify(self, producing: "Registry", digest: str) -> None:

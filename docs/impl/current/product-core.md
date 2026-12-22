@@ -79,7 +79,10 @@ check_key("rev", key, fields)
 `issue(label, fields)` returns a key and `identify` its canonical bytes and identity digest as
 well. `check_key` refuses a key that its fields do not reproduce. `key_pattern(*labels)` returns
 the JSON Schema pattern a field uses: one alternative per accepted kind, fixing the label, the
-kind code, the version and the variant. `version_digest`, `text_digest` and `name_digest` return
+kind code, the version and the variant. It covers the core kinds. A producer names its own kinds,
+alone or with core kinds, by passing its merged registry:
+`key_pattern("bdoc", registry=REGISTRY)`. An unregistered label is refused as
+`registry.unknown_kind`. `version_digest`, `text_digest` and `name_digest` return
 a version digest, an integrity digest of text, and the frozen digest of label-derived vault note
 names. None of them is a key. A payload that is no valid record keeps a producer-native
 `payload-` identifier (`contracts.anchors.payload_id`).
@@ -120,8 +123,11 @@ Project the declared members explicitly. Use `canonical(label, fields)` for the 
 ASCII bytes. Use Python `Decimal` for typed prices or supply a canonical decimal string.
 Collections take lists. A union carries `type` and `value`. A partial date carries `precision`
 (`year` or `month`) and `value`. A scoped reference carries `key` and `scope`. A native reference
-uses separate typed source and native members. Use `parse_input` for JSON so repeated names
-cannot disappear. `KeyErrorDetail.category` and `.stage` identify a refusal.
+uses separate typed source and native members. `Value(type="opaque", prefix=...)` declares a UUIDv7
+and `Value(type="archive", prefix=...)` a UUIDv5 that an archive format froze, such as
+`urn:uuid:<uuid>`. Each accepts only its prefix and the lowercase hyphenated form. Use
+`parse_input` for JSON so repeated names cannot disappear. `KeyErrorDetail.category` and `.stage`
+identify a refusal.
 
 Only use `from_digest` with a trusted SHA-256 of the exact canonical bytes. A layout T recipe
 requires a retained UTC day or its identifying instant in `time`. Supplying both checks their
@@ -147,6 +153,10 @@ keep declaration order. Pin `CORE.canonical()` and its full SHA-256 `CORE.digest
 of the 21 kn-ontology allocations is
 `7136d962675b9cbb23b0aa4aed66123f6ff2ecb76889223142445ce4362f10ff`.
 
+- `schema_version` is the lowest version that holds the recipe types in use: `1.1.0` with an
+  `archive` type anywhere in a recipe, otherwise `1.0.0`. `extend` sets it, and a registry that
+  declares another version is refused. Snapshots without the type, `CORE` included, keep their
+  bytes and digest. A `3.0.0` reader refuses a `1.1.0` snapshot.
 - Load pinned bytes with `Registry.read(data, digest)`. Combine producers with
   `CORE.extend(*kinds, allocations=...)`. Pass all prior verified producer snapshots in
   `KeySpace(merged, history=prior)`. Construction checks the core, historical allocations,
@@ -194,7 +204,7 @@ term candidates hold no identifier and stay `1.0.0`. The extensions are:
 | `kn-ontology.knowledge-map` | `2.0.0` | [Knowledge map](knowledge-maps.md#traversal-and-exports) |
 | `kn-ontology.coverage-profile` | `1.0.0` | [Coverage profile](coverage-profiles.md) |
 | `kn-ontology.coverage-report`, `kn-ontology.coverage-review` | `2.0.0` | [Coverage report and review](coverage-profiles.md) |
-| `kn-ontology.key-registry` | `1.0.0` | [Key allocation manifest](#allocation-history-and-verification) |
+| `kn-ontology.key-registry` | `1.0.0`, `1.1.0` | [Key allocation manifest](#allocation-history-and-verification) |
 
 book-ocr pins one exact kn-ontology ref, and KN Event Horizon and loc-lm-bench inherit it. An
 application that imports the extended Python API in the same environment must resolve that same
@@ -203,14 +213,19 @@ separate environments. Each release names its Git ref, distribution version, the
 versions it supports, and any removal or migration. The baseline is not regenerated to accept a
 regression. Only a new major release replaces it.
 
-The current release is `3.0.0`, tagged `v3.0.0`. Its [release notes](../../release-notes.md#300)
-map every identifier family to its kind and list the schema versions, codecs, renamed entity
-notes, registry digest and reviewed vectors. The reviewed
-[release baseline](../../../tests/compatibility/release-v3.0.0.json) captures the `3.0.0`
+The current release is `3.1.0`, tagged `v3.1.0`. Its [release notes](../../release-notes.md#310)
+describe patterns for producer kinds, the archive recipe type and the `1.1.0` key registry schema.
+The [`3.0.0` notes](../../release-notes.md#300) map every identifier family to its kind and list
+the schema versions, codecs, renamed entity notes, registry digest and reviewed vectors.
+
+Every 3.x release is checked against the reviewed
+[release baseline](../../../tests/compatibility/release-v3.0.0.json). It captures the `3.0.0`
 surface, catalogs, schemas and planted outputs from a clean runtime-only install of the `3.0.0`
 wheel. It replaced the `2.0.0` baseline, because kn-ontology keeps no records of earlier releases
-to read. After tagging, `make capture-release REF=v3.0.0` confirms that the tag reproduces its
-bytes. `devtools.compatibility` produces and compares these captures:
+to read. Before tagging a minor or patch release, run `make capture-release-candidate` and
+`make check-compatibility-clean-env`. After tagging, `make capture-release REF=<tag>` reproduces
+the bytes of the candidate capture.
+`devtools.compatibility` produces and compares these captures:
 
 - **surface** lists each product module's own public names. It records their kinds, class
   members, constructor and function parameters, enum and literal values, and constant values.
@@ -218,7 +233,8 @@ bytes. `devtools.compatibility` produces and compares these captures:
 - **catalog** records the `FAMILIES` order, IDs, versions, descriptions, and models, and the
   digest of every default export.
 - **extensions** records each `EXTENSION_FAMILIES` entry by schema ID with its version,
-  description, and model, and the digest of every extension schema.
+  description, and model, and the digest of every extension schema. A later version of a released
+  schema ID is listed beside it as `<schema ID>/<version>`.
 - **outputs** records concept IDs, every ontology evidence span with its page and note locators,
   and digests of each record family, the SKOS Turtle, lexicon flags, every vault file in all four
   profiles, and the corpus graph. These come from both planted sources with a reviewer-accepted

@@ -1,10 +1,12 @@
 import json
+import uuid
 from decimal import Decimal
 from itertools import permutations
 
 import pytest
 
 from kn_ontology.keys import KeyErrorDetail
+from tests.keys import oracle
 from tests.keys.fixtures import SOURCE, XA, K, tick
 from tests.keys.test_vectors import reject_input
 
@@ -62,6 +64,39 @@ def test_types():
         K.from_canonical("xx", b'{"number": 1}')
     with pytest.raises(KeyErrorDetail):
         K.derive("xa", dict(label="test", source_sha256=SOURCE.upper()))
+
+
+def test_archive_identity():
+    capture = uuid.uuid5(uuid.NAMESPACE_URL, "planted capture")
+    raw = json.dumps({"number": 1, "archive": capture.urn})
+    identity = K.derive("xx", K.parse_input(raw))
+    assert identity.canonical == b'{"archive":"%s","number":1}' % capture.urn.encode()
+    assert oracle.derive("xx", raw)[3] == identity.text
+    wrong_variant = capture.urn[:28] + "c" + capture.urn[29:]
+    for other in (
+        str(capture),
+        capture.urn.upper(),
+        "urn:uuid:" + str(capture).upper(),
+        "urn:uuid:" + capture.hex,
+        capture.urn + "\n",
+        " " + capture.urn,
+        wrong_variant,
+        uuid.uuid3(uuid.NAMESPACE_URL, "planted capture").urn,
+        "urn:uuid:01234567-89ab-7def-8123-0123456789ab",
+    ):
+        reject_input("xx", json.dumps({"number": 1, "archive": other}), "type.union", "Input")
+    # A union keeps an archived capture apart from a keyed one and refuses the other's form.
+    assert mixed(capture={"type": "archived", "value": str(capture)})
+    assert mixed(capture={"type": "staged", "value": XA})
+    for bad in (
+        {"type": "archived", "value": XA},
+        {"type": "archived", "value": capture.urn},
+        {"type": "staged", "value": str(capture)},
+    ):
+        with pytest.raises(KeyErrorDetail):
+            mixed(capture=bad)
+    with pytest.raises(KeyErrorDetail, match=r"type\.union"):
+        mixed(opaque="kn:" + str(capture))
 
 
 def test_collections():

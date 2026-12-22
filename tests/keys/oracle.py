@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 import unicodedata
+import uuid
 from datetime import UTC, date, datetime
 
 CODES = {
@@ -144,6 +145,17 @@ def transform(label, row):
         check(type(row["number"]) is int, "type.boolean_integer")
         check(abs(row["number"]) <= MAX, "type.integer_range")
         check("choice" not in row or row["choice"]["type"] in ("raw", "amount"), "type.union")
+        if "archive" in row:
+            check(archived(row["archive"]), "type.union")
+
+
+def archived(text):
+    """Whether the text is exactly how Python renders the URN of an RFC-variant UUIDv5."""
+    try:
+        value = uuid.UUID(text)
+    except ValueError:
+        return False
+    return value.urn == text and value.version == 5
 
 
 FIELDS = {
@@ -176,7 +188,7 @@ FIELDS = {
     "cov": "snapshot expectation basis finding",
 }
 OPTIONAL = {
-    "xx": {"choice", "deep"},
+    "xx": {"archive", "choice", "deep"},
     "q": {"relation"},
     "lex": {"target_page", "context", "confusion", "mapping"},
     "snap": {"base"},

@@ -7,8 +7,9 @@ selects them explicitly, for example ``schema_exports(FAMILIES + EXTENSION_FAMIL
 """
 
 import json
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
+from typing import Any
 
 from pydantic import BaseModel
 
@@ -37,8 +38,8 @@ from kn_ontology.contracts.graph import (
     GRAPH_SCHEMA_VERSION,
     BookKnowledgeGraph,
 )
+from kn_ontology.contracts.key_registry import ARCHIVE_VERSION, Registry, narrow_schema
 from kn_ontology.contracts.key_registry import SCHEMA_ID as KEY_REGISTRY_SCHEMA_ID
-from kn_ontology.contracts.key_registry import Registry
 from kn_ontology.contracts.knowledge_map import (
     KNOWLEDGE_MAP_SCHEMA_ID,
     KNOWLEDGE_MAP_SCHEMA_VERSION,
@@ -85,12 +86,16 @@ SCHEMA_DIALECT = "https://json-schema.org/draft/2020-12/schema"
 
 @dataclass(frozen=True)
 class ContractFamily:
-    """One registered family: its identity, its current model, and what it holds."""
+    """One registered family: its identity, its current model, and what it holds.
+
+    ``narrow`` restricts the generated schema to ``version`` where one model reads several.
+    """
 
     schema_id: str
     description: str
     model: type[BaseModel]
     version: str = CURRENT_VERSION
+    narrow: Callable[[dict[str, Any], str], None] | None = None
 
 
 FAMILIES: tuple[ContractFamily, ...] = (
@@ -183,7 +188,17 @@ EXTENSION_FAMILIES: tuple[ContractFamily, ...] = (
         COVERAGE_SCHEMA_VERSION,
     ),
     ContractFamily(
-        KEY_REGISTRY_SCHEMA_ID, "Key recipes, allocation history and conformance vectors.", Registry
+        KEY_REGISTRY_SCHEMA_ID,
+        "Key recipes, allocation history and conformance vectors.",
+        Registry,
+        narrow=narrow_schema,
+    ),
+    ContractFamily(
+        KEY_REGISTRY_SCHEMA_ID,
+        "Key registry whose recipes also hold archive identities.",
+        Registry,
+        ARCHIVE_VERSION,
+        narrow_schema,
     ),
 )
 
@@ -200,6 +215,8 @@ def schema_relative_path(found: ContractFamily) -> str:
 def json_schema(found: ContractFamily) -> dict[str, object]:
     """The validation JSON Schema of one family, with its dialect and stable id."""
     schema = found.model.model_json_schema(mode="validation")
+    if found.narrow is not None:
+        found.narrow(schema, found.version)
     schema["$schema"] = SCHEMA_DIALECT
     schema["$id"] = schema_urn(found.schema_id, found.version)
     return schema
