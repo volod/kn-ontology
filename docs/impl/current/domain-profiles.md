@@ -51,9 +51,12 @@ carries sorted `qualifiers`, sorted and distinct `evidence` references (at least
 - `recorded_at` is when the producer recorded the statement.
 
 A time is an ISO 8601 date (midnight UTC) or a datetime with an explicit offset. An interval
-bound may be missing (unbounded). `statement_id` is `st-` and the digest of everything else the
-statement says. Other evidence or provenance therefore makes another statement, and a competing
-claim stays traceable. `make_statement(body)` adds the ID.
+bound may be missing (unbounded). `statement_id` is the `st`
+[content key](product-core.md#content-keys) of everything else the statement says: its profile,
+subject, property, typed value, qualifier set, times as dates or instants, evidence reference
+keys, and provenance. A float literal enters as the exact decimal of its shortest round-trip
+text. Other evidence or provenance therefore makes another statement, and a competing claim stays
+traceable. `make_statement(body)` adds the ID.
 
 ## Validating
 
@@ -67,7 +70,7 @@ problem found:
 
 | Code | Refuses |
 | --- | --- |
-| `malformed` | A payload that is not a valid record. Its target is `payload-` and the digest of the payload |
+| `malformed` | A payload that is not a valid record. Its target is the producer-native `payload-` identifier: the version digest of the payload |
 | `profile-mismatch` | A statement that names another profile version or digest |
 | `unknown-object-type`, `unknown-scheme`, `unknown-concept` | An object of an undeclared type, or a mapping outside the pinned schemes |
 | `unknown-property`, `unknown-object` | An undeclared property, or a subject or object value that was not admitted |
@@ -83,22 +86,30 @@ finite, a `date` has no time, and a `datetime` needs an offset.
 
 Every statement and identity proposal starts `proposed`. Only a `ReviewDecision` changes its
 state. A decision records the `target`, the `verdict`, the `reviewer`, the `reason`,
-`decided_at`, and `superseded_by` for a supersession. `make_decision(...)` derives its
-`dec-` ID. The transitions are:
+`decided_at`, `superseded_by` for a supersession, and `previous`: the decision recorded just
+before it, or none for the first. `make_decision(...)` derives its `dec` key, which includes
+`previous`. `profiles.review.DecisionLog` records verdicts in order and links each to the head.
+The transitions are:
 
 - `proposed` to `accepted` or `rejected`;
 - an accepted statement to `superseded`, naming another accepted statement of the same property
   and the same subject or accepted identity.
 
 Rejected and superseded rows are final and keep their statement, evidence, and decision IDs. An
-identity cannot be superseded. `profiles.review.apply_decisions` applies decisions in
-`decided_at` order, then by ID, so the same log gives the same states in any input order. A
-decision that does not apply is refused with a reason.
+identity cannot be superseded. `profiles.review.apply_decisions` orders a complete log causally
+with `decision_order`, then replays it with `replay`. Neither `decided_at` nor a key value orders
+it, so two decisions with one timestamp apply in recorded order and the same log gives the same
+states in any input order. A log that forks, names an unrecorded predecessor, or has several roots
+raises `ReviewOrderError`, an explicit conflict. A decision that does not apply is refused with a
+reason. `build_statement_set` orders the complete log before it sets aside decisions about inputs
+that were not admitted.
 
 Decisions persist through the producer's `ReviewStore` port, as taxonomy verdicts do.
-`save_statement_decision(store, decision)` records a decision only if the whole log still
-replays with it. It refuses a duplicate and an impossible transition. The caller holds the store
-lock. `read_statement_decisions(store)` reads the log back from `statement-decisions.json`.
+`save_statement_decision(store, decision)` records a decision only if it follows the recorded
+head and the whole log still replays with it. It refuses a duplicate, a decision written against
+an older head, and an impossible transition, so a stale writer retries from the new head instead
+of forking the log. The caller holds the store lock. `read_statement_decisions(store)` reads
+the log back from `statement-decisions.json`.
 `testing.review.FolderReviewStore` is a folder-backed example.
 
 ## Identity
@@ -147,7 +158,7 @@ its conflicts, and its evidence remains.
 schemes=...)` validates, reviews, groups, and compares one profile's inputs. It returns a
 `StatementReport` with the shareable record and the sorted diagnostics.
 `contracts.statement_set.StatementSet` is the `kn-ontology.statements` record family, version
-`1.0.0`, with its [committed schema](../../../schemas/kn-ontology.statements/1.0.0.schema.json).
+`2.0.0`, with its [committed schema](../../../schemas/kn-ontology.statements/2.0.0.schema.json).
 It holds:
 
 - the `ProfileRef`;

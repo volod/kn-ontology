@@ -2783,6 +2783,19 @@
         "kind": "constant",
         "value": "^(?:q-004[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$"
       },
+      "PROPOSAL_MEMBERS": {
+        "kind": "constant",
+        "value": {
+          "block": "block",
+          "kind": "kind",
+          "label": "label",
+          "method": "method",
+          "object_label": "object",
+          "reason": "reason",
+          "relation": "relation",
+          "subject_label": "subject"
+        }
+      },
       "ProposalKind": {
         "kind": "alias",
         "literal": [
@@ -2854,7 +2867,7 @@
         "kind": "function",
         "parameters": [
           "POSITIONAL_OR_KEYWORD:source_sha256",
-          "POSITIONAL_OR_KEYWORD:proposal"
+          "POSITIONAL_OR_KEYWORD:claim"
         ]
       },
       "relationship_identity": {
@@ -4533,6 +4546,14 @@
           "POSITIONAL_OR_KEYWORD:day=",
           "POSITIONAL_OR_KEYWORD:attributes=",
           "POSITIONAL_OR_KEYWORD:writer="
+        ]
+      },
+      "admit": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:index",
+          "POSITIONAL_OR_KEYWORD:key",
+          "POSITIONAL_OR_KEYWORD:row"
         ]
       },
       "check_key": {
@@ -7554,6 +7575,12 @@
         "kind": "function",
         "parameters": [
           "POSITIONAL_OR_KEYWORD:text"
+        ]
+      },
+      "case_collisions": {
+        "kind": "function",
+        "parameters": [
+          "POSITIONAL_OR_KEYWORD:paths"
         ]
       },
       "cited": {

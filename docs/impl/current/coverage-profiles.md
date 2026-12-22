@@ -59,13 +59,15 @@ decision with reviewer, time, and reason. Keep the resulting record alongside th
 to preserve the exact finding and its evaluation basis.
 
 `compare_coverage(before, after)` requires the same collection, scope ID and tags, and pinned
-coverage profile. It returns status transitions with both finding IDs. The reports retain the
+coverage profile. It returns status transitions with both finding IDs. A finding ID is the `cov`
+[content key](product-core.md#content-keys) of the snapshot, the expectation ID, and the version
+digests of the evaluated basis and the finding. The reports retain the
 evidence for each snapshot, including evidence changes within an unchanged status.
 
 The opt-in schema families are
 [coverage profile](../../../schemas/kn-ontology.coverage-profile/1.0.0.schema.json),
-[coverage report](../../../schemas/kn-ontology.coverage-report/1.0.0.schema.json), and
-[coverage review](../../../schemas/kn-ontology.coverage-review/1.0.0.schema.json).
+[coverage report](../../../schemas/kn-ontology.coverage-report/2.0.0.schema.json), and
+[coverage review](../../../schemas/kn-ontology.coverage-review/2.0.0.schema.json).
 
 ## Planted run
 

@@ -8,6 +8,7 @@ part of the accepted concepts or relationships. Labels and definitions are the p
 library writes no definition of its own.
 """
 
+from collections.abc import Mapping
 from typing import Annotated, Literal, Self
 
 from pydantic import Field, model_validator
@@ -192,7 +193,7 @@ def _check_keys(record: BookOntology) -> None:
         found = relationship_identity(source, row.kind, row.subject, row.object)
         _same_key(found, row.relationship_id)
     for proposal in record.proposals:
-        _same_key(proposal_identity(source, proposal), proposal.proposal_id)
+        _same_key(proposal_identity(source, proposal.model_dump()), proposal.proposal_id)
 
 
 def _same_key(found: Identity, key: str) -> None:
@@ -213,19 +214,20 @@ def relationship_identity(source_sha256: str, kind: str, subject: str, obj: str)
     return identify("r", fields)
 
 
-def proposal_identity(source_sha256: str, proposal: OntologyProposal) -> Identity:
-    """Recipe `q`: the claim and its printed block, never a document offset."""
-    return identify(
-        "q",
-        {
-            "source_sha256": source_sha256,
-            "kind": proposal.kind,
-            "reason": proposal.reason,
-            "method": proposal.method,
-            "label": proposal.label,
-            "relation": proposal.relation,
-            "subject": proposal.subject_label,
-            "object": proposal.object_label,
-            "block": proposal.block,
-        },
-    )
+# Each proposal record field that identifies the claim, and its member in recipe `q`.
+PROPOSAL_MEMBERS = {
+    "kind": "kind",
+    "reason": "reason",
+    "method": "method",
+    "label": "label",
+    "relation": "relation",
+    "subject_label": "subject",
+    "object_label": "object",
+    "block": "block",
+}
+
+
+def proposal_identity(source_sha256: str, claim: Mapping[str, object]) -> Identity:
+    """Recipe `q` of a proposal's fields: the claim and its printed block, never an offset."""
+    fields = {member: claim.get(name) for name, member in PROPOSAL_MEMBERS.items()}
+    return identify("q", {"source_sha256": source_sha256, **fields})

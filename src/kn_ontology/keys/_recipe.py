@@ -1,6 +1,7 @@
 """Small constructors for registering kn-ontology recipes and their conformance vectors."""
 
 import json
+from typing import Literal
 
 from kn_ontology.contracts.key_registry import Kind, Member, Negative, Positive, Value
 
@@ -40,7 +41,9 @@ def union(*members: Member) -> Value:
     return Value(type="union", members=members)
 
 
-def collection(kind: str, item: Value, count: int | None = None) -> Value:
+def collection(
+    kind: Literal["array", "set", "multiset"], item: Value, count: int | None = None
+) -> Value:
     return Value(type=kind, item=item, count=count)
 
 

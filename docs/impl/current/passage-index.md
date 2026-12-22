@@ -33,12 +33,13 @@ partition. It stores the original characters, including any Markdown admitted in
 Document boundaries, sections, and spans come from the producer. Duplicate source IDs, passage
 keys within a document, and passage ordinals within a source are refused.
 
-A `passage_id` is derived from the source ID, document ID, and passage key.
-A `passage_revision_id` also depends on the exact text. Moving a retained passage within its
-artifact or updating its aliases keeps both IDs. Editing the passage text changes its passage
-revision ID. Every `reference` uses the current source revision, recorded artifact digest, and
-exact selector. Open it with `EvidenceResolver.resolve(hit.passage.reference)` and the reader's
-audience policy.
+A `passage_id` is the `pass` [content key](product-core.md#content-keys) of the source ID, document
+ID, and passage key. A `passage_revision_id` is the `prev` key of that passage key and the SHA-256
+of the exact text. A catalog refuses one passage key in two places. Moving a retained passage within
+its artifact or updating its aliases keeps both IDs. Editing the passage text changes its passage
+revision ID. Every `reference` uses the current source revision, recorded artifact digest, and exact
+selector. Open it with `EvidenceResolver.resolve(hit.passage.reference)` and the reader's audience
+policy.
 
 ### Reuse and export
 
@@ -52,8 +53,8 @@ A reused partition skips artifact reads. Omit `reuse` when rechecking the backin
 
 `PassageCatalog.passages()` lists every passage in partition order.
 `build.catalog_bytes(catalog)` writes canonical ASCII JSON. `PassageCatalog` is the opt-in
-`kn-ontology.passage-catalog` family, version `1.0.0`, with a
-[committed schema](../../../schemas/kn-ontology.passage-catalog/1.0.0.schema.json).
+`kn-ontology.passage-catalog` family, version `2.0.0`, with a
+[committed schema](../../../schemas/kn-ontology.passage-catalog/2.0.0.schema.json).
 
 ## Searching
 

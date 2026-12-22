@@ -195,7 +195,7 @@ class Book:
             "subject_label": subject,
             "object_label": obj,
         }
-        found = proposal_identity(self.source, OntologyProposal.model_construct(**claim))
+        found = proposal_identity(self.source, claim)
         pid = found.text
         if not self.ledger.admit(found):
             known = self.proposals[pid]

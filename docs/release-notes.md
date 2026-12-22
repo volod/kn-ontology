@@ -13,7 +13,7 @@ unchanged: pydantic, PyYAML, and rdflib.
 - `kn_ontology.contracts.KN_ONTOLOGY_VERSION` is removed. Read the installed version from
   `kn_ontology.project_info().version`.
 - The `v1.0.0` compatibility baseline is retired, so later releases no longer promise `0.1.0`
-  behavior. The new [release baseline](../tests/compatibility/release-v2.0.0.json) pins the 2.0.0
+  behavior. The new release baseline, `tests/compatibility/release-v2.0.0.json`, pinned the 2.0.0
   public surface, the default and extension catalogs, every schema, and the planted outputs.
   Releases within 2.x keep them.
 

@@ -11,7 +11,7 @@ inside a recorded revision.
 ## Manifest
 
 `contracts.snapshot.SourceSnapshot` is the `kn-ontology.source-snapshot` record family, version
-`1.0.0`, with its [committed schema](../../../schemas/kn-ontology.source-snapshot/1.0.0.schema.json).
+`2.0.0`, with its [committed schema](../../../schemas/kn-ontology.source-snapshot/2.0.0.schema.json).
 It is the first entry in `EXTENSION_FAMILIES`. The default `schema_exports()` selection and the
 five released families are unchanged. A consumer opts in with
 `schema_exports(FAMILIES + EXTENSION_FAMILIES)`.
@@ -19,12 +19,13 @@ five released families are unchanged. A consumer opts in with
 - A **logical ID** names a collection or a source as a producer namespace, a colon, and a
   lowercase key, for example `book-ocr:pulse`.
 - A **source revision** lists its artifacts by relative path, sorted, with each SHA-256 digest
-  and size. `content_sha256` is the digest of that list, and `revision_id` (`rev-` and 64 hex
-  characters) is the digest of the source ID and the content. An edit to any artifact creates one
-  new revision. Two sources with equal content have equal content digests but distinct revisions.
+  and size. `content_sha256` is the version digest of that list. `revision_id` is the `rev`
+  [content key](product-core.md#content-keys) of the source ID and that digest. An edit to any
+  artifact creates one new revision. Two sources with equal content have equal content digests
+  but distinct revisions.
 - The **citation** is recorded beside the revision and follows the
-  [source citation](product-core.md#source-citations) rule. It enters no digest, so a changed
-  citation alone keeps the revision.
+  [source citation](product-core.md#source-citations) rule. It enters no digest or key, so a
+  changed citation alone keeps the revision.
 - `sources` is the snapshot's view. `refreshed` is false for a source that a partial build
   carried forward without new input.
 - `retired` keeps the last revision of each source that left the view, with the reason
@@ -32,9 +33,11 @@ five released families are unchanged. A consumer opts in with
 - `provenance` lists entries of kind `extractor`, `profile`, `review`, `scheme`, or `other`,
   each pinned by a version, a digest, or both.
 - `base` names the previous snapshot. `changes` lists how each source differs from it.
-- `snapshot_id` (`snap-` and 64 hex characters) is the digest of every other field.
+- `snapshot_id` is the `snap` key of the collection, the base snapshot as its declared
+  predecessor, and the version digest of every other field.
 
-Each digest is SHA-256 over compact, key-sorted ASCII JSON (`contracts.snapshot.canonical_digest`).
+Each version digest is SHA-256 over compact, key-sorted ASCII JSON (`keys.version_digest`). A
+manifest is stored as `manifests/<snapshot key>.json`.
 The manifest's bytes use the catalog's canonical form (`snapshot.build.snapshot_bytes`). Reading a
 manifest recomputes every artifact list, revision, and snapshot ID. It also checks that the
 changes describe the view. A manifest edited after publication is refused.

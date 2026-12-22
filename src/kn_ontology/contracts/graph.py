@@ -176,6 +176,6 @@ def node_key(source_sha256: str, node: GraphNode) -> str | None:
     if isinstance(node, ConceptNode) and isinstance(node.concept, ReferenceConcept):
         concept = node.concept
         return reference_identity(concept.scheme.scheme_id, concept.reference_id).text
-    if isinstance(node, ConceptNode):
+    if isinstance(node, ConceptNode) and isinstance(node.concept, Concept):
         return node.concept.concept_id
     return None

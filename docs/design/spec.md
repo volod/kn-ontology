@@ -256,19 +256,20 @@ character. In summary:
   JSON Schema, and Elasticsearch. They also fix the portable byte order, the partitioning rules,
   and the atomic lake publication protocol.
 
-Every record family moves to the scheme in `3.0.0`. The release ships a deterministic migration
-tool and crosswalk format, with a historical compatibility matrix. Each crosswalk entry has a
-status, and a verified key where it resolves. The release commits crosswalks for its public
-fixtures, and owners generate crosswalks for private records locally. A saved review keeps its
-verdict only through a verified migration binding.
+Every record family moves to the scheme in `3.0.0`. kn-ontology keeps no records of earlier
+releases and no consumer depends on reading them, so the release regenerates every family and
+ships no migration tool, crosswalk, or historical reader. The owner made this decision during
+`key-scheme-families` ([record 0022](../impl/records/0022-key-scheme-key-scheme-families.md)). A
+producer that keeps historical records migrates them in its own repository under the
+[migration rules](identifiers.md#migration). A saved review applies only to a target whose
+identifying content is unchanged.
 
 A source citation stays out of logical identity recipes. It may affect a manifest, snapshot, or
 rendered artifact whose declared identifying content includes it. Stable physical evidence
 coordinates and label-derived note names are kept where their inputs are unchanged. Keys of
-references, anchors, and dependent records are re-derived when their identifying inputs change, and
-historical anchors stay resolvable through their pinned codec or a verified binding. Entity note
-names that a profile derives from the entity key change, and the release notes list every changed
-name.
+references, anchors, and dependent records are re-derived when their identifying inputs change.
+Entity note names that a profile derives from the entity key change, and the release notes list
+every changed name.
 
 Boundary. The scheme defines values and encodings, not an application's tables, indexes,
 partitions, or retention. It is no signature or authentication scheme. Integrity digests, logical
@@ -284,12 +285,11 @@ Evaluation. The specification's release gates G1 to G4 pass for every kn-ontolog
 - non-identifying edits and unrelated registry additions keep keys.
 
 A coverage matrix maps every [corner case](identifiers.md#corner-cases) to its owning repository and
-test, and every row owned here passes. Every record family of the planted sources uses the scheme and
-repeats byte for byte. The migration tool gives every planted historical identifier a status, with
-no ambiguous entry resolved by choice. Saved reviews keep their verdicts only through verified
-bindings. A valid negative result is a record family whose identifying content cannot be declared
-without producer state. That family keeps a producer-native identifier, and the release notes name
-it.
+test, and every row owned here passes. Every record family of the planted sources uses the
+scheme and repeats byte for byte. A saved review applies only to the exact target content it
+decided, and no review outcome depends on a key value. A valid negative result is a record family
+whose identifying content cannot be declared without producer state. That family keeps a
+producer-native identifier, and the release notes name it.
 
 ## Snapshot provenance and evidence anchors
 

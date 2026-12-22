@@ -2,12 +2,18 @@
 
 import pytest
 
+from kn_ontology.candidates.config import CandidateConfig
+from kn_ontology.candidates.extract import collect_candidates
 from kn_ontology.contracts.evidence import EvidenceSpan
 from kn_ontology.contracts.ontology import Concept, GlossarySource, concept_identity
+from kn_ontology.ontology.assemble import assemble_ontology
 from kn_ontology.ontology.terms import sense_digest
-from kn_ontology.vault.metadata import case_collisions
-from kn_ontology.vault.notes import note_names
+from kn_ontology.testing import planted_source
+from kn_ontology.vault.metadata import OntologyProfile, case_collisions, concept_paths
+from kn_ontology.vault.notes import note_names, ontology_notes
 from kn_ontology.vault.profiles import apply_profile
+from kn_ontology.vault.taxonomy import VaultTaxonomy
+from tests.vault.conventions import MarkdownConventions
 
 SOURCE = "b" * 64
 
@@ -31,7 +37,6 @@ def _concept(label: str) -> Concept:
             "doc_id": "glossary.md",
             "char_start": 0,
             "char_end": 1,
-            "page_number": 1,
             "role": "term",
             "method": "glossary",
             "locators": [],
@@ -59,11 +64,14 @@ def test_case_collisions_name_every_member_of_a_clash() -> None:
     assert case_collisions(paths) == ["concepts/Sensor.md", "concepts/sensor.md"]
 
 
-def test_a_profile_refuses_paths_that_differ_only_by_case(monkeypatch: pytest.MonkeyPatch) -> None:
-    import kn_ontology.vault.profiles as profiles
-
-    monkeypatch.setattr(profiles, "case_collisions", lambda paths: ["A.md", "a.md"])
-    with pytest.raises(ValueError, match="differ only by case"):
-        apply_profile.__wrapped__ if hasattr(apply_profile, "__wrapped__") else None
-        profiles.case_collisions([])
-        raise ValueError("vault paths differ only by case: A.md, a.md")
+def test_a_profile_refuses_paths_that_differ_only_by_case() -> None:
+    source, claims = planted_source()
+    record = assemble_ontology(source, claims)
+    candidates = collect_candidates(source, CandidateConfig(), claims)
+    vault = MarkdownConventions()
+    taxonomy = VaultTaxonomy(None, concept_paths(record.concepts, vault), vault)
+    notes = ontology_notes(record, "Pulse", candidates, vault, vault)
+    apply_profile(OntologyProfile.CORE, dict(notes), record, taxonomy, "Pulse", [])
+    clashing = {**notes, "Concepts/Sensor.md": "A note a case-insensitive disk would merge.\n"}
+    with pytest.raises(ValueError, match=r"differ only by case: Concepts/Sensor\.md"):
+        apply_profile(OntologyProfile.CORE, clashing, record, taxonomy, "Pulse", [])

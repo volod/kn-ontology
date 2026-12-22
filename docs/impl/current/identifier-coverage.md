@@ -1,7 +1,9 @@
 # Identifier coverage v1
 
 The [identifier specification](../../design/identifiers.md#release-gates) owns the fixtures and
-expected outcomes. Run `.venv/bin/python -m pytest tests/keys tests/devtools/test_identifier_inventory.py`.
+expected outcomes. For the core rows run
+`.venv/bin/python -m pytest tests/keys tests/devtools/test_identifier_inventory.py`. The family
+rows name their test modules.
 The matrix test compares every row with the specification and resolves the core test names.
 Core test names below are relative to `tests/keys/test_*.py`. Each function constructs the
 indicated input or reads it from the registry, [fixtures](../../../tests/keys/fixtures.py) or
@@ -10,7 +12,8 @@ the specification. The second implementation is [oracle.py](../../../tests/keys/
 | Owner | Repository and task | Verification boundary |
 | --- | --- | --- |
 | Core | kn-ontology `key-scheme-core` | Executable here. Checks values, typed references, immutable allocations and atomic in-memory deduplication. |
-| Family | kn-ontology `key-scheme-families` | Pending migration, scoped crosswalk, historical reviews and vault publication. |
+| Family | kn-ontology `key-scheme-families` | Executable here. Checks every record family, its dictionary and publication boundaries, review order and vault names. |
+| None | kn-ontology `key-scheme-families` | Not adopted. kn-ontology keeps no records of earlier releases, so `3.0.0` regenerates every family and ships no crosswalk, historical reader or migration tool ([record 0022](../records/0022-key-scheme-key-scheme-families.md)). |
 | Book | book-ocr `adopt-kn-ontology-keys` | Pending package, member and file codecs. |
 | Contract | KN Event Horizon `compact-key-contract` | Pending generated checks. |
 | KN | KN Event Horizon `compact-key-adoption` | Pending database, journal, object, history, retention and publication checks. |
@@ -22,7 +25,8 @@ rows carry no execution claim. kn-ontology adopts no database or lake engine. Po
 Iceberg, Parquet, Trino, Spark and DuckDB checks require the adopting application's own gate.
 The signed comparison uses the Java algorithm in Python. No JVM run is implied. Day tests
 check the value and bounds. Physical routing and correction records belong to KN. SQL must
-repeat the flipped-bit cases. Family writers must repeat the conflict and evolution cases.
+repeat the flipped-bit cases. The family writers repeat the conflict and evolution cases in
+`tests/keys/test_families.py`, `tests/ontology/test_keys.py` and `tests/profiles/test_review.py`.
 
 | Gate | Owner | Fixture and test | Pass condition |
 | --- | --- | --- | --- |
@@ -30,8 +34,8 @@ repeat the flipped-bit cases. Family writers must repeat the conflict and evolut
 | G2 | Core | `test_registered_vectors`, `test_spec_v1_to_v7`, `test_negative_input`, `test_rejection_stages`, `test_bad_codec` | Equal bytes and keys or equal category and stage |
 | G3 | Core | `test_conflict`, `test_attributes` with forced equal keys | No partial update |
 | G4 | Core | `test_evolution`, `test_extensions`, `test_retirement`, `test_new_recipe` | Stable keys and no reuse |
-| G5 | Family, Book | Replay 1.x and 2.x fixtures and check scoped crosswalks | Every historical identifier classified |
-| G6 | Family, Ties | Replay tied and stale reviews and tolerance groups | Preserve verified decisions or report a conflict |
+| G5 | None, Book | Replay 1.x and 2.x fixtures and check scoped crosswalks | Every historical identifier classified; not adopted here |
+| G6 | Family, Ties | `tests/profiles/test_review.py`, `tests/taxonomy/test_decisions.py` with tied, forked and changed reviews | Causal order or an explicit conflict; outcomes equal the key-independent baseline |
 | G7 | Contract, KN | Race identical and conflicting inserts and check nullable references | One authoritative row and no dangling key |
 | G8 | KN | Round-trip binary fixtures with statistics on and off in each adopted engine | Identical order, bytes and results |
 | G9 | KN | Restore suppressed captures and repeat publication | No restricted material escapes |
@@ -117,13 +121,13 @@ repeat the flipped-bit cases. Family writers must repeat the conflict and evolut
 | 74 | KN | Race two staged publications against the pinned base | Concurrent withdrawal during reference validation | Publication retries or fails |
 | 75 | Core | `test_digest_provenance` | Legacy digest of exactly the new bytes (layout P) | Conversion equals fresh derivation |
 | 76 | Core | `test_digest_provenance` | Legacy digest of other bytes, such as JSON with spaces | Conversion refused; re-derived |
-| 77 | Family | Resolve scoped historical fixtures through the crosswalk | Legacy `c-` with 16 hex digits | Content or a scoped crosswalk entry required |
-| 78 | Family | Resolve scoped historical fixtures through the crosswalk | One legacy value in two scopes | Two scoped entries |
-| 79 | Family | Replay the dependency chain with and without its root | Key that embeds a changed key | Whole dependency chain re-derived |
-| 80 | Family | Replay the dependency chain with and without its root | Missing or purged dependency | Status `unrecoverable`; no new key fabricated |
+| 77 | None | Not adopted: no historical identifiers | Legacy `c-` with 16 hex digits | Content or a scoped crosswalk entry required |
+| 78 | None | Not adopted: no historical identifiers | One legacy value in two scopes | Two scoped entries |
+| 79 | Family | `tests/taxonomy/test_decisions.py`: a changed concept key re-keys its mapping | Key that embeds a changed key | Whole dependency chain re-derived |
+| 80 | None | Not adopted: no historical dependencies | Missing or purged dependency | Status `unrecoverable`; no new key fabricated |
 | 81 | KN | Import a foreign claim with no binding | Foreign legacy identifier without a crosswalk | Kept as typed legacy provenance |
-| 82 | Family | Reopen the historical review after re-keying | Review target content changed | Review stale; no inherited approval |
-| 83 | Family | Reopen the historical review after re-keying | Historical outcome that depended on key order | Preserved by recorded order or binding, or an unresolved conflict |
+| 82 | Family | `tests/taxonomy/test_decisions.py`: the saved verdict misses the changed mapping | Review target content changed | Review stale; no inherited approval |
+| 83 | Family | `tests/profiles/test_review.py`: tied events follow predecessors; forks conflict | Historical outcome that depended on key order | Preserved by recorded order or binding, or an unresolved conflict |
 | 84 | Ties | Repeat tolerance grouping with permuted keys | Values `0, 1, 2` with tolerance 1 | Grouping invariant under key substitution |
 | 85 | KN | Verify journal and rebuild twice with shuffled rows | Journal bytes | Unchanged, verified before and after |
 | 86 | KN | Verify journal and rebuild twice with shuffled rows | Restore in another row order | Same records and history |

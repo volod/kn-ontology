@@ -1,5 +1,6 @@
 """Reviewable mappings from source-grounded book concepts to pinned reference schemes."""
 
+from collections.abc import Mapping
 from typing import Literal, Self
 
 from pydantic import Field, model_validator
@@ -84,21 +85,25 @@ class BookTaxonomyMappings(ArtifactContract):
             raise ValueError("taxonomy mapping names an absent reference scheme")
         editions = {item.scheme_id: item for item in self.schemes}
         for item in self.mappings:
-            if mapping_identity(editions[item.scheme_id], item).text != item.mapping_id:
+            if (
+                mapping_identity(editions[item.scheme_id], item.model_dump()).text
+                != item.mapping_id
+            ):
                 raise ValueError(f"mapping key {item.mapping_id} does not match its fields")
         return self
 
 
-def mapping_identity(scheme: ReferenceScheme, row: MappingFields) -> Identity:
-    """Recipe `m`: the concept, the pinned scheme edition, the target, and the support digest."""
+def mapping_identity(scheme: ReferenceScheme, row: Mapping[str, object]) -> Identity:
+    """Recipe `m` of a mapping's fields: the concept, the pinned scheme edition, the target,
+    and the support digest."""
     return identify(
         "m",
         {
-            "concept": row.concept_id,
+            "concept": row["concept_id"],
             "scheme": scheme.model_dump(mode="json"),
-            "reference_id": row.reference_id,
-            "kind": row.kind,
-            "method": row.method,
-            "support": row.support_sha256,
+            "reference_id": row["reference_id"],
+            "kind": row["kind"],
+            "method": row["method"],
+            "support": row["support_sha256"],
         },
     )

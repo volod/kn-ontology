@@ -90,7 +90,7 @@ A new record family goes in `EXTENSION_FAMILIES`. Changing `FAMILIES` waits for 
 
 `make check-compatibility` runs `devtools.compatibility.check`. It captures the installed library
 with the probe and compares the capture to the committed
-[release baseline](../../tests/compatibility/release-v2.0.0.json). It also checks the committed
+[release baseline](../../tests/compatibility/release-v3.0.0.json). It also checks the committed
 schema files against the baseline digests. `--report DIR` keeps `capture.json` and
 `findings.json`. The [library interface](../impl/current/product-core.md#release-compatibility)
 describes what the capture holds and which changes count as compatible.

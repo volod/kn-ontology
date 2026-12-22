@@ -248,5 +248,5 @@ def _record(
         ),
     }
     record = {**fields, "support_sha256": version_digest(support), "evidence": evidence}
-    key = mapping_identity(scheme.metadata, TaxonomyMapping.model_construct(**record)).text
+    key = mapping_identity(scheme.metadata, record).text
     return TaxonomyMapping.model_validate({**record, "mapping_id": key})

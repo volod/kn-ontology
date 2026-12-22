@@ -45,7 +45,8 @@ class ReviewedExpansion:
             row.reference_id: passages[row.passage_id] for row in self._topic.evidence
         }
         self._roots: dict[str, list[str]] = defaultdict(list)
-        for node in self._topic.nodes:
+        # Roots and their evidence follow declared fields, so a slot limit never keeps a key.
+        for node in sorted(self._topic.nodes, key=lambda row: (row.kind, row.label, row.record_id)):
             if node.kind == "concept":
                 for ref in node.evidence:
                     self._roots[ref].append(node.node_id)
@@ -65,6 +66,11 @@ class ReviewedExpansion:
             if self._refs[hit.passage.passage_id] not in inserted
         )
         return (*prefix, *added, *backfill)[:PASSAGE_LIMIT]
+
+    def _position(self, ref: str) -> tuple[str, int]:
+        """A cited passage's place in the catalog: its source and its ordinal there."""
+        passage = self._evidence[ref]
+        return passage.reference.source_id, passage.ordinal
 
     def _seeds(self, hits: tuple[ReviewedPassageHit, ...]) -> Iterator[tuple[str, str]]:
         used: set[str] = set()
@@ -87,7 +93,7 @@ class ReviewedExpansion:
                 ((edge.edge_id, edge.evidence) for edge in visited.edges),
             )
             for link_id, refs in links:
-                for ref in refs:
+                for ref in sorted(refs, key=self._position):
                     if ref not in seen:
                         seen.add(ref)
                         yield ReviewedPassageHit(
