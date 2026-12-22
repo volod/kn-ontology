@@ -475,7 +475,7 @@ to its current implementation. Registry order determines scheduling priority.
 | 18 | `ramble-knowledge-spaces` | shipped | Review and filter evidence-backed ideas across two synthetic sessions | [Ramble Session pilot](../impl/current/ramble-session.md) |
 | 19 | `nadra-corpus-organization` | shipped | Index a mixed corpus, traverse maps, and measure gap triage | [Nadra books and texts pilot](../impl/current/nadra.md) |
 | 20 | `structured-and-media-pilots` | shipped | Replay timestamped and structured artifacts from two producer domains | [ss-video observation pilot](../impl/current/ss-video.md), [fl-op plan revision pilot](../impl/current/fl-op.md), [arxiv-int interchange trial](../impl/current/arxiv-int.md) |
-| 21 | `key-scheme` | planned | Release gates G1 to G4: identifier inventory, independent reproduction of every vector, planted conflicts refused at every boundary, and keys kept under non-identifying change; every record family on the scheme with a migration status for each `2.0.0` identifier | - |
+| 21 | `key-scheme` | shipped | Release gates G1 to G4: identifier inventory, independent reproduction of every vector, planted conflicts refused at every boundary, and keys kept under non-identifying change; every record family on the scheme and regenerated without migration | [Content keys](../impl/current/product-core.md#content-keys) and [identifier coverage](../impl/current/identifier-coverage.md) |
 
 ## Documentation and planning integrity
 

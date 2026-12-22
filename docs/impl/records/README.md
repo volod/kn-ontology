@@ -37,5 +37,6 @@ decision. A record can name a plan task by ID because plan headings disappear on
 | 0020 | `adhoc` key scheme specification | [0020-adhoc-key-scheme-specification](0020-adhoc-key-scheme-specification.md) |
 | 0021 | `key-scheme-core` | [0021-key-scheme-key-scheme-core](0021-key-scheme-key-scheme-core.md) |
 | 0022 | `key-scheme-families` | [0022-key-scheme-key-scheme-families](0022-key-scheme-key-scheme-families.md) |
+| 0023 | `key-scheme-release` | [0023-key-scheme-key-scheme-release](0023-key-scheme-key-scheme-release.md) |
 
-Next unused sequence is `0023`.
+Next unused sequence is `0024`.

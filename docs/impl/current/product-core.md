@@ -203,10 +203,14 @@ separate environments. Each release names its Git ref, distribution version, the
 versions it supports, and any removal or migration. The baseline is not regenerated to accept a
 regression. Only a new major release replaces it.
 
-The reviewed [release baseline](../../../tests/compatibility/release-v3.0.0.json) captures the
-`3.0.0` surface, catalogs, schemas and planted outputs from a clean runtime-only wheel install of
-the working tree. It replaced the `2.0.0` baseline, because kn-ontology keeps no records of
-earlier releases to read. `devtools.compatibility` produces and compares these captures:
+The current release is `3.0.0`, tagged `v3.0.0`. Its [release notes](../../release-notes.md#300)
+map every identifier family to its kind and list the schema versions, codecs, renamed entity
+notes, registry digest and reviewed vectors. The reviewed
+[release baseline](../../../tests/compatibility/release-v3.0.0.json) captures the `3.0.0`
+surface, catalogs, schemas and planted outputs from a clean runtime-only install of the `3.0.0`
+wheel. It replaced the `2.0.0` baseline, because kn-ontology keeps no records of earlier releases
+to read. After tagging, `make capture-release REF=v3.0.0` confirms that the tag reproduces its
+bytes. `devtools.compatibility` produces and compares these captures:
 
 - **surface** lists each product module's own public names. It records their kinds, class
   members, constructor and function parameters, enum and literal values, and constant values.
