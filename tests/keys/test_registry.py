@@ -1,6 +1,8 @@
+import re
+
 import pytest
 
-from kn_ontology.keys import CORE, KeySpace
+from kn_ontology.keys import CORE, KeyErrorDetail, KeySpace, key_pattern
 from tests.keys.fixtures import TESTS
 
 
@@ -25,15 +27,62 @@ def test_manifest():
     from kn_ontology.contracts.catalog import EXTENSION_FAMILIES, json_schema
     from kn_ontology.contracts.key_registry import Registry
 
-    schema = json_schema(
-        next(f for f in EXTENSION_FAMILIES if f.schema_id == "kn-ontology.key-registry")
+    base, archive = (
+        validator_for(schema)(schema)
+        for schema in (
+            json_schema(f) for f in EXTENSION_FAMILIES if f.schema_id == "kn-ontology.key-registry"
+        )
     )
-    validator_for(schema)(schema).validate(CORE.model_dump(mode="json"))
+    released, extended = (r.model_dump(mode="json") for r in (CORE, CORE.extend(*TESTS)))
+    assert (released["schema_version"], extended["schema_version"]) == ("1.0.0", "1.1.0")
+    assert base.is_valid(released) and archive.is_valid(extended)
+    assert not base.is_valid(extended) and not archive.is_valid(released)
+    relabelled = {**extended, "schema_version": "1.0.0"}
+    assert not base.is_valid(relabelled) and not archive.is_valid(relabelled)
     assert Registry.model_validate_json(CORE.canonical()) == CORE
     assert CORE.digest == "7136d962675b9cbb23b0aa4aed66123f6ff2ecb76889223142445ce4362f10ff"
     assert CORE.extend(*TESTS).digest == CORE.extend(*reversed(TESTS)).digest != CORE.digest
     with pytest.raises(ValueError, match="unverified"):
         CORE.verify(CORE, "0" * 64)
+
+
+def test_registry_version_follows_its_types():
+    from kn_ontology.contracts.key_registry import Registry, Value
+    from tests.keys.fixtures import member
+
+    plain = CORE.extend(TESTS[0])
+    assert plain.schema_version == "1.0.0"
+    archive = Value(type="archive", prefix="urn:uuid:")
+    for rule in (
+        archive,
+        Value(type="set", item=archive),
+        Value(type="object", members=(member("fetch", archive),)),
+        Value(type="union", members=(member("fetch", archive), member("raw"))),
+        Value(type="reference", accepts=("xa",), members=(member("fetch", archive),)),
+    ):
+        optional = member("capture", rule, required=False)
+        kind = TESTS[0].model_copy(update=dict(members=(*TESTS[0].members, optional)))
+        merged = CORE.extend(kind)
+        assert merged.schema_version == "1.1.0"
+        assert Registry.read(merged.canonical(), merged.digest) == merged
+        merged.verify(CORE, CORE.digest)
+        with pytest.raises(ValueError, match="schema version"):
+            Registry(ranges=merged.ranges, kinds=merged.kinds)
+    with pytest.raises(ValueError, match="schema version"):
+        Registry(schema_version="1.1.0", ranges=plain.ranges, kinds=plain.kinds)
+
+
+def test_pattern_accepts_exactly_the_named_kinds():
+    space = KeySpace(CORE.extend(*TESTS), test_mode=True)
+    keys = {k.label: k.positive[0].key for k in space.registry.kinds}
+    pattern = key_pattern("xa", "c", registry=space.registry)
+    assert {label for label, key in keys.items() if re.search(pattern, key)} == {"xa", "c"}
+    assert key_pattern("c", "refc", registry=space.registry) == key_pattern("c", "refc")
+    for flipped in (keys["xa"].replace("8eb4", "7eb4"), keys["xa"].replace("97dc", "c7dc")):
+        assert flipped != keys["xa"] and not re.search(pattern, flipped)
+    assert not re.search(pattern, keys["xa"].replace("xa-7f0", "xa-7f1"))
+    with pytest.raises(KeyErrorDetail, match=r"registry\.unknown_kind"):
+        key_pattern("xa")
 
 
 def test_retirement():

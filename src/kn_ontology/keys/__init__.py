@@ -270,6 +270,9 @@ def admit[T](index: dict[str, T], key: str, row: T) -> bool:
     return known is row
 
 
-def key_pattern(*labels: str) -> str:
-    """The schema pattern of a field that accepts keys of exactly these production kinds."""
-    return _key_pattern(CORE, *labels)
+def key_pattern(*labels: str, registry: Registry = CORE) -> str:
+    """The schema pattern of a field that accepts keys of exactly these kinds.
+
+    A producer passes its merged registry to name its own kinds, alone or with core kinds.
+    """
+    return _key_pattern(registry, *labels)

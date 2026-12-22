@@ -188,6 +188,9 @@ def test_a_new_extension_is_compatible_and_a_changed_one_is_not(
     released = {"extensions": baseline["extensions"]}
     monkeypatch.setattr(outputs, "EXTENSION_FAMILIES", (*EXTENSION_FAMILIES, EXTENSION))
     assert compare(released, {"extensions": outputs.extensions()}) == []
+    later = replace(EXTENSION_FAMILIES[0], version="9.0.0")
+    monkeypatch.setattr(outputs, "EXTENSION_FAMILIES", (*EXTENSION_FAMILIES, later))
+    assert compare(released, {"extensions": outputs.extensions()}) == []
     first = EXTENSION_FAMILIES[0]
     changed = (replace(first, model=ExampleRecord), *EXTENSION_FAMILIES[1:])
     monkeypatch.setattr(outputs, "EXTENSION_FAMILIES", changed)

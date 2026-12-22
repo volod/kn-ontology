@@ -67,15 +67,18 @@ def catalog() -> dict[str, object]:
 
 
 def extensions() -> dict[str, object]:
-    """Each opt-in family by schema ID, and the digest of each schema it exports."""
-    families = {
-        row.schema_id: {
+    """Each opt-in family by schema ID, and the digest of each schema it exports.
+
+    A later version of a schema ID is listed as ``<schema ID>/<version>``, beside the first one.
+    """
+    families: dict[str, object] = {}
+    for row in EXTENSION_FAMILIES:
+        name = f"{row.schema_id}/{row.version}" if row.schema_id in families else row.schema_id
+        families[name] = {
             "version": row.version,
             "description": row.description,
             "model": f"{row.model.__module__}.{row.model.__qualname__}",
         }
-        for row in EXTENSION_FAMILIES
-    }
     exports = {
         path: digest(payload) for path, payload in schema_exports(EXTENSION_FAMILIES).items()
     }

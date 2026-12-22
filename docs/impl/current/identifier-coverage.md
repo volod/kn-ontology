@@ -162,3 +162,4 @@ repeat the flipped-bit cases. The family writers repeat the conflict and evoluti
 | 115 | Core | `test_bad_codec` | Legacy `.md` identifier where a key is expected | Refused; only the legacy adapter reads it |
 | 116 | Book | Round-trip package members and compare bytes | Two members differing only by case | Refused before writing or extracting |
 | 117 | Book | Round-trip package members and compare bytes | CRLF versus LF in a keyed artifact | Written as LF bytes, so revisions stay stable |
+| 118 | Core | `test_archive_identity` | Another UUID version, variant, prefix, or letter case where an archive identity is declared | Refused (`type.union`) |

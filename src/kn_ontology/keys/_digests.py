@@ -10,12 +10,16 @@ import re
 
 from kn_ontology.contracts.key_registry import Registry
 
+from ._codec import KeyErrorDetail
+
 DIGEST_PATTERN = r"^[0-9a-f]{64}$"
 
 
 def key_pattern(registry: Registry, *labels: str) -> str:
     """One JSON Schema alternative per accepted kind: label, kind code, version and variant."""
     codes = {kind.label: kind.code for kind in registry.kinds}
+    if not codes.keys() >= set(labels):
+        raise KeyErrorDetail("registry.unknown_kind")
     alternatives = [
         f"{re.escape(label)}-{codes[label]:03x}[0-9a-f]{{9}}8[0-9a-f]{{3}}[89ab][0-9a-f]{{15}}"
         for label in labels

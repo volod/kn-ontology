@@ -67,6 +67,11 @@ def optional_members():
             ),
             "target": Value(type="reference", accepts=("xa",), members=scope),
             "opaque": Value(type="opaque", prefix="kn:"),
+            "archive": Value(type="archive", prefix="urn:uuid:"),
+            "capture": Value(
+                type="union",
+                members=(member("archived", Value(type="archive")), member("staged", REF)),
+            ),
         }.items()
     )
 

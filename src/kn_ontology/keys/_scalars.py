@@ -23,6 +23,8 @@ _INSTANT = re.compile(
     r"([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:([0-9]{2}))(?:\.([0-9]+))?(Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])?"
 )
 _DIGEST = r"[0-9a-f]{64}"
+# The UUID version each UUID-valued recipe type admits, in the RFC variant and lowercase.
+_UUID_VERSIONS = {"opaque": 7, "archive": 5}
 MAX_BYTES = 65536
 
 
@@ -107,9 +109,10 @@ def digest_text(value: object) -> str:
 def _text(rule: Value, text: str) -> str:
     if rule.type == "large_integer" and not re.fullmatch("0|-?[1-9][0-9]*", text):
         raise KeyErrorDetail("decimal.form")
-    if rule.type == "opaque" and not re.fullmatch(
+    version = _UUID_VERSIONS.get(rule.type)
+    if version and not re.fullmatch(
         re.escape(rule.prefix)
-        + r"[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}",
+        + rf"[a-f0-9]{{8}}-[a-f0-9]{{4}}-{version}[a-f0-9]{{3}}-[89ab][a-f0-9]{{3}}-[a-f0-9]{{12}}",
         text,
     ):
         raise KeyErrorDetail("type.union")
