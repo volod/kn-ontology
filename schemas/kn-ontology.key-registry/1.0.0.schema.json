@@ -1,0 +1,497 @@
+{
+  "$defs": {
+    "Allocation": {
+      "additionalProperties": false,
+      "properties": {
+        "first": {
+          "title": "First",
+          "type": "integer"
+        },
+        "last": {
+          "title": "Last",
+          "type": "integer"
+        },
+        "owner": {
+          "minLength": 1,
+          "title": "Owner",
+          "type": "string"
+        }
+      },
+      "required": [
+        "first",
+        "last",
+        "owner"
+      ],
+      "title": "Allocation",
+      "type": "object"
+    },
+    "Kind": {
+      "additionalProperties": false,
+      "properties": {
+        "attributes": {
+          "default": "refused",
+          "enum": [
+            "refused",
+            "first-seen",
+            "writer",
+            "aggregate"
+          ],
+          "title": "Attributes",
+          "type": "string"
+        },
+        "authority": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Authority"
+        },
+        "code": {
+          "title": "Code",
+          "type": "integer"
+        },
+        "label": {
+          "pattern": "^[a-z][a-z0-9]{0,11}$",
+          "title": "Label",
+          "type": "string"
+        },
+        "layout": {
+          "default": "P",
+          "enum": [
+            "P",
+            "T"
+          ],
+          "title": "Layout",
+          "type": "string"
+        },
+        "meaning": {
+          "minLength": 1,
+          "title": "Meaning",
+          "type": "string"
+        },
+        "members": {
+          "items": {
+            "$ref": "#/$defs/Member"
+          },
+          "minItems": 1,
+          "title": "Members",
+          "type": "array"
+        },
+        "negative": {
+          "items": {
+            "$ref": "#/$defs/Negative"
+          },
+          "minItems": 1,
+          "title": "Negative",
+          "type": "array"
+        },
+        "owner": {
+          "minLength": 1,
+          "title": "Owner",
+          "type": "string"
+        },
+        "positive": {
+          "items": {
+            "$ref": "#/$defs/Positive"
+          },
+          "minItems": 1,
+          "title": "Positive",
+          "type": "array"
+        },
+        "status": {
+          "default": "active",
+          "enum": [
+            "active",
+            "retired"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "successors": {
+          "default": [],
+          "items": {
+            "pattern": "^[a-z][a-z0-9]{0,11}$",
+            "type": "string"
+          },
+          "title": "Successors",
+          "type": "array"
+        },
+        "time": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TimePolicy"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "code",
+        "label",
+        "owner",
+        "meaning",
+        "members",
+        "positive",
+        "negative"
+      ],
+      "title": "Kind",
+      "type": "object"
+    },
+    "Member": {
+      "additionalProperties": false,
+      "properties": {
+        "field_id": {
+          "minLength": 1,
+          "title": "Field Id",
+          "type": "string"
+        },
+        "name": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "required": {
+          "default": true,
+          "title": "Required",
+          "type": "boolean"
+        },
+        "value": {
+          "$ref": "#/$defs/Value"
+        }
+      },
+      "required": [
+        "name",
+        "field_id",
+        "value"
+      ],
+      "title": "Member",
+      "type": "object"
+    },
+    "Negative": {
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "minLength": 1,
+          "title": "Category",
+          "type": "string"
+        },
+        "raw": {
+          "minLength": 1,
+          "title": "Raw",
+          "type": "string"
+        },
+        "stage": {
+          "enum": [
+            "Input",
+            "Derivation",
+            "Registry",
+            "Codec",
+            "Reference"
+          ],
+          "title": "Stage",
+          "type": "string"
+        }
+      },
+      "required": [
+        "raw",
+        "category",
+        "stage"
+      ],
+      "title": "Negative",
+      "type": "object"
+    },
+    "Positive": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^[a-z][a-z0-9]{0,11}-[0-9a-f]{32}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "raw": {
+          "minLength": 1,
+          "title": "Raw",
+          "type": "string"
+        }
+      },
+      "required": [
+        "raw",
+        "key"
+      ],
+      "title": "Positive",
+      "type": "object"
+    },
+    "TimePolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "append_heavy": {
+          "const": true,
+          "title": "Append Heavy",
+          "type": "boolean"
+        },
+        "budget": {
+          "minLength": 1,
+          "title": "Budget",
+          "type": "string"
+        },
+        "immutable": {
+          "const": true,
+          "title": "Immutable",
+          "type": "boolean"
+        },
+        "member": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Member",
+          "type": "string"
+        },
+        "peak_per_day": {
+          "exclusiveMinimum": 0,
+          "title": "Peak Per Day",
+          "type": "integer"
+        },
+        "precision": {
+          "enum": [
+            "microsecond",
+            "nanosecond"
+          ],
+          "title": "Precision",
+          "type": "string"
+        },
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "member",
+        "source",
+        "precision",
+        "peak_per_day",
+        "budget",
+        "append_heavy",
+        "immutable"
+      ],
+      "title": "TimePolicy",
+      "type": "object"
+    },
+    "Value": {
+      "additionalProperties": false,
+      "description": "members binds object fields, union tags, or the scope of a reference.",
+      "properties": {
+        "accepts": {
+          "default": [],
+          "items": {
+            "pattern": "^[a-z][a-z0-9]{0,11}$",
+            "type": "string"
+          },
+          "title": "Accepts",
+          "type": "array"
+        },
+        "choices": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Choices",
+          "type": "array"
+        },
+        "count": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Count"
+        },
+        "digits": {
+          "anyOf": [
+            {
+              "maximum": 65536,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Digits"
+        },
+        "item": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Value"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "members": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Member"
+          },
+          "title": "Members",
+          "type": "array"
+        },
+        "normalizer": {
+          "anyOf": [
+            {
+              "enum": [
+                "nfc",
+                "nfc_casefold",
+                "nfkc_casefold",
+                "concept_label_v1"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Normalizer"
+        },
+        "prefix": {
+          "default": "",
+          "title": "Prefix",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "string",
+            "integer",
+            "boolean",
+            "large_integer",
+            "decimal",
+            "digest",
+            "date",
+            "partial_date",
+            "microsecond",
+            "nanosecond",
+            "opaque",
+            "object",
+            "reference",
+            "union",
+            "array",
+            "set",
+            "multiset"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "Value",
+      "type": "object"
+    }
+  },
+  "$id": "urn:kn-ontology:artifact-contract:kn-ontology.key-registry:1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "domain": {
+      "const": "kn-key/v1",
+      "default": "kn-key/v1",
+      "title": "Domain",
+      "type": "string"
+    },
+    "kinds": {
+      "items": {
+        "$ref": "#/$defs/Kind"
+      },
+      "minItems": 1,
+      "title": "Kinds",
+      "type": "array"
+    },
+    "normalizers": {
+      "default": [
+        "concept_label_v1",
+        "nfc",
+        "nfc_casefold",
+        "nfkc_casefold"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "title": "Normalizers",
+      "type": "array"
+    },
+    "ranges": {
+      "default": [
+        {
+          "first": 1,
+          "last": 255,
+          "owner": "kn-ontology"
+        },
+        {
+          "first": 256,
+          "last": 511,
+          "owner": "book-ocr"
+        },
+        {
+          "first": 512,
+          "last": 1023,
+          "owner": "kn-event-horizon"
+        },
+        {
+          "first": 2032,
+          "last": 2047,
+          "owner": "test"
+        }
+      ],
+      "items": {
+        "$ref": "#/$defs/Allocation"
+      },
+      "title": "Ranges",
+      "type": "array"
+    },
+    "schema_id": {
+      "const": "kn-ontology.key-registry",
+      "default": "kn-ontology.key-registry",
+      "title": "Schema Id",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "tables_sha256": {
+      "default": "f97563afab1a113dcf53aab1c60f471a7c40fd58bcc406d91119f6091307b869",
+      "title": "Tables Sha256",
+      "type": "string"
+    },
+    "unicode_version": {
+      "const": "15.0.0",
+      "default": "15.0.0",
+      "title": "Unicode Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "kinds"
+  ],
+  "title": "Registry",
+  "type": "object"
+}

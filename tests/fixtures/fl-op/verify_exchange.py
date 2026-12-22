@@ -29,6 +29,39 @@ def digest(payload: object) -> str:
     ).hexdigest()
 
 
+def content_key(code: int, label: str, fields: JsonObject) -> str:
+    """A kn-key/v1 layout P content key, rebuilt from the identifier specification alone."""
+    identity = sha256(
+        json.dumps(fields, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("ascii")
+    ).digest()
+    hashed = sha256(b"kn-key/v1\0" + code.to_bytes(2, "big") + identity).digest()
+    bits = int.from_bytes(hashed, "big") >> (256 - 110)
+    value = (
+        (code << 116)
+        | ((bits >> 74) << 80)
+        | (8 << 76)
+        | (((bits >> 62) & 0xFFF) << 64)
+        | (2 << 62)
+        | (bits & ((1 << 62) - 1))
+    )
+    return f"{label}-{value:032x}"
+
+
+def reference_key(ref: JsonObject) -> str:
+    """Recipe `ref` (kind 12) of a record selector: source, revision, artifact, selector."""
+    selector = {"key": ref["selector"]["key"]}
+    if ref["selector"].get("field") is not None:
+        selector["field"] = ref["selector"]["field"]
+    fields = {
+        "source_id": ref["source_id"],
+        "revision": ref["revision_id"],
+        "artifact": ref["artifact"],
+        "artifact_sha256": ref["artifact_sha256"],
+        "selector": {"type": "record", "value": selector},
+    }
+    return content_key(12, "ref", fields)
+
+
 def read_pin(root: Path, pin: JsonObject) -> tuple[bytes, JsonObject]:
     path = (root / pin["path"]).resolve()
     require(path.is_relative_to(root), "producer path escapes the archive")
@@ -55,7 +88,7 @@ def source_revision(revision: JsonObject, files: dict[str, tuple[bytes, JsonObje
     content = digest(
         [[path, sha256(data).hexdigest(), len(data)] for path, (data, _) in sorted(files.items())]
     )
-    return "rev-" + digest([revision["source_id"], content])
+    return content_key(10, "rev", {"source_id": revision["source_id"], "content": content})
 
 
 def check_anchors(
@@ -66,7 +99,7 @@ def check_anchors(
     for row in revision["evidence"]:
         ref, selected = row["reference"], row["evidence"]
         path, selector = ref["artifact"], ref["selector"]
-        identity = "ref-" + digest(ref)
+        identity = reference_key(ref)
         require(identity == row["reference_id"] and identity not in anchors, "anchor ID differs")
         require(ref["source_id"] == revision["source_id"], "reference crosses scenarios")
         require(ref["revision_id"] == revision["source_revision_id"], "reference crosses revisions")
@@ -198,7 +231,7 @@ def check_claims(
         )
         fields = {}
         for ref in claim["evidence"]:
-            require(anchors["ref-" + digest(ref)] == ref, "statement has unresolved reference")
+            require(anchors[reference_key(ref)] == ref, "statement has unresolved reference")
             path, selector = ref["artifact"], ref["selector"]
             key, field = selector["key"], selector["field"]
             fields[path, key, field] = tables[path][key][field]

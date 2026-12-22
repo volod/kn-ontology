@@ -23,8 +23,9 @@ from kn_ontology.contracts.snapshot import (
 )
 from kn_ontology.snapshot.build import build_snapshot, snapshot_bytes
 from kn_ontology.testing.snapshots import PLANTED_COLLECTION, planted_snapshot_inputs
+from tests.keys.fixtures import example
 
-REVISION = "rev-" + "a" * 64
+REVISION = example("rev")
 
 
 def _manifest() -> dict[str, Any]:
@@ -43,7 +44,7 @@ def test_the_manifest_is_an_opt_in_extension_family() -> None:
     family = EXTENSION_FAMILIES[0]
     assert family.schema_id == SOURCE_SNAPSHOT_SCHEMA_ID and family not in FAMILIES
     assert published_families() == (*FAMILIES, *EXTENSION_FAMILIES)
-    path = f"{SOURCE_SNAPSHOT_SCHEMA_ID}/1.0.0.schema.json"
+    path = f"{SOURCE_SNAPSHOT_SCHEMA_ID}/{family.version}.schema.json"
     assert path not in schema_exports() and path in schema_exports(published_families())
 
 

@@ -13,26 +13,26 @@ from dataclasses import dataclass, field
 
 from pydantic import BaseModel, ValidationError
 
+from kn_ontology.contracts.anchors import payload_id
 from kn_ontology.contracts.profile_diagnostics import (
     ProfileCode,
     ProfileDiagnostic,
     profile_diagnostic,
 )
 from kn_ontology.contracts.profiles import DomainProfile, ObjectRange, PropertyType, profile_ref
-from kn_ontology.contracts.snapshot import canonical_digest
 from kn_ontology.contracts.statements import (
     LiteralValue,
     ObjectValue,
     ProducerObject,
     Statement,
 )
+from kn_ontology.keys import version_digest
 from kn_ontology.profiles.values import ValueProblem, check_literal
 from kn_ontology.taxonomy.input import Scheme
 
 # What a caller passes: a typed record, or its JSON object as another producer exchanged it.
 ObjectInput = ProducerObject | Mapping[str, object]
 StatementInput = Statement | Mapping[str, object]
-PAYLOAD_PREFIX = "payload-"
 type Check[T] = Callable[[T], None]
 
 
@@ -68,10 +68,10 @@ class ProfileValidator:
                 row = _parse(ProducerObject, payload)
             except Refusal as refusal:
                 found = payload.get("object_id") if isinstance(payload, Mapping) else None
-                target = found if isinstance(found, str) and found else payload_target(payload)
+                target = found if isinstance(found, str) and found else payload_id(payload)
                 result.diagnostics.append(profile_diagnostic(target, refusal.code, refusal.detail))
                 continue
-            copies[row.object_id].add(canonical_digest(row.model_dump(mode="json")))
+            copies[row.object_id].add(version_digest(row.model_dump(mode="json")))
             parsed[row.object_id] = row
         for key in sorted(parsed):
             if len(copies[key]) > 1:
@@ -89,7 +89,7 @@ class ProfileValidator:
             try:
                 row = _parse(Statement, payload)
             except Refusal as refusal:
-                target = payload_target(payload)
+                target = payload_id(payload)
                 result.diagnostics.append(profile_diagnostic(target, refusal.code, refusal.detail))
                 continue
             if row.statement_id not in result.rows:
@@ -187,15 +187,6 @@ def _parse[M: BaseModel](model: type[M], payload: M | Mapping[str, object]) -> M
         first = exc.errors()[0]
         where = ".".join(str(part) for part in first["loc"]) or "record"
         raise Refusal("malformed", f"{where}: {first['msg']}") from exc
-
-
-def payload_target(payload: object) -> str:
-    """The diagnostic target of an input that is not a valid record: its content digest."""
-    if isinstance(payload, BaseModel):
-        payload = payload.model_dump(mode="json")
-    if isinstance(payload, Mapping):
-        return PAYLOAD_PREFIX + canonical_digest(dict(payload))
-    return PAYLOAD_PREFIX + canonical_digest(repr(payload))
 
 
 def _pinned_concepts(profile: DomainProfile, schemes: Sequence[Scheme]) -> dict[str, set[str]]:

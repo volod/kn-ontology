@@ -55,7 +55,7 @@
           "$ref": "#/$defs/CoverageScope"
         },
         "snapshot_id": {
-          "pattern": "^snap-[0-9a-f]{64}$",
+          "pattern": "^(?:snap-00b[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$",
           "title": "Snapshot Id",
           "type": "string"
         }
@@ -116,7 +116,7 @@
           "type": "string"
         },
         "revision_id": {
-          "pattern": "^rev-[0-9a-f]{64}$",
+          "pattern": "^(?:rev-00a[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$",
           "title": "Revision Id",
           "type": "string"
         },
@@ -325,6 +325,7 @@
           "title": "Citation"
         },
         "passage_id": {
+          "pattern": "^(?:pass-011[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$",
           "title": "Passage Id",
           "type": "string"
         },
@@ -332,6 +333,7 @@
           "$ref": "#/$defs/EvidenceReference"
         },
         "reference_id": {
+          "pattern": "^(?:ref-00c[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$",
           "title": "Reference Id",
           "type": "string"
         }
@@ -713,7 +715,7 @@
       "type": "object"
     }
   },
-  "$id": "urn:kn-ontology:artifact-contract:kn-ontology.coverage-review:1.0.0",
+  "$id": "urn:kn-ontology:artifact-contract:kn-ontology.coverage-review:2.0.0",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
@@ -731,7 +733,7 @@
       "$ref": "#/$defs/Finding"
     },
     "finding_id": {
-      "pattern": "^cov-[0-9a-f]{64}$",
+      "pattern": "^(?:cov-015[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$",
       "title": "Finding Id",
       "type": "string"
     },
@@ -748,8 +750,8 @@
       "type": "string"
     },
     "schema_version": {
-      "const": "1.0.0",
-      "default": "1.0.0",
+      "const": "2.0.0",
+      "default": "2.0.0",
       "title": "Schema Version",
       "type": "string"
     }

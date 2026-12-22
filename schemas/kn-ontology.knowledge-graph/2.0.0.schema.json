@@ -2,7 +2,7 @@
   "$defs": {
     "Concept": {
       "additionalProperties": false,
-      "description": "One accepted concept. `concept_id` is a function of the source checksum and `key`.",
+      "description": "One accepted concept, keyed by the source checksum, its label, and `sense_sha256`.\n\n`sense` numbers printed senses for display and `key` is the concept key with that number;\nneither identifies the concept. `sense_sha256` is the digest of the sense's own printed\ndefinition, so an inserted definition never moves an existing sense's key.",
       "properties": {
         "aliases": {
           "items": {
@@ -12,7 +12,7 @@
           "type": "array"
         },
         "concept_id": {
-          "pattern": "^c-[0-9a-f]{16}$",
+          "pattern": "^(?:c-001[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$",
           "title": "Concept Id",
           "type": "string"
         },
@@ -59,6 +59,11 @@
           "default": null,
           "title": "Sense"
         },
+        "sense_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sense Sha256",
+          "type": "string"
+        },
         "sources": {
           "items": {
             "discriminator": {
@@ -87,6 +92,7 @@
         "concept_id",
         "key",
         "label",
+        "sense_sha256",
         "sources",
         "evidence"
       ],
@@ -126,6 +132,7 @@
     },
     "ConceptNode": {
       "additionalProperties": false,
+      "description": "A book concept under its concept key, or a reference concept under its `refc` key.",
       "properties": {
         "concept": {
           "anyOf": [
@@ -145,7 +152,7 @@
           "type": "string"
         },
         "node_id": {
-          "minLength": 1,
+          "pattern": "^(?:c-001[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15}|refc-007[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$",
           "title": "Node Id",
           "type": "string"
         }
@@ -186,7 +193,7 @@
           "type": "string"
         },
         "node_id": {
-          "minLength": 1,
+          "pattern": "^(?:entity-006[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$",
           "title": "Node Id",
           "type": "string"
         },
@@ -325,7 +332,7 @@
         "mapping_id": {
           "anyOf": [
             {
-              "pattern": "^m-[0-9a-f]{64}$",
+              "pattern": "^(?:m-005[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$",
               "type": "string"
             },
             {
@@ -755,7 +762,7 @@
       "type": "object"
     }
   },
-  "$id": "urn:kn-ontology:artifact-contract:kn-ontology.knowledge-graph:1.0.0",
+  "$id": "urn:kn-ontology:artifact-contract:kn-ontology.knowledge-graph:2.0.0",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "description": "The accepted concepts and evidenced edges in ontology/graph.json.",
@@ -825,8 +832,8 @@
       "type": "string"
     },
     "schema_version": {
-      "const": "1.0.0",
-      "default": "1.0.0",
+      "const": "2.0.0",
+      "default": "2.0.0",
       "title": "Schema Version",
       "type": "string"
     },

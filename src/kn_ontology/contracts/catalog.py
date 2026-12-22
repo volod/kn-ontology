@@ -19,10 +19,12 @@ from kn_ontology.contracts.anchors import (
 )
 from kn_ontology.contracts.corpus_graph import (
     CORPUS_GRAPH_SCHEMA_ID,
+    CORPUS_GRAPH_SCHEMA_VERSION,
     CorpusKnowledgeGraph,
 )
 from kn_ontology.contracts.coverage import (
     COVERAGE_PROFILE_SCHEMA_ID,
+    COVERAGE_PROFILE_SCHEMA_VERSION,
     COVERAGE_REPORT_SCHEMA_ID,
     COVERAGE_REVIEW_SCHEMA_ID,
     COVERAGE_SCHEMA_VERSION,
@@ -35,6 +37,8 @@ from kn_ontology.contracts.graph import (
     GRAPH_SCHEMA_VERSION,
     BookKnowledgeGraph,
 )
+from kn_ontology.contracts.key_registry import SCHEMA_ID as KEY_REGISTRY_SCHEMA_ID
+from kn_ontology.contracts.key_registry import Registry
 from kn_ontology.contracts.knowledge_map import (
     KNOWLEDGE_MAP_SCHEMA_ID,
     KNOWLEDGE_MAP_SCHEMA_VERSION,
@@ -65,7 +69,11 @@ from kn_ontology.contracts.statement_set import (
     STATEMENTS_SCHEMA_VERSION,
     StatementSet,
 )
-from kn_ontology.contracts.taxonomy import TAXONOMY_SCHEMA_ID, BookTaxonomyMappings
+from kn_ontology.contracts.taxonomy import (
+    TAXONOMY_SCHEMA_ID,
+    TAXONOMY_SCHEMA_VERSION,
+    BookTaxonomyMappings,
+)
 from kn_ontology.contracts.term_candidates import (
     TERM_CANDIDATES_SCHEMA_ID,
     BookTermCandidates,
@@ -90,6 +98,7 @@ FAMILIES: tuple[ContractFamily, ...] = (
         CORPUS_GRAPH_SCHEMA_ID,
         "Shared reference and reviewer groups with evidence from recovered books.",
         CorpusKnowledgeGraph,
+        CORPUS_GRAPH_SCHEMA_VERSION,
     ),
     ContractFamily(
         GRAPH_SCHEMA_ID,
@@ -107,6 +116,7 @@ FAMILIES: tuple[ContractFamily, ...] = (
         TAXONOMY_SCHEMA_ID,
         "Evidence-scoped SKOS mapping proposals and reviewer verdicts for one book.",
         BookTaxonomyMappings,
+        TAXONOMY_SCHEMA_VERSION,
     ),
     ContractFamily(
         TERM_CANDIDATES_SCHEMA_ID,
@@ -158,7 +168,7 @@ EXTENSION_FAMILIES: tuple[ContractFamily, ...] = (
         COVERAGE_PROFILE_SCHEMA_ID,
         "Scoped coverage expectations.",
         CoverageProfile,
-        COVERAGE_SCHEMA_VERSION,
+        COVERAGE_PROFILE_SCHEMA_VERSION,
     ),
     ContractFamily(
         COVERAGE_REPORT_SCHEMA_ID,
@@ -171,6 +181,9 @@ EXTENSION_FAMILIES: tuple[ContractFamily, ...] = (
         "Adjudication pinned to an original coverage finding.",
         CoverageReview,
         COVERAGE_SCHEMA_VERSION,
+    ),
+    ContractFamily(
+        KEY_REGISTRY_SCHEMA_ID, "Key recipes, allocation history and conformance vectors.", Registry
     ),
 )
 

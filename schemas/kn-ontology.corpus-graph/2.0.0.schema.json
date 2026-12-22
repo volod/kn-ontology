@@ -4,7 +4,7 @@
       "additionalProperties": false,
       "properties": {
         "concept_id": {
-          "pattern": "^c-[0-9a-f]{16}$",
+          "pattern": "^(?:c-001[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$",
           "title": "Concept Id",
           "type": "string"
         },
@@ -100,7 +100,7 @@
           "default": null
         },
         "hub_id": {
-          "pattern": "^(?:reference-[0-9a-f]{64}|review-[a-z0-9]+(?:-[a-z0-9]+)*)$",
+          "pattern": "^(?:(?:hub-009[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})|review-[a-z0-9]+(?:-[a-z0-9]+)*)$",
           "title": "Hub Id",
           "type": "string"
         },
@@ -142,7 +142,7 @@
       "description": "The source note path and evidence are relative to this member's book folder.",
       "properties": {
         "concept_id": {
-          "pattern": "^c-[0-9a-f]{16}$",
+          "pattern": "^(?:c-001[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$",
           "title": "Concept Id",
           "type": "string"
         },
@@ -162,7 +162,7 @@
         "mapping_id": {
           "anyOf": [
             {
-              "pattern": "^m-[0-9a-f]{64}$",
+              "pattern": "^(?:m-005[0-9a-f]{9}8[0-9a-f]{3}[89ab][0-9a-f]{15})$",
               "type": "string"
             },
             {
@@ -377,7 +377,7 @@
       "type": "object"
     }
   },
-  "$id": "urn:kn-ontology:artifact-contract:kn-ontology.corpus-graph:1.0.0",
+  "$id": "urn:kn-ontology:artifact-contract:kn-ontology.corpus-graph:2.0.0",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
@@ -409,8 +409,8 @@
       "type": "string"
     },
     "schema_version": {
-      "const": "1.0.0",
-      "default": "1.0.0",
+      "const": "2.0.0",
+      "default": "2.0.0",
       "title": "Schema Version",
       "type": "string"
     }

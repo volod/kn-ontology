@@ -14,7 +14,7 @@ from kn_ontology.contracts.profiles import (
     QualifierField,
 )
 from kn_ontology.contracts.snapshot import SourceSnapshot
-from kn_ontology.contracts.statement_set import StatementSet, make_identity
+from kn_ontology.contracts.statement_set import ReviewDecision, StatementSet, make_identity
 from kn_ontology.passages.build import build_passage_catalog
 from kn_ontology.profiles.build import build_statement_set
 from kn_ontology.snapshot.publish import LocalSnapshotPublisher
@@ -29,7 +29,7 @@ from kn_ontology.testing.passages import (
     withheld_span,
 )
 from kn_ontology.testing.snapshots import PLANTED_COLLECTION
-from kn_ontology.testing.statements import Claim, bind, decide, lit, obj, producer_object
+from kn_ontology.testing.statements import Claim, bind, chained, decide, lit, obj, producer_object
 
 PULSE_OBJECT = "planted:pulse-probe"
 THERMAL_OBJECT = "planted:thermal-probe"
@@ -194,23 +194,31 @@ def _record(
             decide(old, "superseded", "2026-04-02", HIDDEN_GROUP, superseded_by=new)
         )
     statements = [bind(profile, PRODUCER, claim) for claim in claims]
+    # Hidden material is reviewed after everything visible, so an audience's log is a prefix.
+    hidden = {5, 6, 7} & accepted
     decisions = [
-        decide(statements[index].statement_id, "accepted", _REVIEWED_ON, "Checked the citation")
-        for index in sorted(accepted)
+        *(_accept(statements[index].statement_id) for index in sorted(accepted - hidden)),
+        *(_accept_identity(row.identity_id) for row in identities if row.label != HIDDEN_GROUP),
+        *(_accept(statements[index].statement_id) for index in sorted(hidden)),
+        *(_accept_identity(row.identity_id) for row in identities if row.label == HIDDEN_GROUP),
+        *supersession,
     ]
-    decisions.extend(
-        decide(row.identity_id, "accepted", _REVIEWED_ON, "Compared original passages")
-        for row in identities
-    )
-    decisions.extend(supersession)
     order = reversed if reverse else iter
     report = build_statement_set(
         profile,
         order(objects),
         order(statements),
         identities=order(identities),
-        decisions=order(decisions),
+        decisions=order(chained(decisions)),
     )
     if report.diagnostics:
         raise AssertionError(report.diagnostics)
     return report.record
+
+
+def _accept(statement_id: str) -> ReviewDecision:
+    return decide(statement_id, "accepted", _REVIEWED_ON, "Checked the citation")
+
+
+def _accept_identity(identity_id: str) -> ReviewDecision:
+    return decide(identity_id, "accepted", _REVIEWED_ON, "Compared original passages")

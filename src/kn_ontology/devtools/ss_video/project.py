@@ -25,7 +25,7 @@ from kn_ontology.contracts.profiles import (
     QualifierField,
     profile_ref,
 )
-from kn_ontology.contracts.snapshot import SourceRevision, SourceSnapshot, canonical_digest
+from kn_ontology.contracts.snapshot import SourceRevision, SourceSnapshot
 from kn_ontology.contracts.statement_set import ReviewDecision, make_decision
 from kn_ontology.contracts.statements import (
     LiteralValue,
@@ -40,7 +40,9 @@ from kn_ontology.contracts.statements import (
 )
 from kn_ontology.devtools.ss_video.archive import CLIP, Archive, native_records
 from kn_ontology.devtools.ss_video.claims import Candidate, RefusedRow, candidates
+from kn_ontology.keys import version_digest
 from kn_ontology.profiles.build import StatementReport, accepted_statements, build_statement_set
+from kn_ontology.testing.statements import chained
 
 _SCOPE = ["coordinate-frame", "mission", "stream"]
 PROFILE = DomainProfile(
@@ -148,7 +150,7 @@ def _entity(
     archive: Archive, source: SourceRevision, kind: str, raw_id: str, label: str
 ) -> ProducerObject:
     binding = archive.binding
-    key = canonical_digest(
+    key = version_digest(
         [source.source_id, source.revision_id, binding.mission_id, binding.stream, raw_id]
     )
     return ProducerObject(object_id=f"ss-video:{kind}/{key}", type=kind, label=label)
@@ -222,7 +224,9 @@ def project(archive: Archive, snapshot: SourceSnapshot, reader: ArtifactReader) 
         if row.verified:
             decisions.append(_decision(archive, statement))
             verified[statement.statement_id] = _verified_row(row, statement, resolved_media, native)
-    review = build_statement_set(PROFILE, objects.values(), statements, decisions=decisions)
+    review = build_statement_set(
+        PROFILE, objects.values(), statements, decisions=chained(decisions)
+    )
     admitted = (verified[row.statement_id] for row in accepted_statements(review.record))
     timeline = sorted(
         admitted, key=lambda row: (row.seek.start, row.seek.end, row.producer_event_id)

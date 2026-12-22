@@ -8,4 +8,7 @@ The registry order is the implementation line followed by the
 [forward plan](../impl/plan.md). `make lint-spec-plan` makes disagreement between those documents a
 build failure.
 
+The [identifier specification](identifiers.md) fixes the key scheme that the specification's
+keys section promises, for kn-ontology and every producer that registers kinds with it.
+
 Current behavior is indexed by [current implementation](../impl/current.md).

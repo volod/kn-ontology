@@ -7,10 +7,10 @@ refuses it. ``conflicts`` lists the statement pairs that must conflict, and ``fi
 sources, so each one resolves against a store that published them.
 """
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 
-from kn_ontology.contracts.anchors import EvidenceReference
+from kn_ontology.contracts.anchors import EvidenceReference, payload_id
 from kn_ontology.contracts.profiles import DomainProfile, profile_ref
 from kn_ontology.contracts.statement_set import (
     IdentityProposal,
@@ -32,7 +32,7 @@ from kn_ontology.contracts.statements import (
     sorted_evidence,
 )
 from kn_ontology.contracts.taxonomy import MappingKind
-from kn_ontology.profiles.validate import payload_target
+from kn_ontology.profiles.review import DecisionLog
 
 ValueInput = ObjectValue | LiteralValue
 
@@ -57,7 +57,7 @@ class PlantedInputs:
             return found.identity_id
         if found is None:
             raise KeyError(name)
-        return payload_target(found)
+        return payload_id(found)
 
 
 def producer_object(
@@ -143,3 +143,21 @@ def decide(
         decided_at=when,
         superseded_by=superseded_by,
     )
+
+
+def chained(
+    decisions: Iterable[ReviewDecision], *, after: str | None = None
+) -> list[ReviewDecision]:
+    """The decisions in recorded order, each re-issued after the one before it."""
+    log = DecisionLog(head=after)
+    return [
+        log.record(
+            row.target,
+            row.verdict,
+            reviewer=row.reviewer,
+            reason=row.reason,
+            decided_at=row.decided_at,
+            superseded_by=row.superseded_by,
+        )
+        for row in decisions
+    ]

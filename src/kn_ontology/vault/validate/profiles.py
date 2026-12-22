@@ -16,12 +16,13 @@ from kn_ontology.vault.metadata import (
     ENTITY_DIR,
     LINK,
     MAPPING_REVIEW,
-    ONTOLOGY_IRI,
     PROPERTY_DIR,
     VOCABULARY,
     OntologyProfile,
     Properties,
+    case_collisions,
     concept_paths,
+    source_iri,
 )
 from kn_ontology.vault.notes import CANDIDATES_NOTE, PROPOSALS_NOTE
 from kn_ontology.vault.profiles import concept_metadata, concept_relations, mapped_links
@@ -64,6 +65,10 @@ def ontology_findings(
         return findings
     record, taxonomy = records
     docs = {doc.rel: doc for doc in vault.docs}
+    findings.extend(
+        Finding(_CHECK, path, "note path differs from another only by case")
+        for path in case_collisions(docs)
+    )
     tags = asset_findings(vault, profile, record, taxonomy, findings)
     _concepts(vault.book, profile, record, taxonomy, tags, docs, findings)
     expected = taxonomy.notes(vault.book, tags, citation=vault.citation)
@@ -111,7 +116,7 @@ def _concepts(
     findings: list[Finding],
 ) -> None:
     relations = concept_relations(record.relationships, taxonomy.concepts)
-    iri = f"{ONTOLOGY_IRI}{record.source_sha256}:"
+    iri = source_iri(record.source_sha256)
     for concept in record.concepts:
         cid = concept.concept_id
         path = taxonomy.concepts[cid]

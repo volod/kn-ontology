@@ -1,16 +1,18 @@
-"""Concept keys, printed-label checks, and the stable ids built from them.
+"""Concept keys, printed-label checks, and the content keys built from them.
 
-A key is the printed label after Unicode NFC, case folding, one dash and apostrophe form, and
-collapsed whitespace. It is how the book's own apparatus names one term in two places; it is not
-a semantic match. An id is a function of the source checksum and the key, so a concept keeps its
-id across a resume, a re-render, and a correction elsewhere in the book.
+A concept key is the printed label after Unicode NFC, case folding, one dash and apostrophe form,
+and collapsed whitespace. It is how the book's own apparatus names one term in two places; it is
+not a semantic match. A content key is issued by `kn_ontology.keys` from the source checksum,
+the printed label, and the sense: the digest of the sense's own printed definition. An inserted
+definition therefore never takes an existing sense's key, and a label such as ``alpha#1`` never
+meets sense 1 of ``alpha``.
 """
 
-import hashlib
 import re
 import unicodedata
 
-_ID_WIDTH = 16
+from kn_ontology.keys import version_digest
+
 _DASHES = str.maketrans({"\u2010": "-", "\u2011": "-", "\u2012": "-", "\u2013": "-"})
 _QUOTES = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"'})
 _ARTICLE = re.compile(r"(?i)^(?:a|an|the)\s+")
@@ -56,19 +58,8 @@ def is_label(text: str) -> bool:
     return _SENTENCE.search(stripped) is None
 
 
-def concept_id(source_sha256: str, key: str) -> str:
-    """``c-`` plus a digest of the source checksum and the concept key."""
-    return "c-" + _digest(source_sha256, key)
-
-
-def relationship_id(source_sha256: str, kind: str, subject: str, obj: str) -> str:
-    return "r-" + _digest(source_sha256, kind, subject, obj)
-
-
-def proposal_id(source_sha256: str, *parts: str) -> str:
-    return "q-" + _digest(source_sha256, *parts)
-
-
-def _digest(*parts: str) -> str:
-    joined = "\x00".join(parts).encode("utf-8")
-    return hashlib.sha256(joined).hexdigest()[:_ID_WIDTH]
+def sense_digest(definition: str | None) -> str:
+    """The immutable discriminator of a sense: its printed definition, whitespace collapsed."""
+    return version_digest(
+        {} if definition is None else {"definition": " ".join(definition.split())}
+    )

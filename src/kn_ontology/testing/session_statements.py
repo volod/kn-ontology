@@ -18,6 +18,7 @@ from kn_ontology.testing.statements import (
     Claim,
     PlantedInputs,
     bind,
+    chained,
     decide,
     lit,
     obj,
@@ -163,6 +164,8 @@ def session_inputs(profile: DomainProfile, session: SourceRevision) -> PlantedIn
         # A rejected statement cannot be accepted later: the decision is refused, not applied.
         late_reversal,
     ]
+    decisions = chained(decisions)
+    late_reversal = decisions[-1]
     refused = {name: _code(name) for name in claims if _code(name)}
     return PlantedInputs(
         profile=profile,

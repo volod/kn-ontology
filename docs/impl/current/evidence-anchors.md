@@ -21,7 +21,10 @@ of that revision, the `artifact_sha256` the snapshot recorded for it, and one `s
 A `Timebase` is seconds per tick as an exact fraction (`numerator`, `denominator`), for example
 `1/1000` for milliseconds or `1001/30000` for NTSC frames. Empty spans and intervals, a zero
 timebase, and duplicate locator kinds are refused when the reference is read.
-`reference_id(reference)` is `ref-` followed by the SHA-256 of the reference's canonical JSON.
+`reference_id(reference)` is the `ref` [content key](product-core.md#content-keys) of the source,
+the revision key, the artifact path and digest, and the typed selector with its locators. Media
+ticks and timebase enter as exact large integers, so a fraction such as `1/10000000000000000`
+keys without rounding.
 
 Text spans keep the [evidence span](product-core.md#evidence-and-contracts) rules: half-open
 character offsets counted as an `EvidenceSource` document counts them, and the same optional page
@@ -66,8 +69,9 @@ reference ID, status, code, and a detail line, never the content of the target.
 
 `digest-mismatch` means the reference names other bytes than the revision recorded.
 `artifact-integrity` means the stored bytes changed after publication. `unknown-selector` covers
-a selector kind the library does not know and a kind with no registered resolver. A reference that
-does not validate gets the digest of its JSON payload as its ID.
+a selector kind the library does not know and a kind with no registered resolver. A payload that
+is no valid reference is no key input, so its diagnostic keeps a producer-native identifier:
+`payload-` and the version digest of its JSON (`contracts.anchors.payload_id`).
 
 ## Selector resolvers
 
@@ -90,7 +94,7 @@ does not validate gets the digest of its JSON payload as its ID.
 ## Evidence record
 
 `contracts.anchors.EvidenceAnchors` is the `kn-ontology.evidence-anchors` record family, version
-`1.0.0`, with its [committed schema](../../../schemas/kn-ontology.evidence-anchors/1.0.0.schema.json).
+`2.0.0`, with its [committed schema](../../../schemas/kn-ontology.evidence-anchors/2.0.0.schema.json).
 It is an opt-in `EXTENSION_FAMILIES` entry after the source snapshot. It names the collection and
 the snapshot the references were resolved against. Its anchors are sorted by reference ID, and
 each holds the reference, `current`, and the `text`, `media`, or `record` evidence. Validation

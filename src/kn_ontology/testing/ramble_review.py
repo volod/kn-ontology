@@ -22,6 +22,7 @@ from kn_ontology.testing.statements import (
     Claim,
     ValueInput,
     bind,
+    chained,
     decide,
     lit,
     obj,
@@ -224,6 +225,8 @@ class RambleReview:
                 ),
             )
         )
+        # Recorded in time order, so the decisions up to a day are a prefix of the log.
+        recorded = chained(sorted(decisions, key=lambda row: row.decided_at))
         active: list[Statement | dict[str, object]] = [
             statements[row.name]
             for row in CANDIDATES
@@ -238,5 +241,5 @@ class RambleReview:
             ordered(active),
             schemes=[self.scheme],
             identities=[merge],
-            decisions=ordered([row for row in decisions if row.decided_at[:10] <= through]),
+            decisions=ordered([row for row in recorded if row.decided_at[:10] <= through]),
         )

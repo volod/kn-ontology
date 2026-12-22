@@ -1,6 +1,5 @@
 """Check index locators and look for one-edit variants in their expected context."""
 
-import hashlib
 from collections import defaultdict
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -12,6 +11,7 @@ from kn_ontology.contracts.ontology import (
 )
 from kn_ontology.contracts.taxonomy import BookTaxonomyMappings
 from kn_ontology.contracts.term_candidates import BookTermCandidates
+from kn_ontology.keys import text_digest
 from kn_ontology.lexicon.evidence import (
     FlagReason,
     LexiconFlag,
@@ -124,9 +124,7 @@ def _page_flags(
         if found.isdisjoint(singular_phrase(form) for form in forms)
     ]
     if missing:
-        digest = hashlib.sha256(
-            "\0".join(passage.span.text for passage in passages).encode("utf-8")
-        ).hexdigest()
+        digest = text_digest("\0".join(passage.span.text for passage in passages))
         for locator in missing:
             yield _locator_flag(text, locator, digest)
 

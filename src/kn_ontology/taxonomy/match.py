@@ -1,7 +1,5 @@
 """Conservative lexical proposals and context from the book's printed relationships."""
 
-import hashlib
-import json
 from collections import defaultdict
 from collections.abc import Iterator
 from dataclasses import dataclass, replace
@@ -12,7 +10,8 @@ from kn_ontology.contracts.ontology import (
     BookOntology,
     Concept,
 )
-from kn_ontology.contracts.taxonomy import MappingKind, TaxonomyMapping
+from kn_ontology.contracts.taxonomy import MappingKind, TaxonomyMapping, mapping_identity
+from kn_ontology.keys import version_digest
 from kn_ontology.ontology.book import sorted_evidence
 from kn_ontology.ontology.terms import concept_key, singular_key
 from kn_ontology.taxonomy.input import ReferenceConcept, Scheme
@@ -25,6 +24,15 @@ _RELATIONAL: dict[Literal["broader", "related"], tuple[MappingKind, MappingKind]
     "related": ("relatedMatch", "relatedMatch"),
 }
 _RELATIONAL_SCORES = {"broadMatch": 0.72, "narrowMatch": 0.72, "relatedMatch": 0.64}
+# The texts a reviewer reads beside the evidence; any change to one requires a new decision.
+_SUPPORT = (
+    "book_label",
+    "reference_label",
+    "book_match",
+    "reference_match",
+    "book_context",
+    "reference_context",
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -217,31 +225,28 @@ def _record(
     headwords = [span for span in concept.evidence if span.role in ("term", "index-entry")]
     primary = (headwords or concept.evidence)[0]
     evidence = [primary, *(span for span in spans if span != primary)]
-    draft = TaxonomyMapping(
-        mapping_id="m-" + "0" * 64,
-        concept_id=concept.concept_id,
-        book_label=concept.label,
-        scheme_id=scheme.metadata.scheme_id,
-        reference_id=target,
-        reference_label=scheme.concepts[target].label,
-        kind=match.kind,
-        method=match.method,
-        score=match.score,
-        book_match=match.book,
-        reference_match=match.reference,
-        book_context=match.book_context,
-        reference_context=match.reference_context,
-        evidence=evidence,
-    )
-    return draft.model_copy(update={"mapping_id": _mapping_id(draft, terms, scheme)})
-
-
-def _mapping_id(draft: TaxonomyMapping, terms: BookTerms, scheme: Scheme) -> str:
-    payload = draft.model_dump(exclude={"mapping_id", "evidence", "state"})
-    payload["scheme"] = scheme.metadata.model_dump()
+    fields: dict[str, object] = {
+        "concept_id": concept.concept_id,
+        "book_label": concept.label,
+        "scheme_id": scheme.metadata.scheme_id,
+        "reference_id": target,
+        "reference_label": scheme.concepts[target].label,
+        "kind": match.kind,
+        "method": match.method,
+        "score": match.score,
+        "book_match": match.book,
+        "reference_match": match.reference,
+        "book_context": match.book_context,
+        "reference_context": match.reference_context,
+    }
     # Citations move when a vault is split or renamed. Decisions follow the printed blocks and
     # exact supporting text, and a changed scheme or changed reading requires a new decision.
-    payload["evidence"] = sorted(
-        {(span.block_key, span.role, span.method, terms.text(span)) for span in draft.evidence}
-    )
-    return "m-" + hashlib.sha256(json.dumps(payload, sort_keys=True).encode("ascii")).hexdigest()
+    support = {
+        **{name: fields[name] for name in _SUPPORT},
+        "evidence": sorted(
+            {(span.block_key, span.role, span.method, terms.text(span)) for span in evidence}
+        ),
+    }
+    record = {**fields, "support_sha256": version_digest(support), "evidence": evidence}
+    key = mapping_identity(scheme.metadata, record).text
+    return TaxonomyMapping.model_validate({**record, "mapping_id": key})

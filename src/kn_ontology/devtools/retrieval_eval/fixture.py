@@ -17,7 +17,7 @@ from kn_ontology.passages.build import build_passage_catalog
 from kn_ontology.profiles.build import build_statement_set
 from kn_ontology.snapshot.build import SourceArtifact, SourceInput
 from kn_ontology.snapshot.publish import LocalSnapshotPublisher
-from kn_ontology.testing.statements import Claim, bind, decide, obj, producer_object
+from kn_ontology.testing.statements import Claim, bind, chained, decide, obj, producer_object
 
 _ARTIFACT = "notes.txt"
 _RELATION = "leads-to"
@@ -155,7 +155,7 @@ def _record(passages: dict[tuple[str, str], Passage]) -> StatementSet:
                 decisions.append(
                     decide(statement.statement_id, "accepted", "2026-04-01", "Checked notes")
                 )
-    report = build_statement_set(_PROFILE, objects, statements, decisions=decisions)
+    report = build_statement_set(_PROFILE, objects, statements, decisions=chained(decisions))
     if report.diagnostics:
         raise ValueError(f"Invalid benchmark statements: {report.diagnostics}")
     return report.record

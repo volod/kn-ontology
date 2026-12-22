@@ -8,6 +8,7 @@ part of the accepted concepts or relationships. Labels and definitions are the p
 library writes no definition of its own.
 """
 
+from collections.abc import Mapping
 from typing import Annotated, Literal, Self
 
 from pydantic import Field, model_validator
@@ -15,12 +16,15 @@ from pydantic import Field, model_validator
 from kn_ontology.contracts.base import ArtifactContract, StrictRow
 from kn_ontology.contracts.evidence import EvidenceSpan
 from kn_ontology.contracts.vocabulary import RedistributionClass
+from kn_ontology.keys import DIGEST_PATTERN, Identity, identify, key_pattern
 
 ONTOLOGY_SCHEMA_ID: Literal["kn-ontology.ontology"] = "kn-ontology.ontology"
-ONTOLOGY_SCHEMA_VERSION: Literal["1.0.0"] = "1.0.0"
+ONTOLOGY_SCHEMA_VERSION: Literal["2.0.0"] = "2.0.0"
 ONTOLOGY_KIND: Literal["book-ontology"] = "book-ontology"
-CONCEPT_ID_PATTERN = r"^c-[0-9a-f]{16}$"
-_SHA256 = r"^[0-9a-f]{64}$"
+CONCEPT_ID_PATTERN = key_pattern("c")
+RELATIONSHIP_ID_PATTERN = key_pattern("r", "related")
+PROPOSAL_ID_PATTERN = key_pattern("q")
+_SHA256 = DIGEST_PATTERN
 
 ConceptSource = Literal["glossary", "index"]
 RelationKind = Literal["broader", "part-of", "related", "index-subentry"]
@@ -81,12 +85,18 @@ ConceptOrigin = Annotated[GlossarySource | IndexSource, Field(discriminator="kin
 
 
 class Concept(StrictRow):
-    """One accepted concept. `concept_id` is a function of the source checksum and `key`."""
+    """One accepted concept, keyed by the source checksum, its label, and `sense_sha256`.
+
+    `sense` numbers printed senses for display and `key` is the concept key with that number;
+    neither identifies the concept. `sense_sha256` is the digest of the sense's own printed
+    definition, so an inserted definition never moves an existing sense's key.
+    """
 
     concept_id: str = Field(pattern=CONCEPT_ID_PATTERN)
     key: str = Field(min_length=1)
     label: str = Field(min_length=1)
     sense: int | None = Field(default=None, ge=1)
+    sense_sha256: str = Field(pattern=_SHA256)
     sources: list[ConceptOrigin] = Field(min_length=1, max_length=2)
     definition: str | None = None
     aliases: list[ConceptAlias] = Field(default_factory=list)
@@ -108,7 +118,7 @@ class Concept(StrictRow):
 class Relationship(StrictRow):
     """One accepted relationship between two accepted concepts: subject `kind` object."""
 
-    relationship_id: str = Field(pattern=r"^r-[0-9a-f]{16}$")
+    relationship_id: str = Field(pattern=RELATIONSHIP_ID_PATTERN)
     kind: RelationKind
     basis: RelationBasis
     subject: str = Field(pattern=CONCEPT_ID_PATTERN)
@@ -124,9 +134,13 @@ class Relationship(StrictRow):
 
 
 class OntologyProposal(StrictRow):
-    """What the evidence did not settle. `label` keeps the printed text, markers included."""
+    """What the evidence did not settle. `label` keeps the printed text, markers included.
 
-    proposal_id: str = Field(pattern=r"^q-[0-9a-f]{16}$")
+    `block` is the printed block of the claim's first evidence that keys the proposal.
+    """
+
+    proposal_id: str = Field(pattern=PROPOSAL_ID_PATTERN)
+    block: str = Field(min_length=1)
     kind: ProposalKind
     reason: ProposalReason
     method: str = Field(min_length=1)
@@ -134,7 +148,9 @@ class OntologyProposal(StrictRow):
     relation: RelationKind | None = None
     subject_label: str = ""
     object_label: str = ""
-    candidates: list[str] = Field(default_factory=list)
+    candidates: list[Annotated[str, Field(pattern=CONCEPT_ID_PATTERN)]] = Field(
+        default_factory=list
+    )
     evidence: list[EvidenceSpan] = Field(min_length=1)
 
 
@@ -142,7 +158,7 @@ class BookOntology(ArtifactContract):
     """`ontology/ontology.json`: the accepted concepts and relationships, and the proposals."""
 
     schema_id: Literal["kn-ontology.ontology"] = ONTOLOGY_SCHEMA_ID
-    schema_version: Literal["1.0.0"] = ONTOLOGY_SCHEMA_VERSION
+    schema_version: Literal["2.0.0"] = ONTOLOGY_SCHEMA_VERSION
     kind: Literal["book-ontology"] = ONTOLOGY_KIND
     source_sha256: str = Field(pattern=_SHA256)
     concepts: list[Concept] = Field(default_factory=list)
@@ -163,4 +179,55 @@ class BookOntology(ArtifactContract):
         for proposal in self.proposals:
             if any(candidate not in known for candidate in proposal.candidates):
                 raise ValueError("a proposal names a concept the ontology does not hold")
+        _check_keys(self)
         return self
+
+
+def _check_keys(record: BookOntology) -> None:
+    """Refuse any key that a fresh derivation of its identifying fields does not reproduce."""
+    source = record.source_sha256
+    for concept in record.concepts:
+        found = concept_identity(source, concept.label, concept.sense_sha256)
+        _same_key(found, concept.concept_id)
+    for row in record.relationships:
+        found = relationship_identity(source, row.kind, row.subject, row.object)
+        _same_key(found, row.relationship_id)
+    for proposal in record.proposals:
+        _same_key(proposal_identity(source, proposal.model_dump()), proposal.proposal_id)
+
+
+def _same_key(found: Identity, key: str) -> None:
+    if found.text != key:
+        raise ValueError(f"key {key} does not match its identifying fields")
+
+
+def concept_identity(source_sha256: str, label: str, sense_sha256: str) -> Identity:
+    """Recipe `c`: the source checksum, the printed label, and the sense digest."""
+    return identify("c", {"source_sha256": source_sha256, "label": label, "sense": sense_sha256})
+
+
+def relationship_identity(source_sha256: str, kind: str, subject: str, obj: str) -> Identity:
+    """Recipe `r` for a directed relationship, or `related` for the symmetric set of ends."""
+    if kind == "related":
+        return identify("related", {"source_sha256": source_sha256, "ends": [subject, obj]})
+    fields = {"source_sha256": source_sha256, "kind": kind, "subject": subject, "object": obj}
+    return identify("r", fields)
+
+
+# Each proposal record field that identifies the claim, and its member in recipe `q`.
+PROPOSAL_MEMBERS = {
+    "kind": "kind",
+    "reason": "reason",
+    "method": "method",
+    "label": "label",
+    "relation": "relation",
+    "subject_label": "subject",
+    "object_label": "object",
+    "block": "block",
+}
+
+
+def proposal_identity(source_sha256: str, claim: Mapping[str, object]) -> Identity:
+    """Recipe `q` of a proposal's fields: the claim and its printed block, never an offset."""
+    fields = {member: claim.get(name) for name, member in PROPOSAL_MEMBERS.items()}
+    return identify("q", {"source_sha256": source_sha256, **fields})

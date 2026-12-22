@@ -48,16 +48,21 @@ not be assigned to the facet.
 
 Pass a concept or another local node ID to
 `kn_ontology.maps.neighborhood.neighborhood(view, root, max_hops=2, max_nodes=25, max_edges=50)`.
-Traversal follows both edge directions and visits nodes once in breadth-first order, breaking
-ties by node ID. It returns the visited nodes and edges between them in edge ID order, capped by
-the edge budget. Pass zero hops for the root only or zero edges to return nodes alone.
+Traversal follows both edge directions and visits nodes once in breadth-first order, ranking
+ties by node kind, label, and logical record ID. It returns the visited nodes and the edges between
+them ordered by their endpoints' ranks, kind, and relation, capped by the edge budget. A budget
+therefore keeps nodes and edges by that declared rank, never by key value. Pass zero hops for
+the root only or zero edges to return nodes alone.
 
 `kn_ontology.maps.render.map_json(view)` and `map_markdown(view)` return ASCII bytes. JSON uses
-the opt-in `kn-ontology.knowledge-map` version `1.0.0`
-[schema](../../../schemas/kn-ontology.knowledge-map/1.0.0.schema.json). It includes the snapshot
+the opt-in `kn-ontology.knowledge-map` version `2.0.0`
+[schema](../../../schemas/kn-ontology.knowledge-map/2.0.0.schema.json). It includes the snapshot
 ID, pinned profile, scoped completeness, nodes, edges, facets, and a local evidence table. Each
 evidence row carries the exact revision, artifact digest, selector, passage ID, and source citation
-when supplied. Use the [evidence resolver](evidence-anchors.md) to open a cited span.
+when supplied. Node IDs are `node` [keys](product-core.md#content-keys) of a role and its logical
+identifiers. Edge IDs are `edge` keys of a relation between two nodes, or of the one statement an
+edge projects. A repeated node or edge key must repeat the same record. Use the
+[evidence resolver](evidence-anchors.md) to open a cited span.
 
 The same admitted concept has the same node ID across views. A statement edge keeps its link
 when its review state changes. Markdown uses these IDs and the evidence reference IDs as

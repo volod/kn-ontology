@@ -27,11 +27,149 @@ examples of locators and uncertainty, and a pinned synthetic SKOS scheme. It als
 `contracts.catalog.FAMILIES` describes the ontology, term candidates, taxonomy mappings,
 knowledge graph, and corpus graph. `schema_exports()` returns files by relative path with
 canonical bytes. book-ocr imports `FAMILIES` when building its contract catalog. The committed
-schemas cover [ontology](../../../schemas/kn-ontology.ontology/1.0.0.schema.json),
+schemas cover [ontology](../../../schemas/kn-ontology.ontology/2.0.0.schema.json),
 [term candidates](../../../schemas/kn-ontology.term-candidates/1.0.0.schema.json),
-[taxonomy mappings](../../../schemas/kn-ontology.taxonomy-mappings/1.0.0.schema.json),
-[knowledge graph](../../../schemas/kn-ontology.knowledge-graph/1.0.0.schema.json),
-and [corpus graph](../../../schemas/kn-ontology.corpus-graph/1.0.0.schema.json).
+[taxonomy mappings](../../../schemas/kn-ontology.taxonomy-mappings/2.0.0.schema.json),
+[knowledge graph](../../../schemas/kn-ontology.knowledge-graph/2.0.0.schema.json),
+and [corpus graph](../../../schemas/kn-ontology.corpus-graph/2.0.0.schema.json).
+
+### Content keys
+
+Every record family issues its identifiers through
+[kn_ontology.keys](../../../src/kn_ontology/keys/__init__.py) under the
+[identifier scheme](../../design/identifiers.md). The
+[registry schema](../../../schemas/kn-ontology.key-registry/1.0.0.schema.json) holds the
+allocations. A key is `<label>-<32 hex>`: a 16-byte RFC 9562 version 8 UUID whose first three
+digits are the kind code. Every recipe uses layout P, and each record keeps the identifying fields
+its recipe names, so its validator re-derives every key it holds and refuses a mismatch.
+
+| Code | Label | Record | Identified by |
+| ---: | --- | --- | --- |
+| 1 | `c` | Concept | Source checksum, printed label (`concept_label_v1`), `sense_sha256` |
+| 2, 3 | `r`, `related` | Relationship | Source, kind, subject and object; `related` takes the set of two ends |
+| 4 | `q` | Ontology proposal | Source, kind, reason, method, label, relation, endpoint labels, `block` |
+| 5 | `m` | Taxonomy mapping | Concept, pinned scheme edition, reference, kind, method, `support_sha256` |
+| 6 | `entity` | Graph entity | Source, term type, label, printed definition |
+| 7 | `refc` | Graph reference concept | Scheme ID and the scheme's concept identifier |
+| 8 | `lex` | Lexicon flag | Source, reason, observed and expected text, page, context, mapping, evidence |
+| 9 | `hub` | Corpus reference hub | Pinned scheme edition and reference |
+| 10, 11 | `rev`, `snap` | Source revision, snapshot | Source and content digest; collection, base and manifest digest |
+| 12 | `ref` | Evidence reference | Source, revision, artifact and digest, typed selector |
+| 13 to 16 | `st`, `idn`, `dec`, `cf` | Statement, identity, decision, conflict | Their statement-family fields; `dec` includes `previous` |
+| 17, 18 | `pass`, `prev` | Passage, passage revision | Source, document and passage key; passage and text digest |
+| 19, 20 | `node`, `edge` | Map node and edge | Role and logical parts; relation and ends, or one statement |
+| 21 | `cov` | Coverage finding | Snapshot, expectation, basis and finding digests |
+
+A concept's sense digest is the version digest of its printed definition with whitespace
+collapsed (`ontology.terms.sense_digest`). `sense` and `key` only number senses for display, so a
+definition printed before an existing one never moves that sense's key, and a label `alpha#1`
+never meets sense 1 of `alpha`. A mapping's support digest covers both labels, the matched forms
+and contexts, and each evidence block's exact text; its float `score` never identifies it. A saved
+mapping verdict therefore applies only to the exact supporting text it was given for.
+
+```python
+from kn_ontology.keys import KEYS, check_key, identify, issue
+
+fields = {"source_id": "example:pulse", "content": "1" * 64}
+key = issue("rev", fields)
+assert KEYS.kind(key).label == "rev" and identify("rev", fields).text == key
+check_key("rev", key, fields)
+```
+
+`issue(label, fields)` returns a key and `identify` its canonical bytes and identity digest as
+well. `check_key` refuses a key that its fields do not reproduce. `key_pattern(*labels)` returns
+the JSON Schema pattern a field uses: one alternative per accepted kind, fixing the label, the
+kind code, the version and the variant. `version_digest`, `text_digest` and `name_digest` return
+a version digest, an integrity digest of text, and the frozen digest of label-derived vault note
+names. None of them is a key. A payload that is no valid record keeps a producer-native
+`payload-` identifier (`contracts.anchors.payload_id`).
+
+Every dictionary, deduplication and publication boundary applies the conflict rule. A `Ledger`
+admits an exact repeat of canonical bytes and refuses other bytes under one key, and `admit` does
+the same for keyed rows. The ontology's concepts, proposals and relationships, graph reference
+nodes, corpus hubs, anchor outcomes, statement evidence, map nodes and edges and review logs use
+them. A catalog refuses one passage key twice, and every record refuses duplicate keys.
+
+Concept and entity IRIs are the namespace and the key's text form, such as
+`urn:book-ocr:ontology:c-001...`. The native scheme, class and property IRIs stay specific to the
+source (`urn:book-ocr:ontology:<source sha256>:native`). Entity notes are named
+`ontology/entities/<entity key>.md`. Concept, scheme and reference notes keep their label-derived
+names. Note names never differ only by case: names are compared without case, a profile refuses
+two paths that one case-insensitive filesystem would merge, and validation reports them.
+
+The key-module API also derives keys from canonical bytes or a retained identity digest, checks
+typed and scoped references and instance dependencies, and reconciles batches:
+
+```python
+from kn_ontology.keys import CORE, KeySpace, Record
+
+keys = KeySpace()
+example = CORE.kinds[0].positive[0]
+fields = keys.parse_input(example.raw)
+identity = keys.derive("c", fields)
+assert identity.text == example.key
+assert keys.from_canonical("c", identity.canonical) == identity
+assert keys.from_digest("c", identity.digest) == example.key
+binary = keys.to_bytes(example.key)
+assert keys.kind(binary).label == "c"
+assert keys.to_text(binary) == example.key
+assert keys.reconcile([Record(example.key, fields)]) == {example.key: b""}
+```
+
+Project the declared members explicitly. Use `canonical(label, fields)` for the validated
+ASCII bytes. Use Python `Decimal` for typed prices or supply a canonical decimal string.
+Collections take lists. A union carries `type` and `value`. A partial date carries `precision`
+(`year` or `month`) and `value`. A scoped reference carries `key` and `scope`. A native reference
+uses separate typed source and native members. Use `parse_input` for JSON so repeated names
+cannot disappear. `KeyErrorDetail.category` and `.stage` identify a refusal.
+
+Only use `from_digest` with a trusted SHA-256 of the exact canonical bytes. A layout T recipe
+requires a retained UTC day or its identifying instant in `time`. Supplying both checks their
+agreement. With fields, `derive` computes that day and checks an optional `day` argument.
+`reference(rule, value, scope=..., fields=...)` checks a direct or scoped reference against
+its declared `Value`, the expected scope and any identifying fields supplied. Use
+`check_dependencies` on the complete key-to-target map, including roots. Existence checks
+against a store remain the caller's responsibility.
+
+`reconcile` validates a batch in input order. Include any authoritative rows first. Supply fields
+or verified retained digests and the required day. It compares canonical bytes when available
+and returns a fresh mapping of key to attribute bytes only when every check passes. Extensions
+can declare first-seen attributes, one named writer, or a named deterministic aggregation
+function supplied via `aggregators`. Use pure aggregation functions. Store transactions and
+writer authorization belong to the caller.
+
+### Allocation history and verification
+
+[Registry](../../../src/kn_ontology/contracts/key_registry.py) snapshots serialize all fields,
+including defaults, vectors, lifecycle metadata, Unicode pins and allocations, as compact
+key-sorted ASCII JSON. Kinds and allocations are in numeric order. Recipe members and vectors
+keep declaration order. Pin `CORE.canonical()` and its full SHA-256 `CORE.digest`. The digest
+of the 21 kn-ontology allocations is
+`7136d962675b9cbb23b0aa4aed66123f6ff2ecb76889223142445ce4362f10ff`.
+
+- Load pinned bytes with `Registry.read(data, digest)`. Combine producers with
+  `CORE.extend(*kinds, allocations=...)`. Pass all prior verified producer snapshots in
+  `KeySpace(merged, history=prior)`. Construction checks the core, historical allocations,
+  kind definitions, recursion and each registration's vectors. Reserve codes 0x7F0 through
+  0x7FF for explicit `test_mode=True` instances.
+- Use `merged.verify(producing, digest)` before ingesting an artifact with a newer reader.
+  Keep retired kinds in the manifest. Their keys still decode and verify.
+- The [Unicode tables](../../../src/kn_ontology/keys/unicode15.json) pin assignment, whitespace,
+  full folding and NFKC_Casefold mappings. Reproduce them with CPython 3.12 and
+  `.venv/bin/python -m kn_ontology.devtools.unicode_tables`. NFC applies only to the pinned
+  repertoire. The table digest is verified on import.
+- The [identifier inventory](../../../tests/keys/inventory.tsv) declares a role and a
+  disposition for every site, including nested references and rendered names: `registered` for a
+  key issued through a registered recipe, `keep` for a digest, locator or logical identifier
+  whose form stays, and `native` for a producer-native identifier. The
+  [AST check](../../../src/kn_ontology/devtools/identifier_inventory.py) compares call counts
+  by module, enclosing function and helper, including every call into the key module, plus
+  identifier declarations and rendered paths. It refuses any other disposition, and a hash
+  primitive outside `keys/` that computes anything but an integrity digest. A new hash, UUID or
+  derivation site needs review. This static check covers the code patterns it recognizes. It
+  cannot infer identity semantics from arbitrary dynamic Python.
+- Run `make ci` for the inventory, vector, conflict, evolution and compatibility checks. The
+  [coverage matrix](identifier-coverage.md) assigns cases by repository and task.
 
 ### Release compatibility
 
@@ -41,18 +179,22 @@ composes its catalog from `FAMILIES` keeps the same five schemas. Other record f
 `EXTENSION_FAMILIES` with their own schema IDs or versions. A consumer opts in explicitly, for
 example with `schema_exports(FAMILIES + EXTENSION_FAMILIES)`. `published_families()` lists both
 groups, and the repository commits a schema for each. `schema_exports` refuses two families that
-would export one path, so an extension cannot replace a default schema. Each extension is version
-`1.0.0`:
+would export one path, so an extension cannot replace a default schema. A family whose records
+carry keys of the 3.0.0 scheme is at major version `2.0.0`; the others stay at `1.0.0`. In the
+default binding, ontology, taxonomy mappings, knowledge graph and corpus graph are `2.0.0`, and
+term candidates hold no identifier and stay `1.0.0`. The extensions are:
 
-| Family | Record |
-| --- | --- |
-| `kn-ontology.source-snapshot` | [Source snapshot](source-snapshots.md#manifest) manifest |
-| `kn-ontology.evidence-anchors` | [Evidence anchor](evidence-anchors.md#evidence-record) record |
-| `kn-ontology.domain-profile` | [Domain profile](domain-profiles.md#profiles) |
-| `kn-ontology.statements` | [Statement record](domain-profiles.md#statement-record) |
-| `kn-ontology.passage-catalog` | [Passage catalog](passage-index.md#reuse-and-export) |
-| `kn-ontology.knowledge-map` | [Knowledge map](knowledge-maps.md#traversal-and-exports) |
-| `kn-ontology.coverage-profile`, `kn-ontology.coverage-report`, `kn-ontology.coverage-review` | [Coverage profile, report, and review](coverage-profiles.md) |
+| Family | Version | Record |
+| --- | --- | --- |
+| `kn-ontology.source-snapshot` | `2.0.0` | [Source snapshot](source-snapshots.md#manifest) manifest |
+| `kn-ontology.evidence-anchors` | `2.0.0` | [Evidence anchor](evidence-anchors.md#evidence-record) record |
+| `kn-ontology.domain-profile` | `1.0.0` | [Domain profile](domain-profiles.md#profiles) |
+| `kn-ontology.statements` | `2.0.0` | [Statement record](domain-profiles.md#statement-record) |
+| `kn-ontology.passage-catalog` | `2.0.0` | [Passage catalog](passage-index.md#reuse-and-export) |
+| `kn-ontology.knowledge-map` | `2.0.0` | [Knowledge map](knowledge-maps.md#traversal-and-exports) |
+| `kn-ontology.coverage-profile` | `1.0.0` | [Coverage profile](coverage-profiles.md) |
+| `kn-ontology.coverage-report`, `kn-ontology.coverage-review` | `2.0.0` | [Coverage report and review](coverage-profiles.md) |
+| `kn-ontology.key-registry` | `1.0.0` | [Key allocation manifest](#allocation-history-and-verification) |
 
 book-ocr pins one exact kn-ontology ref, and KN Event Horizon and loc-lm-bench inherit it. An
 application that imports the extended Python API in the same environment must resolve that same
@@ -61,8 +203,14 @@ separate environments. Each release names its Git ref, distribution version, the
 versions it supports, and any removal or migration. The baseline is not regenerated to accept a
 regression. Only a new major release replaces it.
 
-The [release baseline](../../../tests/compatibility/release-v2.0.0.json) captures `2.0.0` from a
-clean runtime-only install. `devtools.compatibility` produces and compares these captures:
+The current release is `3.0.0`, tagged `v3.0.0`. Its [release notes](../../release-notes.md#300)
+map every identifier family to its kind and list the schema versions, codecs, renamed entity
+notes, registry digest and reviewed vectors. The reviewed
+[release baseline](../../../tests/compatibility/release-v3.0.0.json) captures the `3.0.0`
+surface, catalogs, schemas and planted outputs from a clean runtime-only install of the `3.0.0`
+wheel. It replaced the `2.0.0` baseline, because kn-ontology keeps no records of earlier releases
+to read. After tagging, `make capture-release REF=v3.0.0` confirms that the tag reproduces its
+bytes. `devtools.compatibility` produces and compares these captures:
 
 - **surface** lists each product module's own public names. It records their kinds, class
   members, constructor and function parameters, enum and literal values, and constant values.

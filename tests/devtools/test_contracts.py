@@ -9,8 +9,8 @@ def test_schema_drift_checks_missing_changed_and_unregistered_files(tmp_path: Pa
     generate(tmp_path)
     assert not check(tmp_path)
 
-    ontology = "kn-ontology.ontology/1.0.0.schema.json"
-    graph = "kn-ontology.knowledge-graph/1.0.0.schema.json"
+    ontology = "kn-ontology.ontology/2.0.0.schema.json"
+    graph = "kn-ontology.knowledge-graph/2.0.0.schema.json"
     unregistered = "kn-ontology.ontology/0.1.0.schema.json"
     (tmp_path / ontology).write_bytes(b"{}")
     (tmp_path / graph).unlink()

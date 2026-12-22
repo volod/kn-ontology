@@ -1,0 +1,415 @@
+site	count	role	disposition
+anchors/resolve:ArtifactReader.artifact definition	1	integrity digest	keep
+anchors/resolve:EvidenceResolver.resolve payload_id	1	producer-native identifier	native
+anchors/resolve:EvidenceResolver.resolve reference_id	1	content key	registered
+anchors/resolve:read_artifact hexdigest	1	integrity digest	keep
+anchors/resolve:read_artifact sha256	1	integrity digest	keep
+contracts/anchors field AnchorDiagnostic.reference_id	1	reference = content key, payload = producer-native identifier	registered, native
+contracts/anchors field EvidenceAnchor.evidence	1	positional locator	keep
+contracts/anchors field EvidenceAnchor.reference_id	1	content key	registered
+contracts/anchors field EvidenceAnchors.collection	1	logical identifier	keep
+contracts/anchors field EvidenceAnchors.schema_id	1	logical identifier	keep
+contracts/anchors field EvidenceAnchors.snapshot_id	1	content key	registered
+contracts/anchors field EvidenceReference.artifact	1	positional locator	keep
+contracts/anchors field EvidenceReference.artifact_sha256	1	integrity digest	keep
+contracts/anchors field EvidenceReference.revision_id	1	content key	registered
+contracts/anchors field EvidenceReference.selector	1	positional locator	keep
+contracts/anchors field EvidenceReference.source_id	1	logical identifier	keep
+contracts/anchors field MediaEvidence.stream	1	positional locator	keep
+contracts/anchors field MediaSelector.stream	1	positional locator	keep
+contracts/anchors field RecordEvidence.field	1	positional locator	keep
+contracts/anchors field RecordEvidence.key	1	producer-native identifier	native
+contracts/anchors field RecordSelector.field	1	positional locator	keep
+contracts/anchors field RecordSelector.key	1	producer-native identifier	native
+contracts/anchors field TextSelector.locators	1	positional locator	keep
+contracts/anchors:EvidenceAnchor._check_identity reference_id	1	content key	registered
+contracts/anchors:payload_id definition	1	producer-native identifier	native
+contracts/anchors:payload_id version_digest	2	producer-native identifier	native
+contracts/anchors:reference_id definition	1	content key	registered
+contracts/anchors:reference_id issue	1	content key	registered
+contracts/base field ArtifactContract.schema_id	1	logical identifier	keep
+contracts/catalog field ContractFamily.schema_id	1	logical identifier	keep
+contracts/corpus_graph field BookConcept.concept_id	1	content key	registered
+contracts/corpus_graph field BookConcept.source_sha256	1	integrity digest	keep
+contracts/corpus_graph field CorpusBook.slug	1	logical identifier	keep
+contracts/corpus_graph field CorpusBook.source_sha256	1	integrity digest	keep
+contracts/corpus_graph field CorpusDecision.decision_id	1	producer-native identifier	native
+contracts/corpus_graph field CorpusDecision.members	1	content key	registered
+contracts/corpus_graph field CorpusHub.hub_id	1	derived = content key, named = logical identifier	registered, keep
+contracts/corpus_graph field CorpusHub.members	1	content key	registered
+contracts/corpus_graph field CorpusKnowledgeGraph.schema_id	1	logical identifier	keep
+contracts/corpus_graph field CorpusMembership.evidence	1	positional locator	keep
+contracts/corpus_graph field CorpusMembership.mapping_id	1	content key	registered
+contracts/corpus_graph field CorpusReference.reference_id	1	producer-native identifier	native
+contracts/corpus_graph field CorpusReference.scheme_id	1	logical identifier	keep
+contracts/corpus_graph field CorpusReference.sha256	1	integrity digest	keep
+contracts/corpus_graph:CorpusHub._check_basis hub_identity	1	content key	registered
+contracts/corpus_graph:CorpusHub._check_basis rendered	1	logical identifier	keep
+contracts/corpus_graph:hub_identity identify	1	content key	registered
+contracts/coverage field ConceptRule.object_id	1	logical identifier	keep
+contracts/coverage field CoverageBasis.catalog_digest	1	version digest	keep
+contracts/coverage field CoverageBasis.collection	1	logical identifier	keep
+contracts/coverage field CoverageBasis.profile_digest	1	version digest	keep
+contracts/coverage field CoverageBasis.snapshot_id	1	content key	registered
+contracts/coverage field CoverageProfile.schema_id	1	logical identifier	keep
+contracts/coverage field CoverageReport.schema_id	1	logical identifier	keep
+contracts/coverage field CoverageReview.finding_id	1	content key	registered
+contracts/coverage field CoverageReview.schema_id	1	logical identifier	keep
+contracts/coverage field CoverageScope.scope_id	1	logical identifier	keep
+contracts/coverage field CoverageScope.tags	1	logical identifier	keep
+contracts/coverage field Expectation.expectation_id	1	logical identifier	keep
+contracts/coverage field Finding.evidence	1	content key	registered
+contracts/coverage field Finding.record_ids	1	derived = content key, named = logical identifier	registered, keep
+contracts/coverage field IdentityRule.members	1	logical identifier	keep
+contracts/coverage field RelationRule.subject	1	logical identifier	keep
+contracts/coverage:CoverageReview._check_review finding_id	1	content key	registered
+contracts/coverage:finding_id definition	1	content key	registered
+contracts/coverage:finding_id issue	1	content key	registered
+contracts/coverage:finding_id version_digest	2	version digest	keep
+contracts/evidence field EvidenceCore.doc_id	1	positional locator	keep
+contracts/evidence field EvidenceSpan.locators	1	positional locator	keep
+contracts/evidence field NoteLocator.anchor	1	positional locator	keep
+contracts/evidence field PageLocator.block_id	1	positional locator	keep
+contracts/evidence:EvidenceSpan.block_key definition	1	positional locator	keep
+contracts/graph field BookKnowledgeGraph.schema_id	1	logical identifier	keep
+contracts/graph field BookKnowledgeGraph.source_sha256	1	integrity digest	keep
+contracts/graph field ConceptNode.node_id	1	content key	registered
+contracts/graph field EntityNode.evidence	1	positional locator	keep
+contracts/graph field EntityNode.node_id	1	content key	registered
+contracts/graph field GraphEdge.evidence	1	positional locator	keep
+contracts/graph field GraphEdge.mapping_id	1	content key	registered
+contracts/graph field GraphEdge.object	1	term = content key, page or structure = producer-native identifier	registered, native
+contracts/graph field GraphEdge.subject	1	term = content key, page or structure = producer-native identifier	registered, native
+contracts/graph field NativeScheme.scheme_id	1	logical identifier	keep
+contracts/graph field PageNode.node_id	1	producer-native identifier	native
+contracts/graph field ReferenceConcept.reference_id	1	producer-native identifier	native
+contracts/graph field StructureNode.node_id	1	producer-native identifier	native
+contracts/graph field StructureNode.structure_id	1	producer-native identifier	native
+contracts/graph:entity_identity identify	1	content key	registered
+contracts/graph:node_key definition	1	content key	registered
+contracts/graph:node_key entity_identity	1	content key	registered
+contracts/graph:node_key reference_identity	1	content key	registered
+contracts/graph:reference_identity identify	1	content key	registered
+contracts/key_recipe field Kind.members	1	logical identifier	keep
+contracts/key_recipe field Member.field_id	1	logical identifier	keep
+contracts/key_recipe field Member.name	1	logical identifier	keep
+contracts/key_recipe field Positive.key	1	content key	registered
+contracts/key_recipe field Value.members	1	logical identifier	keep
+contracts/key_registry field Registry.schema_id	1	logical identifier	keep
+contracts/key_registry field Registry.tables_sha256	1	integrity digest	keep
+contracts/key_registry:Registry.digest hexdigest	1	integrity digest	keep
+contracts/key_registry:Registry.digest sha256	1	integrity digest	keep
+contracts/knowledge_map field KnowledgeMap.collection	1	logical identifier	keep
+contracts/knowledge_map field KnowledgeMap.evidence	1	content key	registered
+contracts/knowledge_map field KnowledgeMap.schema_id	1	logical identifier	keep
+contracts/knowledge_map field KnowledgeMap.snapshot_id	1	content key	registered
+contracts/knowledge_map field MapAlignment.decisions	1	content key	registered
+contracts/knowledge_map field MapClaim.decisions	1	content key	registered
+contracts/knowledge_map field MapEdge.edge_id	1	content key	registered
+contracts/knowledge_map field MapEdge.evidence	1	content key	registered
+contracts/knowledge_map field MapEdge.object	1	content key	registered
+contracts/knowledge_map field MapEdge.subject	1	content key	registered
+contracts/knowledge_map field MapEvidence.passage_id	1	content key	registered
+contracts/knowledge_map field MapEvidence.reference_id	1	content key	registered
+contracts/knowledge_map field MapNode.evidence	1	content key	registered
+contracts/knowledge_map field MapNode.node_id	1	content key	registered
+contracts/knowledge_map field MapNode.record_id	1	derived = content key, named = logical identifier	registered, keep
+contracts/knowledge_map:KnowledgeMap._check_claim reference_id	1	content key	registered
+contracts/knowledge_map:MapEvidence._check_id definition	1	content key	registered
+contracts/knowledge_map:MapEvidence._check_id reference_id	1	content key	registered
+contracts/knowledge_map:_ordered_ids definition	1	content key	registered
+contracts/knowledge_map:claim_edge_id definition	1	content key	registered
+contracts/knowledge_map:claim_edge_id issue	1	content key	registered
+contracts/knowledge_map:edge_id definition	1	content key	registered
+contracts/knowledge_map:edge_id issue	1	content key	registered
+contracts/knowledge_map:node_id definition	1	content key	registered
+contracts/knowledge_map:node_id issue	1	content key	registered
+contracts/ontology field BookOntology.schema_id	1	logical identifier	keep
+contracts/ontology field BookOntology.source_sha256	1	integrity digest	keep
+contracts/ontology field Concept.concept_id	1	content key	registered
+contracts/ontology field Concept.evidence	1	positional locator	keep
+contracts/ontology field Concept.key	1	producer-native identifier	native
+contracts/ontology field Concept.sense_sha256	1	version digest	keep
+contracts/ontology field ConceptAlias.evidence	1	positional locator	keep
+contracts/ontology field IndexLocator.evidence	1	positional locator	keep
+contracts/ontology field IndexSource.locators	1	positional locator	keep
+contracts/ontology field OntologyProposal.candidates	1	content key	registered
+contracts/ontology field OntologyProposal.evidence	1	positional locator	keep
+contracts/ontology field OntologyProposal.proposal_id	1	content key	registered
+contracts/ontology field Relationship.evidence	1	positional locator	keep
+contracts/ontology field Relationship.object	1	content key	registered
+contracts/ontology field Relationship.relationship_id	1	content key	registered
+contracts/ontology field Relationship.subject	1	content key	registered
+contracts/ontology:_check_keys concept_identity	1	content key	registered
+contracts/ontology:_check_keys proposal_identity	1	content key	registered
+contracts/ontology:_check_keys relationship_identity	1	content key	registered
+contracts/ontology:_same_key definition	1	content key	registered
+contracts/ontology:concept_identity identify	1	content key	registered
+contracts/ontology:proposal_identity identify	1	content key	registered
+contracts/ontology:relationship_identity identify	2	content key	registered
+contracts/passages field Passage.passage_id	1	content key	registered
+contracts/passages field Passage.passage_revision_id	1	content key	registered
+contracts/passages field PassageCatalog.collection	1	logical identifier	keep
+contracts/passages field PassageCatalog.schema_id	1	logical identifier	keep
+contracts/passages field PassageCatalog.snapshot_id	1	content key	registered
+contracts/passages field PassageDiagnostic.passage_id	1	content key	registered
+contracts/passages field PassageDiagnostic.source_id	1	logical identifier	keep
+contracts/passages field PassageLocation.document_id	1	positional locator	keep
+contracts/passages field PassageLocation.key	1	producer-native identifier	native
+contracts/passages field PassagePartition.input_sha256	1	version digest	keep
+contracts/passages field PassagePartition.revision_id	1	content key	registered
+contracts/passages field PassagePartition.source_id	1	logical identifier	keep
+contracts/passages field PassageSpec.artifact	1	positional locator	keep
+contracts/passages field PassageSpec.selector	1	positional locator	keep
+contracts/passages field SourcePassages.revision_id	1	content key	registered
+contracts/passages field SourcePassages.source_id	1	logical identifier	keep
+contracts/passages:Passage._check_identity passage_id	1	content key	registered
+contracts/passages:Passage._check_identity passage_revision_id	1	content key	registered
+contracts/passages:passage_id definition	1	content key	registered
+contracts/passages:passage_id issue	1	content key	registered
+contracts/passages:passage_revision_id definition	1	content key	registered
+contracts/passages:passage_revision_id issue	1	content key	registered
+contracts/passages:passage_revision_id text_digest	1	integrity digest	keep
+contracts/profile_diagnostics field ProfileDiagnostic.target_id	1	derived = content key, named = logical identifier, payload = producer-native identifier	registered, keep, native
+contracts/profiles field ConceptRef.reference_id	1	producer-native identifier	native
+contracts/profiles field ConceptRef.scheme_id	1	logical identifier	keep
+contracts/profiles field DomainProfile.schema_id	1	logical identifier	keep
+contracts/profiles field ObjectType.name	1	logical identifier	keep
+contracts/profiles field ProfileRef.sha256	1	version digest	keep
+contracts/profiles field PropertyType.name	1	logical identifier	keep
+contracts/profiles field QualifierField.name	1	logical identifier	keep
+contracts/profiles:profile_ref version_digest	1	version digest	keep
+contracts/snapshot field ProvenanceEntry.name	1	logical identifier	keep
+contracts/snapshot field ProvenanceEntry.sha256	1	integrity digest	keep
+contracts/snapshot field SnapshotArtifact.path	1	positional locator	keep
+contracts/snapshot field SnapshotArtifact.sha256	1	integrity digest	keep
+contracts/snapshot field SnapshotChange.previous_revision_id	1	content key	registered
+contracts/snapshot field SnapshotChange.revision_id	1	content key	registered
+contracts/snapshot field SnapshotChange.source_id	1	logical identifier	keep
+contracts/snapshot field SourceRevision.content_sha256	1	version digest	keep
+contracts/snapshot field SourceRevision.revision_id	1	content key	registered
+contracts/snapshot field SourceRevision.source_id	1	logical identifier	keep
+contracts/snapshot field SourceSnapshot.collection	1	logical identifier	keep
+contracts/snapshot field SourceSnapshot.schema_id	1	logical identifier	keep
+contracts/snapshot field SourceSnapshot.snapshot_id	1	content key	registered
+contracts/snapshot:SourceRevision._check_identity content_sha256	1	version digest	keep
+contracts/snapshot:SourceRevision._check_identity revision_id	1	content key	registered
+contracts/snapshot:SourceSnapshot._check_manifest snapshot_id	1	content key	registered
+contracts/snapshot:content_sha256 definition	1	version digest	keep
+contracts/snapshot:content_sha256 version_digest	1	version digest	keep
+contracts/snapshot:revision_id definition	1	content key	registered
+contracts/snapshot:revision_id issue	1	content key	registered
+contracts/snapshot:snapshot_id definition	1	content key	registered
+contracts/snapshot:snapshot_id issue	1	content key	registered
+contracts/snapshot:snapshot_id version_digest	1	version digest	keep
+contracts/statement_set field ConflictFinding.conflict_id	1	content key	registered
+contracts/statement_set field ConflictFinding.statements	1	content key	registered
+contracts/statement_set field ConflictFinding.subject	1	derived = content key, named = logical identifier	registered, keep
+contracts/statement_set field IdentityProposal.identity_id	1	content key	registered
+contracts/statement_set field IdentityProposal.members	1	logical identifier	keep
+contracts/statement_set field ReviewDecision.decision_id	1	content key	registered
+contracts/statement_set field ReviewDecision.superseded_by	1	content key	registered
+contracts/statement_set field ReviewDecision.target	1	content key	registered
+contracts/statement_set field ReviewedIdentity.decisions	1	content key	registered
+contracts/statement_set field ReviewedStatement.decisions	1	content key	registered
+contracts/statement_set field ReviewedStatement.superseded_by	1	content key	registered
+contracts/statement_set field StatementSet.decisions	1	content key	registered
+contracts/statement_set field StatementSet.schema_id	1	logical identifier	keep
+contracts/statement_set field StatementSet.statements	1	content key	registered
+contracts/statement_set:ConflictFinding._check_pair conflict_id	1	content key	registered
+contracts/statement_set:IdentityProposal._check_identity identity_id	1	content key	registered
+contracts/statement_set:ReviewDecision._check_decision decision_id	1	content key	registered
+contracts/statement_set:conflict_id definition	1	content key	registered
+contracts/statement_set:conflict_id issue	1	content key	registered
+contracts/statement_set:decision_id definition	1	content key	registered
+contracts/statement_set:decision_id issue	1	content key	registered
+contracts/statement_set:identity_id definition	1	content key	registered
+contracts/statement_set:identity_id issue	1	content key	registered
+contracts/statement_set:make_decision decision_id	1	content key	registered
+contracts/statement_set:make_identity identity_id	1	content key	registered
+contracts/statements field ObjectMapping.reference_id	1	producer-native identifier	native
+contracts/statements field ObjectMapping.scheme_id	1	logical identifier	keep
+contracts/statements field ObjectValue.object_id	1	logical identifier	keep
+contracts/statements field ProducerObject.evidence	1	content key	registered
+contracts/statements field ProducerObject.object_id	1	logical identifier	keep
+contracts/statements field Qualifier.name	1	logical identifier	keep
+contracts/statements field Statement.statement_id	1	content key	registered
+contracts/statements field StatementBody.evidence	1	content key	registered
+contracts/statements field StatementBody.subject	1	logical identifier	keep
+contracts/statements:Statement._check_identity statement_id	1	content key	registered
+contracts/statements:StatementBody._check_rows reference_id	1	content key	registered
+contracts/statements:make_statement statement_id	1	content key	registered
+contracts/statements:sorted_evidence reference_id	1	content key	registered
+contracts/statements:statement_id definition	1	content key	registered
+contracts/statements:statement_id issue	1	content key	registered
+contracts/statements:statement_id reference_id	1	content key	registered
+contracts/structure field ReferenceTarget.block_id	1	positional locator	keep
+contracts/structure field ReferenceTarget.doc_id	1	positional locator	keep
+contracts/taxonomy field BookTaxonomyMappings.schema_id	1	logical identifier	keep
+contracts/taxonomy field BookTaxonomyMappings.source_sha256	1	integrity digest	keep
+contracts/taxonomy field MappingFields.concept_id	1	content key	registered
+contracts/taxonomy field MappingFields.mapping_id	1	content key	registered
+contracts/taxonomy field MappingFields.reference_id	1	producer-native identifier	native
+contracts/taxonomy field MappingFields.scheme_id	1	logical identifier	keep
+contracts/taxonomy field MappingFields.support_sha256	1	version digest	keep
+contracts/taxonomy field ReferenceScheme.scheme_id	1	logical identifier	keep
+contracts/taxonomy field ReferenceScheme.sha256	1	integrity digest	keep
+contracts/taxonomy field TaxonomyMapping.evidence	1	positional locator	keep
+contracts/taxonomy:BookTaxonomyMappings._check_keys mapping_identity	1	content key	registered
+contracts/taxonomy:mapping_identity identify	1	content key	registered
+contracts/term_candidates field BookTermCandidates.candidates	1	producer-native identifier	native
+contracts/term_candidates field BookTermCandidates.schema_id	1	logical identifier	keep
+contracts/term_candidates field BookTermCandidates.source_sha256	1	integrity digest	keep
+contracts/term_candidates field TermCandidate.evidence	1	positional locator	keep
+corpus/graph:_membership_key definition	1	producer-native identifier	native
+corpus/graph:_reference_hubs hub_identity	1	content key	registered
+corpus/graph:_review_hub rendered	1	logical identifier	keep
+corpus/links:exists rendered	1	positional locator	keep
+coverage/evaluate:_finding reference_id	1	content key	registered
+coverage/evaluate:evaluate_coverage version_digest	2	version digest	keep
+coverage/review field CoverageChange.after_id	1	content key	registered
+coverage/review field CoverageChange.before_id	1	content key	registered
+coverage/review field CoverageChange.expectation_id	1	logical identifier	keep
+coverage/review:adjudicate finding_id	1	content key	registered
+coverage/review:compare_coverage finding_id	2	content key	registered
+graph/native:_mapped reference_identity	1	content key	registered
+graph/skos:_reference_iri definition	1	producer-native identifier	native
+graph/skos:_reference_iri rendered	1	producer-native identifier	native
+graph/skos:module rendered	1	logical identifier	keep
+graph/skos:skos_turtle rendered	2	content key	registered
+graph/terms:entity_nodes entity_identity	1	content key	registered
+keys/__init__:KeySpace._identity _pack	1	content key	registered
+keys/__init__:KeySpace._identity hexdigest	1	identity digest	registered
+keys/__init__:KeySpace._identity sha256	1	identity digest	registered
+keys/__init__:KeySpace._material _pack	1	content key	registered
+keys/__init__:KeySpace.from_digest _pack	1	content key	registered
+keys/__init__:KeySpace.from_digest definition	1	identity digest	registered
+keys/__init__:check_key definition	1	content key	registered
+keys/__init__:check_key issue	1	content key	registered
+keys/__init__:issue identify	1	content key	registered
+keys/_codec:_pack digest	1	content key	registered
+keys/_codec:_pack hexdigest	1	content key	registered
+keys/_codec:_pack sha256	1	content key	registered
+keys/_digests:name_digest definition	1	positional locator	keep
+keys/_digests:name_digest hexdigest	1	positional locator	keep
+keys/_digests:name_digest sha256	1	positional locator	keep
+keys/_digests:text_digest definition	1	integrity digest	keep
+keys/_digests:text_digest hexdigest	1	integrity digest	keep
+keys/_digests:text_digest sha256	1	integrity digest	keep
+keys/_digests:version_digest definition	1	version digest	keep
+keys/_digests:version_digest hexdigest	1	version digest	keep
+keys/_digests:version_digest sha256	1	version digest	keep
+keys/_recipe:collection definition	1	logical identifier	keep
+keys/_recipe:field definition	1	logical identifier	keep
+keys/_scalars:module hexdigest	1	integrity digest	keep
+keys/_scalars:module sha256	1	integrity digest	keep
+lexicon/evidence field LexiconFlag.entry_id	1	content key	registered
+lexicon/evidence field LexiconFlag.mapping_id	1	content key	registered
+lexicon/evidence:RecognitionText.flag issue	1	content key	registered
+lexicon/labels field Label.mapping_id	1	content key	registered
+lexicon/labels:_page_flags text_digest	1	version digest	keep
+maps/graph:Graph.link claim_edge_id	1	content key	registered
+maps/graph:Graph.link edge_id	1	content key	registered
+maps/graph:Graph.references definition	1	content key	registered
+maps/graph:_add_alignment node_id	3	content key	registered
+maps/graph:add_claims node_id	3	content key	registered
+maps/graph:add_claims reference_id	1	content key	registered
+maps/graph:add_concepts node_id	1	content key	registered
+maps/graph:concept_ids definition	1	content key	registered
+maps/graph:object_refs reference_id	1	content key	registered
+maps/retrieval field GraphOrigin.link_id	1	content key	registered
+maps/retrieval field GraphOrigin.root_node_id	1	content key	registered
+maps/retrieval field GraphOrigin.seed_passage_id	1	content key	registered
+maps/retrieval:ReviewedExpansion.__init__ reference_id	1	content key	registered
+maps/scope:ScopedInputs.members definition	1	producer-native identifier	native
+maps/scope:_catalog_evidence reference_id	1	content key	registered
+maps/scope:admitted reference_id	1	content key	registered
+maps/source:_add_mentions node_id	1	content key	registered
+maps/source:_add_support node_id	1	content key	registered
+maps/source:_add_support reference_id	1	content key	registered
+maps/source:_source_path node_id	4	content key	registered
+maps/source:add_sources reference_id	1	content key	registered
+ontology/book field Draft.concept_id	1	content key	registered
+ontology/book field Draft.sense_sha256	1	version digest	keep
+ontology/book:Book.add concept_identity	1	content key	registered
+ontology/book:Book.propose proposal_identity	1	content key	registered
+ontology/claims:Span.evidence definition	1	positional locator	keep
+ontology/documents field SourceDoc.doc_id	1	positional locator	keep
+ontology/documents field SourceDoc.node_id	1	producer-native identifier	native
+ontology/documents:SourceDoc.evidence definition	1	positional locator	keep
+ontology/relations:accept_relations relationship_identity	1	content key	registered
+ontology/terms:concept_key definition	1	producer-native identifier	native
+ontology/terms:phrase_key definition	1	producer-native identifier	native
+ontology/terms:sense_digest definition	1	version digest	keep
+ontology/terms:sense_digest version_digest	1	version digest	keep
+ontology/terms:singular_key definition	1	producer-native identifier	native
+passages/build:_build_passage passage_id	1	content key	registered
+passages/build:_passage passage_revision_id	1	content key	registered
+passages/build:_spec_digest definition	1	version digest	keep
+passages/build:_spec_digest version_digest	1	version digest	keep
+passages/build:restrict_passage_catalog reference_id	1	content key	registered
+port:EvidenceSource.source_sha256 definition	1	integrity digest	keep
+port:VaultConventions.slug definition	1	integrity digest	keep
+profiles/build:check is_identity	1	content key	registered
+profiles/conflicts:find_conflicts conflict_id	1	content key	registered
+profiles/identity:_shared_reference make_identity	1	content key	registered
+profiles/identity:reviewed_identities payload_id	1	producer-native identifier	native
+profiles/review:_transition_problem is_identity	1	content key	registered
+profiles/validate:ProfileValidator.objects payload_id	1	producer-native identifier	native
+profiles/validate:ProfileValidator.objects version_digest	1	version digest	keep
+profiles/validate:ProfileValidator.statements definition	1	content key	registered
+profiles/validate:ProfileValidator.statements payload_id	1	producer-native identifier	native
+snapshot/build field SourceInput.source_id	1	logical identifier	keep
+snapshot/build:build_snapshot snapshot_id	1	content key	registered
+snapshot/build:source_revision content_sha256	1	version digest	keep
+snapshot/build:source_revision hexdigest	1	integrity digest	keep
+snapshot/build:source_revision revision_id	1	content key	registered
+snapshot/build:source_revision sha256	1	integrity digest	keep
+snapshot/publish:LocalSnapshotPublisher._store_object hexdigest	2	integrity digest	keep
+snapshot/publish:LocalSnapshotPublisher._store_object sha256	2	integrity digest	keep
+snapshot/publish:LocalSnapshotPublisher.artifact definition	1	integrity digest	keep
+snapshot/publish:LocalSnapshotPublisher.artifact hexdigest	1	integrity digest	keep
+snapshot/publish:LocalSnapshotPublisher.artifact sha256	1	integrity digest	keep
+snapshot/publish:LocalSnapshotPublisher.snapshot _is_snapshot_id	1	content key	registered
+snapshot/publish:_is_snapshot_id definition	1	content key	registered
+taxonomy/input field ReferenceConcept.concept_id	1	producer-native identifier	native
+taxonomy/input field SchemeInput.scheme_id	1	logical identifier	keep
+taxonomy/input:SchemeInput.path definition	1	integrity digest	keep
+taxonomy/input:load_scheme hexdigest	1	integrity digest	keep
+taxonomy/input:load_scheme sha256	1	integrity digest	keep
+taxonomy/match:_record mapping_identity	1	content key	registered
+taxonomy/match:_record version_digest	1	version digest	keep
+testing/knowledge_maps:_record _accept_identity	2	content key	registered
+testing/knowledge_maps:_record make_identity	2	content key	registered
+testing/markdown field MemoryEvidenceSource.source_sha256	1	integrity digest	keep
+testing/markdown:MemoryEvidenceSource.from_documents hexdigest	1	integrity digest	keep
+testing/markdown:MemoryEvidenceSource.from_documents sha256	1	integrity digest	keep
+testing/planted:_example rendered	4	positional locator	keep
+testing/ramble_review:RambleReview.build make_identity	1	content key	registered
+testing/ramble_review:RambleReview.candidates definition	1	producer-native identifier	native
+testing/ramble_transcripts field Session.source_id	1	logical identifier	keep
+testing/ramble_transcripts field Turn.speaker_id	1	producer-native identifier	native
+testing/schemes:scheme_manifest hexdigest	1	integrity digest	keep
+testing/schemes:scheme_manifest sha256	1	integrity digest	keep
+testing/session_statements:session_inputs make_identity	2	content key	registered
+testing/statements:PlantedInputs.key definition	1	producer-native identifier	native
+testing/statements:PlantedInputs.key payload_id	1	producer-native identifier	native
+vault/metadata:concept_paths rendered	1	positional locator	keep
+vault/metadata:key_iri definition	1	content key	registered
+vault/metadata:module rendered	1	positional locator	keep
+vault/metadata:source_iri definition	1	logical identifier	keep
+vault/metadata:source_iri rendered	1	logical identifier	keep
+vault/notes:_hub rendered	1	positional locator	keep
+vault/notes:_proposals rendered	1	positional locator	keep
+vault/notes:_relations rendered	1	positional locator	keep
+vault/notes:add_mapping_notes rendered	1	positional locator	keep
+vault/notes:ontology_notes rendered	1	positional locator	keep
+vault/profiles:_entity_class rendered	1	positional locator	keep
+vault/profiles:_typed_notes rendered	2	entity = content key, property = positional locator	registered, keep
+vault/taxonomy:VaultTaxonomy.__post_init__ rendered	1	positional locator	keep
+vault/taxonomy:VaultTaxonomy._accept rendered	1	positional locator	keep
+vault/taxonomy:VaultTaxonomy._name name_digest	1	positional locator	keep
+vault/taxonomy:_key definition	1	positional locator	keep
+vault/validate/profiles:_note_findings rendered	1	positional locator	keep
+vault/validate/types field RenderedVault.source_sha256	1	integrity digest	keep
+vault/validate/types:VaultNote.path definition	1	positional locator	keep

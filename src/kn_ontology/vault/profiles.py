@@ -13,7 +13,6 @@ from kn_ontology.vault.metadata import (
     ENTITY_DIR,
     MAPPED_KEYS,
     NATIVE_HUB,
-    ONTOLOGY_IRI,
     PROPERTY_DIR,
     RELATION_KEYS,
     TAG_DICTIONARY,
@@ -21,9 +20,12 @@ from kn_ontology.vault.metadata import (
     OntologyProfile,
     Properties,
     ascii_markdown,
+    case_collisions,
     cited,
     evidence_links,
     front_matter,
+    key_iri,
+    source_iri,
     wiki,
 )
 from kn_ontology.vault.notes import (
@@ -80,7 +82,7 @@ def apply_profile(
         if cycle_review:
             props: Properties = {"bocr_kind": "tag_hierarchy_review", "book": book}
             notes[CYCLE_REVIEW] = front_matter(cited(props, CYCLE_TITLE, citation)) + cycle_review
-    iri = f"{ONTOLOGY_IRI}{record.source_sha256}:"
+    iri = source_iri(record.source_sha256)
     _concept_notes(notes, record, taxonomy, profile, book, tags, iri, citation)
     for path, kind, title in _REVIEW_NOTES:
         if path in notes:
@@ -97,6 +99,9 @@ def apply_profile(
     if profile in {OntologyProfile.OPEN_ONTOLOGIES, OntologyProfile.ONTOMARK}:
         notes.update(_typed_notes(profile, entities, book, iri, citation))
         notes[CONCEPTS_HUB] += f"\n[Ontology vocabulary]({VOCABULARY})\n"
+    clashes = case_collisions([*notes, *assets])
+    if clashes:
+        raise ValueError(f"vault paths differ only by case: {', '.join(clashes)}")
     return assets
 
 
@@ -176,7 +181,7 @@ def concept_metadata(
         return props, {}
     if profile == OntologyProfile.ONTOMARK:
         props.update(
-            {"type": "class", "iri": iri + concept.concept_id, "subclass-of": links["broader"]}
+            {"type": "class", "iri": key_iri(concept.concept_id), "subclass-of": links["broader"]}
         )
     else:
         props.update({"bocr_kind": "concept", "tags": [CONCEPT_TAG]})
@@ -209,7 +214,7 @@ def _typed_notes(
             notes[f"{PROPERTY_DIR}/{name}.md"] = front_matter(props) + f"\n# {name}\n"
     rows = [f"- {wiki(path)}" for path in notes]
     for entity in sorted(entities, key=lambda row: (row.label.casefold(), row.node_id)):
-        path = f"{ENTITY_DIR}/{entity.node_id.split(':', 1)[1]}.md"
+        path = f"{ENTITY_DIR}/{entity.node_id}.md"
         notes[path] = _entity_note(entity, profile, book, iri, citation)
         rows.append(f"- {note_text(entity.label)} {wiki(path)}")
     props = cited({"bocr_kind": "ontology_vocabulary", "book": book}, VOCABULARY_TITLE, citation)
@@ -235,7 +240,7 @@ def _entity_note(
     }
     props = cited(props, node.label, citation)
     if profile == OntologyProfile.ONTOMARK:
-        props.update({"type": "individual", "instance-of": [cls], "iri": iri + node.node_id})
+        props.update({"type": "individual", "instance-of": [cls], "iri": key_iri(node.node_id)})
     else:
         props["type"] = cls
     body = f"\n# {note_text(node.label)}\n\n> {note_text(node.definition)}\n\n"

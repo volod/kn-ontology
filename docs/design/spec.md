@@ -203,6 +203,94 @@ release until the behavior is restored or the change waits for the next major re
 Package-level replay, application scoring, and dependency rollouts are verified in the consuming
 repositories.
 
+## Keys, digests, and typed references
+
+Consumers store, index, and join kn-ontology records in databases and lakes, and producers and
+applications cite each other's records. Released digest-derived record identifiers keep either 64
+or 256 hash bits, with several incompatible input encodings and textual prefixes. Concept,
+relationship, and proposal IDs keep 64 bits, which risks collisions in a large corpus. Mapping,
+statement, reference, revision, and snapshot IDs keep all 256 bits as 64 hexadecimal characters,
+which makes keys and every index over them several times larger than needed. Hash keys also arrive
+in random order. KN Event Horizon measured 3 to 10 times slower B-tree inserts for them than for
+time-ordered keys, and Parquet key lookups that read every row group. Only some reference fields
+check which kind of record they name. An identifier cannot change cheaply once consumers store it,
+so release `3.0.0` fixes one scheme for the whole system.
+
+The [identifier specification](identifiers.md) is normative and fixes every bit, byte, and
+character. In summary:
+
+- **Roles.** Each identifying value has one: content key, operation key, identity digest, opaque
+  identifier (UUIDv7), archive identity, integrity digest, version digest, journal hash link,
+  logical identifier, positional locator, or producer-native identifier.
+- **Recipes.** Each kind has an immutable identity recipe with:
+  - canonical member names mapped explicitly to stable field IDs;
+  - one declared type per field;
+  - normalizers that pin their Unicode data;
+  - scoped or direct references;
+  - an attribute policy.
+
+  Code projects it explicitly, never by enumerating model or table fields.
+- **Canonical key bytes.** Compact, key-sorted, ASCII-escaped JSON, validated in a fixed order. It
+  has exact grammars for decimals, which are never rounded, large integers, instants, dates, sets,
+  multisets, and references. Floats, disallowed nulls, lone surrogates, and NUL are refused;
+  optional null object members are omitted.
+- **Content key.** A 16-byte RFC 9562 version 8 UUID derived in two stages. `D` is the SHA-256 of
+  the canonical bytes, and `H` is the SHA-256 of a `kn-key/v1` domain tag, the kind code, and `D`.
+  A 12-bit kind code below `0x800` comes first. Layout P follows it with 110 bits of `H`. Layout T
+  follows it with a 16-bit UTC day, equal to Iceberg's `day()` value, and then 94 bits of `H`.
+  Layout T is for append-heavy kinds whose recipe already holds a retained, immutable identifying
+  instant, and deriving it from `D` also needs that day.
+- **Codecs.** The text form is `<label>-<32 lowercase hex>`, matched in full. File names, member
+  paths, and IRIs are separate codecs built from it.
+- **Registry.** Kind codes are assigned by range: kn-ontology `0x001` to `0x0FF`, book-ocr `0x100`
+  to `0x1FF`, KN Event Horizon `0x200` to `0x3FF`. Each registry snapshot is a canonically
+  serialized manifest with a SHA-256 digest that artifacts pin. A reader may use a verified
+  compatible superset, and adding unrelated kinds re-keys nothing.
+- **Conflicts.** Every reference field declares the kinds and scope it accepts. Every boundary that
+  creates or deduplicates keys compares canonical identities, and treats different identities under
+  one key as a conflict, never as a merge.
+- **Meaning and history.** No decision, winner, grouping, or order of events depends on key values,
+  directly or indirectly. A content revision and its occurrences in a named history are separate
+  identities, validated for one root, one head, no forks, and compare-and-swap publication.
+- **Storage.** Storage profiles fix the physical types in PostgreSQL, Iceberg, Parquet, Avro, Arrow,
+  JSON Schema, and Elasticsearch. They also fix the portable byte order, the partitioning rules,
+  and the atomic lake publication protocol.
+
+Every record family moves to the scheme in `3.0.0`. kn-ontology keeps no records of earlier
+releases and no consumer depends on reading them, so the release regenerates every family and
+ships no migration tool, crosswalk, or historical reader. The owner made this decision during
+`key-scheme-families` ([record 0022](../impl/records/0022-key-scheme-key-scheme-families.md)). A
+producer that keeps historical records migrates them in its own repository under the
+[migration rules](identifiers.md#migration). A saved review applies only to a target whose
+identifying content is unchanged.
+
+A source citation stays out of logical identity recipes. It may affect a manifest, snapshot, or
+rendered artifact whose declared identifying content includes it. Stable physical evidence
+coordinates and label-derived note names are kept where their inputs are unchanged. Keys of
+references, anchors, and dependent records are re-derived when their identifying inputs change.
+Entity note names that a profile derives from the entity key change, and the release notes list
+every changed name.
+
+Boundary. The scheme defines values and encodings, not an application's tables, indexes,
+partitions, or retention. It is no signature or authentication scheme. Integrity digests, logical
+identifiers, locators, and producer-native identifiers keep their form, and a source citation
+never enters a key input.
+
+Evaluation. The specification's release gates G1 to G4 pass for every kn-ontology registration:
+- a machine check finds every identifier producer with a declared role and migration disposition;
+- an independent second implementation reproduces every positive vector, including the
+  [example vectors](identifiers.md#example-vectors), and gives the declared rejection category for
+  every negative vector;
+- planted conflicts never merge, overwrite, or redirect at any boundary;
+- non-identifying edits and unrelated registry additions keep keys.
+
+A coverage matrix maps every [corner case](identifiers.md#corner-cases) to its owning repository and
+test, and every row owned here passes. Every record family of the planted sources uses the
+scheme and repeats byte for byte. A saved review applies only to the exact target content it
+decided, and no review outcome depends on a key value. A valid negative result is a record family
+whose identifying content cannot be declared without producer state. That family keeps a
+producer-native identifier, and the release notes name it.
+
 ## Snapshot provenance and evidence anchors
 
 A maintainer needs to rerun an import, inspect what changed, or open evidence from an older view.
@@ -387,6 +475,7 @@ to its current implementation. Registry order determines scheduling priority.
 | 18 | `ramble-knowledge-spaces` | shipped | Review and filter evidence-backed ideas across two synthetic sessions | [Ramble Session pilot](../impl/current/ramble-session.md) |
 | 19 | `nadra-corpus-organization` | shipped | Index a mixed corpus, traverse maps, and measure gap triage | [Nadra books and texts pilot](../impl/current/nadra.md) |
 | 20 | `structured-and-media-pilots` | shipped | Replay timestamped and structured artifacts from two producer domains | [ss-video observation pilot](../impl/current/ss-video.md), [fl-op plan revision pilot](../impl/current/fl-op.md), [arxiv-int interchange trial](../impl/current/arxiv-int.md) |
+| 21 | `key-scheme` | shipped | Release gates G1 to G4: identifier inventory, independent reproduction of every vector, planted conflicts refused at every boundary, and keys kept under non-identifying change; every record family on the scheme and regenerated without migration | [Content keys](../impl/current/product-core.md#content-keys) and [identifier coverage](../impl/current/identifier-coverage.md) |
 
 ## Documentation and planning integrity
 

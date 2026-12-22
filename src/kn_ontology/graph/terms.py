@@ -1,13 +1,11 @@
 """Printed definitions and unambiguous mentions for the knowledge graph."""
 
-import hashlib
-import json
 from collections import defaultdict
 from collections.abc import Iterator
 
 from kn_ontology.candidates.config import Gazetteer
 from kn_ontology.contracts.evidence import EvidenceSpan
-from kn_ontology.contracts.graph import EntityNode, GraphEdge
+from kn_ontology.contracts.graph import EntityNode, GraphEdge, entity_identity
 from kn_ontology.contracts.ontology import Concept
 from kn_ontology.contracts.term_candidates import BookTermCandidates, TermType
 from kn_ontology.ontology.book import sorted_evidence
@@ -17,11 +15,6 @@ from kn_ontology.ontology.terms import concept_key
 from kn_ontology.port import EvidenceSource
 
 _DEFINITION_METHODS = frozenset({"acronym-list", "symbol-list", "parenthetical-acronym"})
-
-
-def graph_id(prefix: str, *parts: str) -> str:
-    digest = hashlib.sha256(json.dumps(parts).encode("ascii")).hexdigest()
-    return f"{prefix}:{digest}"
 
 
 def entity_nodes(source: EvidenceSource, candidates: BookTermCandidates) -> Iterator[EntityNode]:
@@ -36,7 +29,7 @@ def entity_nodes(source: EvidenceSource, candidates: BookTermCandidates) -> Iter
             )
     for (kind, label, definition), evidence in definitions.items():
         yield EntityNode(
-            node_id=graph_id("entity", source.source_sha256, kind, label, definition),
+            node_id=entity_identity(source.source_sha256, kind, label, definition).text,
             term_type=kind,
             label=label,
             definition=definition,

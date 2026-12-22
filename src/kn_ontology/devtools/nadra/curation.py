@@ -13,7 +13,7 @@ from kn_ontology.contracts.statement_set import ReviewDecision, StatementSet, ma
 from kn_ontology.contracts.statements import Statement
 from kn_ontology.devtools.nadra.fixture import FIELD, ORCHARD, TERRACE, TRIAL, SpanKey
 from kn_ontology.profiles.build import build_statement_set
-from kn_ontology.testing.statements import Claim, bind, decide, lit, obj, producer_object
+from kn_ontology.testing.statements import Claim, bind, chained, decide, lit, obj, producer_object
 
 BASIN = "nadra:mulch-basin"
 COLLAR = "nadra:leaf-collar"
@@ -70,7 +70,7 @@ def statement_set(catalog: PassageCatalog) -> StatementSet:
         for row in identities
     )
     result = build_statement_set(
-        DOMAIN, objects, statements, identities=identities, decisions=decisions
+        DOMAIN, objects, statements, identities=identities, decisions=chained(decisions)
     )
     if result.diagnostics:
         raise ValueError(f"invalid Nadra fixture statements: {result.diagnostics}")

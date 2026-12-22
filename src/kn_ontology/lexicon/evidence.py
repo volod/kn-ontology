@@ -1,6 +1,5 @@
 """Cite cross-check observations and tokenize resolved book text with source offsets."""
 
-import hashlib
 import re
 from collections import defaultdict
 from collections.abc import Callable, Iterator
@@ -8,6 +7,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from kn_ontology.contracts.evidence import EvidenceSpan
+from kn_ontology.keys import issue
 from kn_ontology.ontology.claims import Span
 from kn_ontology.ontology.terms import concept_key, singular_key
 from kn_ontology.port import ConfusionClass, EvidenceSource
@@ -64,6 +64,7 @@ class RecognitionText:
         *,
         evidence_key: Callable[[EvidenceSpan], str] = EvidenceSpan.model_dump_json,
     ) -> None:
+        self.source_sha256 = source.source_sha256
         self.confusion = confusion
         self.evidence_key = evidence_key
         self.docs = {doc.doc_id: doc for doc in source.docs}
@@ -95,19 +96,21 @@ class RecognitionText:
         confusion: str | None = None,
         mapping_id: str | None = None,
     ) -> LexiconFlag:
-        fields = (
-            reason,
-            observed,
-            expected,
-            str(target_page),
-            context_digest,
-            confusion or "",
-            mapping_id or "",
-            *(self.evidence_key(row) + self.text(row) for row in evidence),
-        )
-        digest = hashlib.sha256("\0".join(fields).encode("utf-8")).hexdigest()
+        fields = {
+            "source_sha256": self.source_sha256,
+            "reason": reason,
+            "observed": observed,
+            "expected": expected,
+            "target_page": target_page,
+            "context": context_digest or None,
+            "confusion": confusion,
+            "mapping": mapping_id,
+            "evidence": [
+                {"span": self.evidence_key(row), "text": self.text(row)} for row in evidence
+            ],
+        }
         return LexiconFlag(
-            entry_id=f"lex-{digest}",
+            entry_id=issue("lex", fields),
             reason=reason,
             observed=observed,
             expected=expected,

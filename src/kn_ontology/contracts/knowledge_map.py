@@ -1,19 +1,24 @@
 """A standalone, revision-pinned knowledge map with local graph and evidence links."""
 
 from collections.abc import Iterable
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 
 from pydantic import Field, model_validator
 
-from kn_ontology.contracts.anchors import EvidenceReference, TextSelector, reference_id
+from kn_ontology.contracts.anchors import (
+    REFERENCE_ID_PATTERN,
+    EvidenceReference,
+    TextSelector,
+    reference_id,
+)
 from kn_ontology.contracts.base import ArtifactContract, StrictRow
 from kn_ontology.contracts.graph import EdgeKind
+from kn_ontology.contracts.passages import PASSAGE_ID_PATTERN
 from kn_ontology.contracts.profiles import ProfileRef
 from kn_ontology.contracts.snapshot import (
     LOGICAL_ID_PATTERN,
     SNAPSHOT_ID_PATTERN,
     Completeness,
-    canonical_digest,
 )
 from kn_ontology.contracts.statement_set import (
     ConflictFinding,
@@ -21,9 +26,12 @@ from kn_ontology.contracts.statement_set import (
     ReviewedIdentity,
     ReviewedStatement,
 )
+from kn_ontology.keys import issue, key_pattern
 
 KNOWLEDGE_MAP_SCHEMA_ID: Literal["kn-ontology.knowledge-map"] = "kn-ontology.knowledge-map"
-KNOWLEDGE_MAP_SCHEMA_VERSION: Literal["1.0.0"] = "1.0.0"
+KNOWLEDGE_MAP_SCHEMA_VERSION: Literal["2.0.0"] = "2.0.0"
+NODE_ID_PATTERN = key_pattern("node")
+EDGE_ID_PATTERN = key_pattern("edge")
 
 type MapKind = Literal["topic", "source", "cross-source", "review"]
 type MapEdgeKind = EdgeKind | Literal["review"]
@@ -39,8 +47,8 @@ class FacetCount(StrictRow):
 
 
 class MapEvidence(StrictRow):
-    reference_id: str
-    passage_id: str
+    reference_id: str = Field(pattern=REFERENCE_ID_PATTERN)
+    passage_id: str = Field(pattern=PASSAGE_ID_PATTERN)
     reference: EvidenceReference
     citation: str | None = None
 
@@ -82,29 +90,32 @@ class MapClaim(StrictRow):
         return self
 
 
+type EvidenceKeys = tuple[Annotated[str, Field(pattern=REFERENCE_ID_PATTERN)], ...]
+
+
 class MapNode(StrictRow):
-    node_id: str = Field(pattern=r"^node-[0-9a-f]{64}$")
+    node_id: str = Field(pattern=NODE_ID_PATTERN)
     kind: NodeKind
     label: str
     record_id: str
-    evidence: tuple[str, ...] = ()
+    evidence: EvidenceKeys = ()
     text: str | None = None
     alignment: MapAlignment | None = None
 
 
 class MapEdge(StrictRow):
-    edge_id: str = Field(pattern=r"^edge-[0-9a-f]{64}$")
+    edge_id: str = Field(pattern=EDGE_ID_PATTERN)
     kind: MapEdgeKind
     relation: str
-    subject: str
-    object: str
-    evidence: tuple[str, ...] = Field(min_length=1)
+    subject: str = Field(pattern=NODE_ID_PATTERN)
+    object: str = Field(pattern=NODE_ID_PATTERN)
+    evidence: EvidenceKeys = Field(min_length=1)
     claim: MapClaim | None = None
 
 
 class KnowledgeMap(ArtifactContract):
     schema_id: Literal["kn-ontology.knowledge-map"] = KNOWLEDGE_MAP_SCHEMA_ID
-    schema_version: Literal["1.0.0"] = KNOWLEDGE_MAP_SCHEMA_VERSION
+    schema_version: Literal["2.0.0"] = KNOWLEDGE_MAP_SCHEMA_VERSION
     kind: MapKind
     collection: str = Field(pattern=LOGICAL_ID_PATTERN)
     snapshot_id: str = Field(pattern=SNAPSHOT_ID_PATTERN)
@@ -189,5 +200,16 @@ def _check_evidence(keys: tuple[str, ...], evidence: set[str]) -> None:
 
 
 def node_id(kind: NodeKind, *parts: str) -> str:
-    """A local link based on the role and logical identity, independent of view and ordering."""
-    return "node-" + canonical_digest([kind, *parts])
+    """Recipe `node`: the role and logical identity, independent of view and ordering."""
+    return issue("node", {"kind": kind, "parts": list(parts)})
+
+
+def edge_id(relation: str, subject: str, target: str) -> str:
+    """Recipe `edge` of a link between two nodes."""
+    link = {"relation": relation, "subject": subject, "object": target}
+    return issue("edge", {"basis": {"type": "link", "value": link}})
+
+
+def claim_edge_id(statement_id: str) -> str:
+    """Recipe `edge` of the projection of one statement."""
+    return issue("edge", {"basis": {"type": "claim", "value": statement_id}})

@@ -3,7 +3,7 @@
 import argparse
 from pathlib import Path
 
-from kn_ontology.contracts.anchors import reference_id
+from kn_ontology.contracts.anchors import payload_id, reference_id
 from kn_ontology.contracts.catalog import json_bytes
 from kn_ontology.devtools import runner
 from kn_ontology.devtools.ramble_checks import PilotChecks, Views, maps
@@ -11,7 +11,6 @@ from kn_ontology.maps.project import project_knowledge_maps
 from kn_ontology.maps.render import map_json, map_markdown
 from kn_ontology.passages.build import restrict_passage_catalog
 from kn_ontology.profiles.build import StatementReport
-from kn_ontology.profiles.validate import payload_target
 from kn_ontology.testing.ramble_review import RambleReview, ramble_profile
 from kn_ontology.testing.ramble_transcripts import FIRST_DAY, LATER_DAY, build_transcripts
 
@@ -82,7 +81,7 @@ def run(out: Path, *, reverse: bool = False) -> dict[str, object]:
         "unsupported_candidate_refused": {
             (row.code, row.target_id) for row in built.diagnostics if row.code != "shared-label"
         }
-        == {("malformed", payload_target(review.uncited_candidate()))},
+        == {("malformed", payload_id(review.uncited_candidate()))},
     }
     for name, projection in views.items():
         folder = out / name

@@ -28,7 +28,8 @@ _NOTATIONS = frozenset({"acronym", "symbol", "unit"})
 def skos_turtle(graph: BookKnowledgeGraph, *, citation: str | None = None) -> str:
     """Serialize native terms, their relations, and links to reviewed reference concepts.
 
-    A producer's source ``citation`` names the source on the native scheme.
+    A term's IRI is the namespace and its key's text form; the native scheme's IRI is specific
+    to the source. A producer's source ``citation`` names the source on the native scheme.
     """
     citation = source_citation(citation)
     root = f"{_NS}{graph.source_sha256}:"
@@ -48,7 +49,7 @@ def skos_turtle(graph: BookKnowledgeGraph, *, citation: str | None = None) -> st
         if isinstance(node, ConceptNode) and isinstance(node.concept, ReferenceConcept):
             references[node.node_id] = _reference_iri(node.concept)
         elif isinstance(node, (ConceptNode, EntityNode)):
-            subject = f"<{root}{quote(node.node_id, safe=':')}>"
+            subject = f"<{_NS}{node.node_id}>"
             terms[node.node_id] = subject
             triples.add((subject, "a", "skos:Concept"))
             triples.add((subject, "skos:inScheme", scheme))

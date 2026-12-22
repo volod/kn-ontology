@@ -15,7 +15,6 @@ from kn_ontology.contracts.catalog import json_bytes
 from kn_ontology.contracts.profile_diagnostics import ProfileDiagnostic, profile_diagnostic
 from kn_ontology.contracts.profiles import DomainProfile
 from kn_ontology.contracts.statement_set import (
-    IDENTITY_PREFIX,
     IdentityProposal,
     IdentityState,
     ReviewDecision,
@@ -23,6 +22,7 @@ from kn_ontology.contracts.statement_set import (
     ReviewedStatement,
     StatementSet,
     StatementState,
+    is_identity,
 )
 from kn_ontology.contracts.statements import Statement
 from kn_ontology.profiles.conflicts import find_conflicts
@@ -34,7 +34,7 @@ from kn_ontology.profiles.identity import (
     reviewed_identities,
     shared_label_leads,
 )
-from kn_ontology.profiles.review import Guard, ReviewOutcome, apply_decisions
+from kn_ontology.profiles.review import Guard, ReviewOutcome, decision_order, replay
 from kn_ontology.profiles.validate import ObjectInput, ProfileValidator, StatementInput
 from kn_ontology.taxonomy.input import Scheme
 
@@ -65,14 +65,14 @@ def build_statement_set(
     proposals = {**reviewed, **mapped}
     initial, overlap_leads = accept_disjoint(mapped)
     targets = set(claims.rows) | set(proposals)
-    recorded = list(decisions)
+    recorded = decision_order(decisions)
     known = [row for row in recorded if row.target in targets]
     orphans = [
         profile_diagnostic(row.decision_id, "unknown-target", f"{row.target} is not admitted")
         for row in recorded
         if row.target not in targets
     ]
-    outcome = apply_decisions(known, _guard(claims.rows, proposals), initial)
+    outcome = replay(known, _guard(claims.rows, proposals), initial)
     refused = [
         profile_diagnostic(row.decision_id, "invalid-decision", reason)
         for row, reason in outcome.refused
@@ -135,7 +135,7 @@ def _guard(statements: Mapping[str, Statement], proposals: Mapping[str, Identity
 
     def check(decision: ReviewDecision, states: Mapping[str, StatementState]) -> str | None:
         groups = accepted_groups(proposals, states)
-        if decision.target.startswith(IDENTITY_PREFIX):
+        if is_identity(decision.target):
             members = proposals[decision.target].members
             if decision.verdict == "accepted" and any(key in groups for key in members):
                 return "a member already belongs to an accepted identity"

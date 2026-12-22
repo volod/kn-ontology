@@ -20,13 +20,15 @@ from kn_ontology.contracts.ontology import (
     ProposalKind,
     ProposalReason,
     RelationKind,
+    concept_identity,
+    proposal_identity,
 )
+from kn_ontology.keys import Ledger
 from kn_ontology.ontology.claims import Span, TermClaim
 from kn_ontology.ontology.terms import (
-    concept_id,
     concept_key,
     phrase_key,
-    proposal_id,
+    sense_digest,
     singular_key,
 )
 
@@ -39,6 +41,7 @@ class Draft:
     key: str
     label: str
     sense: int | None
+    sense_sha256: str
     sources: set[ConceptSource] = field(default_factory=set)
     definition: str | None = None
     evidence: list[EvidenceSpan] = field(default_factory=list)
@@ -64,6 +67,7 @@ class Draft:
             key=self.key,
             label=self.label,
             sense=self.sense,
+            sense_sha256=self.sense_sha256,
             sources=sources,
             definition=self.definition,
             aliases=aliases,
@@ -72,10 +76,15 @@ class Draft:
 
 
 class Book:
-    """Concepts by id and by key, accepted aliases, and the review proposals."""
+    """Concepts by key and by concept key, accepted aliases, and the review proposals.
+
+    Each dictionary of keyed records is a conflict boundary: a key repeats only with its
+    canonical identity, so a collision fails instead of merging two concepts or proposals.
+    """
 
     def __init__(self, source_sha256: str) -> None:
         self.source = source_sha256
+        self.ledger = Ledger()
         self.drafts: dict[str, Draft] = {}
         self.by_key: dict[str, list[str]] = {}
         self.alias_of: dict[str, str] = {}
@@ -83,15 +92,21 @@ class Book:
         self.proposals: dict[str, OntologyProposal] = {}
 
     def add(self, claim: TermClaim, sense: int | None) -> Draft:
-        """The draft this term claim names, created on first sight."""
+        """The draft this term claim names, created on first sight.
+
+        The sense number orders the printed senses for display. The key follows the sense's own
+        definition, so a sense inserted before it never moves its key.
+        """
         base = concept_key(claim.label.text)
         key = base if sense is None else f"{base}#{sense}"
-        cid = concept_id(self.source, key)
-        draft = self.drafts.get(cid)
-        if draft is None:
-            draft = Draft(cid, key, " ".join(claim.label.text.split()), sense)
-            self.drafts[cid] = draft
-            self.by_key.setdefault(base, []).append(cid)
+        label = " ".join(claim.label.text.split())
+        digest = sense_digest(None if claim.definition is None else claim.definition.text)
+        found = concept_identity(self.source, label, digest)
+        if self.ledger.admit(found):
+            draft = Draft(found.text, key, label, sense, digest)
+            self.drafts[found.text] = draft
+            self.by_key.setdefault(base, []).append(found.text)
+        draft = self.drafts[found.text]
         self.attach(draft, claim)
         return draft
 
@@ -170,19 +185,20 @@ class Book:
         # The claim and the printed block that makes it, never a document offset: a re-render
         # with another section cap moves every offset and must not mint a new proposal. The
         # same claim made twice in one block is one proposal with both spans.
-        pid = proposal_id(
-            self.source,
-            kind,
-            reason,
-            method,
-            label,
-            relation or "",
-            subject,
-            obj,
-            evidence[0].block_key,
-        )
-        known = self.proposals.get(pid)
-        if known is not None:
+        claim: dict[str, object] = {
+            "block": evidence[0].block_key,
+            "kind": kind,
+            "reason": reason,
+            "method": method,
+            "label": label,
+            "relation": relation,
+            "subject_label": subject,
+            "object_label": obj,
+        }
+        found = proposal_identity(self.source, claim)
+        pid = found.text
+        if not self.ledger.admit(found):
+            known = self.proposals[pid]
             self.proposals[pid] = known.model_copy(
                 update={
                     "candidates": sorted({*known.candidates, *(candidates or [])}),
@@ -190,17 +206,13 @@ class Book:
                 }
             )
             return
-        self.proposals[pid] = OntologyProposal(
-            proposal_id=pid,
-            kind=kind,
-            reason=reason,
-            method=method,
-            label=label,
-            relation=relation,
-            subject_label=subject,
-            object_label=obj,
-            candidates=sorted(set(candidates or [])),
-            evidence=sorted_evidence(evidence),
+        self.proposals[pid] = OntologyProposal.model_validate(
+            {
+                **claim,
+                "proposal_id": pid,
+                "candidates": sorted(set(candidates or [])),
+                "evidence": sorted_evidence(evidence),
+            }
         )
 
 

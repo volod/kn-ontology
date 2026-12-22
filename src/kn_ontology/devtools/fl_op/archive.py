@@ -11,9 +11,10 @@ from pydantic import ConfigDict, Field
 from kn_ontology.anchors.resolve import AnchorFailure, AnchorTarget
 from kn_ontology.anchors.selectors import RecordTable
 from kn_ontology.contracts.base import JsonObject, StrictRow
-from kn_ontology.contracts.snapshot import ARTIFACT_PATH_PATTERN, SourceRevision, canonical_digest
+from kn_ontology.contracts.snapshot import ARTIFACT_PATH_PATTERN, SourceRevision
 from kn_ontology.contracts.statements import TimeInterval, instant
 from kn_ontology.contracts.taxonomy import SHA256_PATTERN
+from kn_ontology.keys import version_digest
 from kn_ontology.snapshot.build import SourceArtifact, SourceInput, source_revision
 
 PRODUCER_COMMIT = "1f452ecaeded92c6bbbd4a86de9ded1ea7444e60"
@@ -149,7 +150,7 @@ def _native_snapshot_hash(raw: JsonObject) -> str:
             {key: value for key, value in row.items() if key != "detected_at"}
             for row in content["quality_findings"]
         ]
-    return canonical_digest({"namespace": "snapshot", "namespace_version": "1", "payload": content})
+    return version_digest({"namespace": "snapshot", "namespace_version": "1", "payload": content})
 
 
 def _revision(root: Path, binding: Binding, pair: Pair) -> Revision:

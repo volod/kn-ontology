@@ -11,10 +11,11 @@ from kn_ontology.vault.metadata import (
     CLASS_DIR,
     ENTITY_DIR,
     LINK,
-    ONTOLOGY_IRI,
     ONTOMARK_LINKS,
     OntologyProfile,
     Properties,
+    key_iri,
+    source_iri,
 )
 from kn_ontology.vault.validate.types import VaultNote
 
@@ -106,11 +107,13 @@ def _ontomark_type(
     docs: Mapping[str, VaultNote],
 ) -> bool:
     iri = props.get("iri")
-    if (
-        props.get("type") != kind
-        or not isinstance(iri, str)
-        or not iri.startswith(f"{ONTOLOGY_IRI}{sha256}:")
-    ):
+    if props.get("type") != kind or not isinstance(iri, str):
+        return False
+    if kind == "individual":
+        entity = props.get("bocr_entity_id")
+        if not isinstance(entity, str) or iri != key_iri(entity):
+            return False
+    elif not iri.startswith(source_iri(sha256)):
         return False
     if kind == "individual" and not props.get("instance-of"):
         return False

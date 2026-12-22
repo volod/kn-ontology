@@ -90,7 +90,10 @@ def add_mapping_notes(
 
 
 def note_names(concepts: list[Concept], vault: VaultConventions) -> dict[str, str]:
-    """Concept id to note name: the label's slug, the sense, then a counter."""
+    """Concept key to note name: the label's slug, the sense, then a counter.
+
+    Names are compared without case, so no two notes differ only by case.
+    """
     names: dict[str, str] = {}
     used: set[str] = set()
     for concept in concepts:
@@ -98,9 +101,9 @@ def note_names(concepts: list[Concept], vault: VaultConventions) -> dict[str, st
         if concept.sense is not None:
             base = f"{base}-{concept.sense}"
         name, suffix = base, 2
-        while name in used:
+        while name.casefold() in used:
             name, suffix = f"{base}-{suffix}", suffix + 1
-        used.add(name)
+        used.add(name.casefold())
         names[concept.concept_id] = name
     return names
 

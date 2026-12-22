@@ -13,12 +13,12 @@ from kn_ontology.contracts.snapshot import (
     SNAPSHOT_ID_PATTERN,
     Completeness,
     ProvenanceEntry,
-    canonical_digest,
 )
 from kn_ontology.contracts.taxonomy import SHA256_PATTERN
+from kn_ontology.keys import issue, key_pattern, text_digest
 
 PASSAGE_CATALOG_SCHEMA_ID: Literal["kn-ontology.passage-catalog"] = "kn-ontology.passage-catalog"
-PASSAGE_CATALOG_SCHEMA_VERSION: Literal["1.0.0"] = "1.0.0"
+PASSAGE_CATALOG_SCHEMA_VERSION: Literal["2.0.0"] = "2.0.0"
 
 type PassageCode = Literal[
     "scope-partial",
@@ -79,21 +79,25 @@ class SourcePassages(StrictRow):
         return self
 
 
+PASSAGE_ID_PATTERN = key_pattern("pass")
+PASSAGE_REVISION_ID_PATTERN = key_pattern("prev")
+
+
 def passage_id(source_id: str, document_id: str, key: str) -> str:
-    """Identity of the producer's passage key within its source and document."""
-    return "pass-" + canonical_digest([source_id, document_id, key])
+    """Recipe `pass`: the producer's passage key within its source and document."""
+    return issue("pass", {"source_id": source_id, "document_id": document_id, "key": key})
 
 
 def passage_revision_id(identifier: str, text: str) -> str:
-    """Identity of the original passage text at a logical passage."""
-    return "prev-" + canonical_digest([identifier, text])
+    """Recipe `prev`: the original passage text, by its digest, at a logical passage."""
+    return issue("prev", {"passage": identifier, "text": text_digest(text)})
 
 
 class Passage(PassageLocation):
     """Exact source text and its evidence reference, with searchable metadata."""
 
-    passage_id: str = Field(pattern=r"^pass-[0-9a-f]{64}$")
-    passage_revision_id: str = Field(pattern=r"^prev-[0-9a-f]{64}$")
+    passage_id: str = Field(pattern=PASSAGE_ID_PATTERN)
+    passage_revision_id: str = Field(pattern=PASSAGE_REVISION_ID_PATTERN)
     reference: EvidenceReference
     text: _NonEmpty
 
@@ -140,7 +144,7 @@ class PassageDiagnostic(StrictRow):
 
     code: PassageCode
     source_id: str | None = Field(default=None, pattern=LOGICAL_ID_PATTERN)
-    passage_id: str | None = Field(default=None, pattern=r"^pass-[0-9a-f]{64}$")
+    passage_id: str | None = Field(default=None, pattern=PASSAGE_ID_PATTERN)
     language: _NonEmpty | None = None
 
 
@@ -148,7 +152,7 @@ class PassageCatalog(ArtifactContract):
     """Replayable passage partitions on one snapshot and within one supplied audience scope."""
 
     schema_id: Literal["kn-ontology.passage-catalog"] = PASSAGE_CATALOG_SCHEMA_ID
-    schema_version: Literal["1.0.0"] = PASSAGE_CATALOG_SCHEMA_VERSION
+    schema_version: Literal["2.0.0"] = PASSAGE_CATALOG_SCHEMA_VERSION
     kind: Literal["passage-catalog"] = "passage-catalog"
     collection: str = Field(pattern=LOGICAL_ID_PATTERN)
     snapshot_id: str = Field(pattern=SNAPSHOT_ID_PATTERN)
@@ -165,4 +169,7 @@ class PassageCatalog(ArtifactContract):
         sources = [row.source_id for row in self.partitions]
         if sources != sorted(set(sources)):
             raise ValueError("catalog partitions must have distinct source IDs in sorted order")
+        keys = [row.passage_id for row in self.passages()]
+        if len(set(keys)) != len(keys):
+            raise ValueError("catalog passages must have distinct passage IDs")
         return self
